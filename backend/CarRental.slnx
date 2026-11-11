@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CarRental.Api/CarRental.Api.csproj" />
+    <Project Path="src/CarRental.AppHost/CarRental.AppHost.csproj" />
+    <Project Path="src/CarRental.ServiceDefaults/CarRental.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CarRental.IntegrationTests/CarRental.IntegrationTests.csproj" />
+    <Project Path="tests/CarRental.UnitTests/CarRental.UnitTests.csproj" />
+  </Folder>
+</Solution>
