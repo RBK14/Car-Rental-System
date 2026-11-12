@@ -11,10 +11,13 @@ namespace CarRental.IntegrationTests;
 [Collection(ApiTestGroup.Name)]
 public class DatabaseMigrationTests(CarRentalApiFactory factory)
 {
-    private static readonly string[] IdentityTables =
-    [
-        "users", "roles", "user_roles", "user_claims", "user_logins", "user_tokens", "role_claims", "data_protection_keys",
-    ];
+    public static TheoryData<string, string[]> SchemaTables => new()
+    {
+        { "identity", ["users", "roles", "user_roles", "user_claims", "user_logins", "user_tokens", "role_claims", "data_protection_keys"] },
+        { "catalog", ["categories"] },
+        { "fleet", ["makes", "models", "cars", "equipment", "car_equipment", "car_status_history"] },
+        { "reservations", ["reservations", "reservation_history", "handover_protocols", "payments"] },
+    };
 
     [Fact]
     public async Task Startup_AppliesAllMigrations()
@@ -29,14 +32,35 @@ public class DatabaseMigrationTests(CarRentalApiFactory factory)
         Assert.Empty(pending);
     }
 
-    [Fact]
-    public async Task Startup_CreatesIdentityTablesInIdentitySchema()
+    [Theory]
+    [MemberData(nameof(SchemaTables))]
+    public async Task Startup_CreatesModuleTablesInModuleSchema(string schema, string[] expectedTables)
     {
         _ = factory.Services;
 
-        var tables = await GetTablesAsync("identity");
+        var tables = await GetTablesAsync(schema);
 
-        Assert.Equivalent(IdentityTables, tables, strict: true);
+        Assert.Equivalent(expectedTables, tables, strict: true);
+    }
+
+    [Fact]
+    public async Task Model_QueriesEntitiesWithNavigations()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var cars = await dbContext.Cars
+            .Include(c => c.Model).ThenInclude(m => m.Make)
+            .Include(c => c.Equipment)
+            .ToListAsync();
+        var reservations = await dbContext.Reservations
+            .Include(r => r.Payments)
+            .Include(r => r.HandoverProtocols)
+            .Include(r => r.History)
+            .ToListAsync();
+
+        Assert.NotNull(cars);
+        Assert.NotNull(reservations);
     }
 
     private async Task<List<string>> GetTablesAsync(string schema)
