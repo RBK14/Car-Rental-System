@@ -8,7 +8,8 @@ using Npgsql;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// Consistency rules enforced by PostgreSQL itself, so they hold under concurrent requests (RB-01, RB-28).
+/// Consistency rules enforced by PostgreSQL itself, so they hold under concurrent requests: no overlapping
+/// active reservations of a car, and the assigned car matches the guaranteed category and transmission.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
 public class ReservationConstraintsTests(CarRentalApiFactory factory)

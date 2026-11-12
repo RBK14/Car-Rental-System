@@ -26,7 +26,7 @@ internal sealed class ReservationConfiguration : IEntityTypeConfiguration<Reserv
 
         // Created in SQL in the migration (EF cannot express them without side effects):
         // the generated period column, the exclusion constraint on active reservations and
-        // the composite foreign key (car_id, category_id, transmission) -> cars (RB-28).
+        // the composite foreign key (car_id, category_id, transmission) -> cars.
 
         builder.Property(r => r.Number).HasMaxLength(20);
         builder.HasIndex(r => r.Number).IsUnique();

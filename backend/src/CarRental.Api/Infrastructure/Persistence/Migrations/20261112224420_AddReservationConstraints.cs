@@ -39,7 +39,7 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     GENERATED ALWAYS AS (CASE WHEN end_at > start_at THEN tstzrange(start_at, end_at, '[)') END) STORED;
                 """);
 
-            // RB-01: a car cannot have two active reservations with overlapping terms (SQLSTATE 23P01).
+            // A car cannot have two active reservations with overlapping terms (SQLSTATE 23P01).
             migrationBuilder.Sql("""
                 ALTER TABLE reservations.reservations
                     ADD CONSTRAINT ex_reservations_car_period
@@ -47,7 +47,7 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     WHERE (status IN ('PendingPayment', 'Confirmed', 'CarIssued', 'LateReturn'));
                 """);
 
-            // RB-28: the assigned car must match the guaranteed category and transmission (SQLSTATE 23503).
+            // The assigned car must match the guaranteed category and transmission (SQLSTATE 23503).
             migrationBuilder.Sql("""
                 ALTER TABLE reservations.reservations
                     ADD CONSTRAINT fk_reservations_cars_car_category_transmission

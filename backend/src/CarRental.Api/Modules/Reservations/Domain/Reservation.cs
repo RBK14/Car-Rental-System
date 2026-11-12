@@ -32,12 +32,12 @@ internal sealed class Reservation
     public long CarId { get; private set; }
 
     /// <summary>
-    /// Guaranteed category (RB-28).
+    /// Guaranteed category; the assigned car may be replaced only with one of the same category.
     /// </summary>
     public long CategoryId { get; private set; }
 
     /// <summary>
-    /// Guaranteed transmission (RB-28).
+    /// Guaranteed transmission; the assigned car may be replaced only with one with the same transmission.
     /// </summary>
     public Transmission Transmission { get; private set; }
 
@@ -46,7 +46,7 @@ internal sealed class Reservation
     public DateTimeOffset EndAt { get; private set; }
 
     /// <summary>
-    /// Daily rate at the time of booking (RB-07).
+    /// Daily rate at the time of booking; later price list changes do not affect it.
     /// </summary>
     public decimal DailyRate { get; private set; }
 
@@ -61,7 +61,7 @@ internal sealed class Reservation
     public decimal TotalPrice { get; private set; }
 
     /// <summary>
-    /// Penalty entered manually by staff (RB-17); 0 when none.
+    /// Penalty entered manually by staff when extending a late return; 0 when none.
     /// </summary>
     public decimal PenaltyAmount { get; private set; }
 

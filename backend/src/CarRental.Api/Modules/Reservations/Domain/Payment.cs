@@ -2,7 +2,7 @@ namespace CarRental.Api.Modules.Reservations.Domain;
 
 /// <summary>
 /// Payment towards a reservation (table <c>payments</c>, unique <c>(reservation_id, paid_at)</c>).
-/// The payer is always the reservation owner (UC-17).
+/// The payer is always the reservation owner.
 /// </summary>
 internal sealed class Payment
 {
