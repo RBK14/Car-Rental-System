@@ -9,10 +9,12 @@ namespace CarRental.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Runs the API in the Development environment against a throwaway PostgreSQL container.
-/// The API applies migrations on startup, as it does locally.
+/// The API applies migrations and seeds sample data on startup, as it does locally.
 /// </summary>
 public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string AdminPassword = "Test-Admin-123!";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
 
     public string ConnectionString => _postgres.GetConnectionString();
@@ -32,5 +34,6 @@ public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsync
     {
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{AppDbContext.ConnectionStringName}", ConnectionString);
+        builder.UseSetting("Seed:AdminPassword", AdminPassword);
     }
 }
