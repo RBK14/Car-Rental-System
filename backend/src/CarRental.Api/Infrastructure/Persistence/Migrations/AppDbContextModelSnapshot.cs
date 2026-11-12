@@ -20,7 +20,10 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.HasSequence("reservation_number_seq", "reservations");
 
             modelBuilder.Entity("CarRental.Api.Modules.Catalog.Domain.Category", b =>
                 {
@@ -131,6 +134,10 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("RegistrationNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_cars_registration_number");
+
+                    b.HasIndex("Id", "CategoryId", "Transmission")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cars_id_category_id_transmission");
 
                     b.ToTable("cars", "fleet", t =>
                         {
@@ -568,6 +575,8 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
 
                     b.ToTable("reservations", "reservations", t =>
                         {
+                            t.HasCheckConstraint("ck_reservations_end_after_start", "end_at > start_at");
+
                             t.HasCheckConstraint("ck_reservations_status", "status IN ('PendingPayment', 'Confirmed', 'CarIssued', 'LateReturn', 'Completed', 'Cancelled', 'NoShow')");
 
                             t.HasCheckConstraint("ck_reservations_transmission", "transmission IN ('Manual', 'Automatic')");

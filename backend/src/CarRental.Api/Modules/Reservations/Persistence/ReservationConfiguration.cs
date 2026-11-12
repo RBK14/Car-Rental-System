@@ -21,7 +21,12 @@ internal sealed class ReservationConfiguration : IEntityTypeConfiguration<Reserv
         {
             table.HasCheckConstraint("ck_reservations_status", CheckConstraintSql.InEnum<ReservationStatus>("status"));
             table.HasCheckConstraint("ck_reservations_transmission", CheckConstraintSql.InEnum<Transmission>("transmission"));
+            table.HasCheckConstraint("ck_reservations_end_after_start", "end_at > start_at");
         });
+
+        // Created in SQL in the migration (EF cannot express them without side effects):
+        // the generated period column, the exclusion constraint on active reservations and
+        // the composite foreign key (car_id, category_id, transmission) -> cars (RB-28).
 
         builder.Property(r => r.Number).HasMaxLength(20);
         builder.HasIndex(r => r.Number).IsUnique();

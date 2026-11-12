@@ -23,6 +23,10 @@ internal sealed class CarConfiguration : IEntityTypeConfiguration<Car>
         builder.Property(c => c.RegistrationNumber).HasMaxLength(16);
         builder.HasIndex(c => c.RegistrationNumber).IsUnique();
 
+        // Superkey referenced by the composite foreign key from reservations (RB-28), created in SQL in the migration.
+        // A unique index instead of an EF alternate key, which would make CategoryId and Transmission read-only.
+        builder.HasIndex(c => new { c.Id, c.CategoryId, c.Transmission }).IsUnique();
+
         builder.Property(c => c.Transmission).HasConversion<string>();
         builder.Property(c => c.Drivetrain).HasConversion<string>();
         builder.Property(c => c.FuelType).HasConversion<string>();

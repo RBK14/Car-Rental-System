@@ -3,6 +3,7 @@ using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Persistence;
 using CarRental.Api.Modules.Reservations.Domain;
+using CarRental.Api.Modules.Reservations.Persistence;
 
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -57,6 +58,7 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.ConfigureIdentity();
         builder.Entity<DataProtectionKey>().ToTable("data_protection_keys", IdentityModelConfiguration.Schema);
+        builder.ConfigureReservationsModel();
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
