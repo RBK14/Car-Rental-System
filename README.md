@@ -70,6 +70,7 @@ Aplikacja działa pod `http://localhost:4200`. Zapytania do `/api` dev server pr
 
 ```bash
 cd backend
+dotnet format --verify-no-changes   # dotnet format poprawia formatowanie
 dotnet build
 dotnet test
 ```
@@ -85,3 +86,18 @@ npm run format:check   # npm run format poprawia formatowanie
 npm test
 npm run build
 ```
+
+Wszystkie pliki tekstowe mają końce linii LF, także na Windowsie (`.gitattributes`, `end_of_line = lf`).
+
+## CI
+
+Workflow `.github/workflows/ci.yml` uruchamia się przy każdym pull requeście do `main` i po pushu do `main`. Ma dwa równoległe joby:
+
+- **backend:** `dotnet format --verify-no-changes`, build i testy,
+- **web:** `npm ci`, lint, sprawdzenie formatowania, testy i build.
+
+## Konwencje pracy
+
+- **Gałęzie:** jedna gałąź na zadanie nadrzędne z tablicy Scrum, `feature/CRS-<id>-<slug>`, np. `feature/CRS-15-repo-setup`.
+- **Commity:** `CRS-<id taska>: opis`, gdzie id to numer podzadania. Opis po angielsku, w trybie rozkazującym z małej litery, np. `CRS-33: add test projects and solution file`.
+- **Pull requesty:** do `main`. Scalenie wymaga zielonego CI (`backend` i `web`). Bezpośredni push do `main` jest zablokowany.
