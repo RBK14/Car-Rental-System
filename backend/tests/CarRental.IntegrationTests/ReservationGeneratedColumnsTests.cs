@@ -1,7 +1,5 @@
 using CarRental.IntegrationTests.Infrastructure;
 
-using Npgsql;
-
 namespace CarRental.IntegrationTests;
 
 /// <summary>
@@ -11,7 +9,7 @@ namespace CarRental.IntegrationTests;
 [Collection(ApiTestGroup.Name)]
 public class ReservationGeneratedColumnsTests(CarRentalApiFactory factory)
 {
-    private const decimal DailyRate = 150.00m;
+    private static readonly DateTimeOffset StartAt = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
 
     [Theory]
     [InlineData(1, 1, 150.00)]
@@ -22,45 +20,16 @@ public class ReservationGeneratedColumnsTests(CarRentalApiFactory factory)
     public async Task Insert_ComputesDaysAndTotalPrice(int hours, int expectedDays, decimal expectedTotalPrice)
     {
         _ = factory.Services;
+        await using var db = await DatabaseScenario.BeginAsync(factory.ConnectionString);
+        var customerId = await db.InsertCustomerAsync();
+        var categoryId = await db.InsertCategoryAsync();
+        var carId = await db.InsertCarAsync(categoryId);
 
-        await using var connection = new NpgsqlConnection(factory.ConnectionString);
-        await connection.OpenAsync();
-        await using var transaction = await connection.BeginTransactionAsync();
+        var reservationId = await db.InsertReservationAsync(
+            customerId, carId, categoryId, StartAt, StartAt.AddHours(hours), dailyRate: 150.00m);
 
-        var startAt = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
-
-        await using var command = new NpgsqlCommand(
-            """
-            WITH
-                usr AS (
-                    INSERT INTO identity.users (first_name, last_name, email_confirmed, phone_number_confirmed,
-                        two_factor_enabled, lockout_enabled, access_failed_count)
-                    VALUES ('Jan', 'Kowalski', false, false, false, false, 0)
-                    RETURNING id),
-                cat AS (INSERT INTO catalog.categories (name, daily_rate) VALUES ('Test', @rate) RETURNING id),
-                mk AS (INSERT INTO fleet.makes (name) VALUES ('Test') RETURNING id),
-                mdl AS (INSERT INTO fleet.models (make_id, name) SELECT id, 'Test' FROM mk RETURNING id),
-                car AS (
-                    INSERT INTO fleet.cars (registration_number, model_id, category_id, transmission, drivetrain,
-                        fuel_type, seats, mileage, status)
-                    SELECT 'TEST1', mdl.id, cat.id, 'Manual', 'Fwd', 'Petrol', 5, 0, 'Available' FROM mdl, cat
-                    RETURNING id, category_id)
-            INSERT INTO reservations.reservations (number, customer_id, car_id, category_id, transmission,
-                start_at, end_at, daily_rate, penalty_amount, status, created_at)
-            SELECT 'R-TEST', usr.id, car.id, car.category_id, 'Manual', @start, @end, @rate, 0, 'PendingPayment', @start
-            FROM usr, car
-            RETURNING days, total_price
-            """,
-            connection,
-            transaction);
-        command.Parameters.AddWithValue("rate", DailyRate);
-        command.Parameters.AddWithValue("start", startAt);
-        command.Parameters.AddWithValue("end", startAt.AddHours(hours));
-
-        await using var reader = await command.ExecuteReaderAsync();
-        Assert.True(await reader.ReadAsync());
-
-        Assert.Equal(expectedDays, reader.GetInt32(0));
-        Assert.Equal(expectedTotalPrice, reader.GetDecimal(1));
+        var (days, totalPrice) = await db.GetPriceAsync(reservationId);
+        Assert.Equal(expectedDays, days);
+        Assert.Equal(expectedTotalPrice, totalPrice);
     }
 }
