@@ -1,19 +1,16 @@
 using System.Net;
 
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
+using CarRental.IntegrationTests.Infrastructure;
 
 namespace CarRental.IntegrationTests;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+[Collection(ApiTestGroup.Name)]
+public class HealthEndpointTests(CarRentalApiFactory factory)
 {
     [Fact]
     public async Task Health_ReturnsOk_InDevelopment()
     {
-        using var client = factory
-            .WithWebHostBuilder(builder => builder.UseEnvironment("Development"))
-            .CreateClient();
+        using var client = factory.CreateClient();
 
         var response = await client.GetAsync(new Uri("/health", UriKind.Relative));
 

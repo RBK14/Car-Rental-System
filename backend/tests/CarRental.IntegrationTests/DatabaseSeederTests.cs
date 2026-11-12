@@ -1,0 +1,71 @@
+using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Infrastructure.Persistence.Seeding;
+using CarRental.Api.Modules.Identity.Domain;
+using CarRental.IntegrationTests.Infrastructure;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace CarRental.IntegrationTests;
+
+[Collection(ApiTestGroup.Name)]
+public class DatabaseSeederTests(CarRentalApiFactory factory)
+{
+    [Fact]
+    public async Task Startup_SeedsRoles()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<long>>>();
+
+        var roles = await roleManager.Roles.Select(r => r.Name).ToListAsync();
+
+        Assert.Equivalent(Roles.All, roles, strict: true);
+    }
+
+    [Fact]
+    public async Task Startup_SeedsAdministratorWithPasswordFromConfiguration()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var adminEmail = scope.ServiceProvider.GetRequiredService<IOptions<SeedOptions>>().Value.AdminEmail;
+
+        var administrator = await userManager.FindByEmailAsync(adminEmail);
+
+        Assert.NotNull(administrator);
+        Assert.True(await userManager.IsInRoleAsync(administrator, Roles.Admin));
+        Assert.True(await userManager.CheckPasswordAsync(administrator, CarRentalApiFactory.AdminPassword));
+    }
+
+    [Fact]
+    public async Task Startup_SeedsCategoriesAndVariedFleet()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var categoryCount = await dbContext.Categories.CountAsync();
+        var cars = await dbContext.Cars.Include(c => c.Equipment).ToListAsync();
+
+        Assert.Equal(DatabaseSeeder.Categories.Count, categoryCount);
+        Assert.Equal(DatabaseSeeder.Cars.Count, cars.Count);
+        Assert.Equal(2, cars.Select(c => c.Transmission).Distinct().Count());
+        Assert.Equal(3, cars.Select(c => c.Drivetrain).Distinct().Count());
+        Assert.Equal(4, cars.Select(c => c.FuelType).Distinct().Count());
+        Assert.All(cars, car => Assert.NotEmpty(car.Equipment));
+    }
+
+    [Fact]
+    public async Task Seed_RunTwice_DoesNotDuplicateData()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await DatabaseSeeder.SeedAsync(factory.Services);
+
+        Assert.Equal(DatabaseSeeder.Categories.Count, await dbContext.Categories.CountAsync());
+        Assert.Equal(DatabaseSeeder.Cars.Count, await dbContext.Cars.CountAsync());
+        Assert.Equal(1, await dbContext.Users.CountAsync());
+        Assert.Equal(Roles.All.Count, await dbContext.Roles.CountAsync());
+    }
+}

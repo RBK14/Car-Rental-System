@@ -1,0 +1,141 @@
+using CarRental.Api.Modules.Reservations.Domain;
+using CarRental.Api.SharedKernel.Domain;
+
+using Npgsql;
+
+namespace CarRental.IntegrationTests.Infrastructure;
+
+/// <summary>
+/// Inserts rows with plain SQL inside a transaction that is rolled back on dispose,
+/// so database constraints can be tested without domain behavior and tests do not see each other's data.
+/// </summary>
+internal sealed class DatabaseScenario : IAsyncDisposable
+{
+    private readonly NpgsqlConnection _connection;
+    private readonly NpgsqlTransaction _transaction;
+    private long? _modelId;
+    private int _sequence;
+
+    private DatabaseScenario(NpgsqlConnection connection, NpgsqlTransaction transaction)
+    {
+        _connection = connection;
+        _transaction = transaction;
+    }
+
+    public static async Task<DatabaseScenario> BeginAsync(string connectionString)
+    {
+        var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var transaction = await connection.BeginTransactionAsync();
+
+        return new DatabaseScenario(connection, transaction);
+    }
+
+    public async Task<long> InsertCustomerAsync()
+    {
+        return await ScalarAsync<long>(
+            """
+            INSERT INTO identity.users (first_name, last_name, email_confirmed, phone_number_confirmed,
+                two_factor_enabled, lockout_enabled, access_failed_count)
+            VALUES ('Jan', 'Kowalski', false, false, false, false, 0)
+            RETURNING id
+            """);
+    }
+
+    public async Task<long> InsertCategoryAsync(decimal dailyRate = 150m)
+    {
+        return await ScalarAsync<long>(
+            "INSERT INTO catalog.categories (name, daily_rate) VALUES (@name, @rate) RETURNING id",
+            ("name", $"Category {NextNumber()}"),
+            ("rate", dailyRate));
+    }
+
+    public async Task<long> InsertCarAsync(long categoryId, Transmission transmission = Transmission.Manual)
+    {
+        _modelId ??= await ScalarAsync<long>(
+            """
+            WITH make AS (INSERT INTO fleet.makes (name) VALUES ('Make') RETURNING id)
+            INSERT INTO fleet.models (make_id, name) SELECT id, 'Model' FROM make RETURNING id
+            """);
+
+        return await ScalarAsync<long>(
+            """
+            INSERT INTO fleet.cars (registration_number, model_id, category_id, transmission, drivetrain,
+                fuel_type, seats, mileage, status)
+            VALUES (@registration, @model, @category, @transmission, 'Fwd', 'Petrol', 5, 0, 'Available')
+            RETURNING id
+            """,
+            ("registration", $"TEST{NextNumber()}"),
+            ("model", _modelId.Value),
+            ("category", categoryId),
+            ("transmission", transmission.ToString()));
+    }
+
+    public async Task<long> InsertReservationAsync(
+        long customerId,
+        long carId,
+        long categoryId,
+        DateTimeOffset startAt,
+        DateTimeOffset endAt,
+        ReservationStatus status = ReservationStatus.Confirmed,
+        Transmission transmission = Transmission.Manual,
+        decimal dailyRate = 150m)
+    {
+        return await ScalarAsync<long>(
+            """
+            INSERT INTO reservations.reservations (number, customer_id, car_id, category_id, transmission,
+                start_at, end_at, daily_rate, penalty_amount, status, created_at)
+            VALUES (@number, @customer, @car, @category, @transmission, @start, @end, @rate, 0, @status, @start)
+            RETURNING id
+            """,
+            ("number", $"R-TEST-{NextNumber()}"),
+            ("customer", customerId),
+            ("car", carId),
+            ("category", categoryId),
+            ("transmission", transmission.ToString()),
+            ("start", startAt),
+            ("end", endAt),
+            ("rate", dailyRate),
+            ("status", status.ToString()));
+    }
+
+    public async Task<(int Days, decimal TotalPrice)> GetPriceAsync(long reservationId)
+    {
+        await using var command = CreateCommand(
+            "SELECT days, total_price FROM reservations.reservations WHERE id = @id",
+            ("id", reservationId));
+        await using var reader = await command.ExecuteReaderAsync();
+        await reader.ReadAsync();
+
+        return (reader.GetInt32(0), reader.GetDecimal(1));
+    }
+
+    public async Task<T> ScalarAsync<T>(string sql, params (string Name, object Value)[] parameters)
+    {
+        await using var command = CreateCommand(sql, parameters);
+
+        return (T)(await command.ExecuteScalarAsync())!;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _transaction.DisposeAsync();
+        await _connection.DisposeAsync();
+    }
+
+    private NpgsqlCommand CreateCommand(string sql, params (string Name, object Value)[] parameters)
+    {
+        var command = new NpgsqlCommand(sql, _connection, _transaction);
+        foreach (var (name, value) in parameters)
+        {
+            command.Parameters.AddWithValue(name, value);
+        }
+
+        return command;
+    }
+
+    private int NextNumber()
+    {
+        return ++_sequence;
+    }
+}
