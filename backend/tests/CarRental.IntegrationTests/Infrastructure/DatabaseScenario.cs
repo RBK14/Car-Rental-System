@@ -1,5 +1,5 @@
 using CarRental.Api.Modules.Reservations.Domain;
-using CarRental.Api.SharedKernel;
+using CarRental.Api.SharedKernel.Domain;
 
 using Npgsql;
 

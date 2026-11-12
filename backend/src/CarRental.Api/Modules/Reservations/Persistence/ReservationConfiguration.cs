@@ -1,9 +1,9 @@
-using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog.Domain;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Reservations.Domain;
-using CarRental.Api.SharedKernel;
+using CarRental.Api.SharedKernel.Domain;
+using CarRental.Api.SharedKernel.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

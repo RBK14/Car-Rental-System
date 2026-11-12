@@ -1,4 +1,4 @@
-using CarRental.Api.SharedKernel;
+using CarRental.Api.SharedKernel.Domain;
 
 namespace CarRental.Api.Modules.Reservations.Domain;
 

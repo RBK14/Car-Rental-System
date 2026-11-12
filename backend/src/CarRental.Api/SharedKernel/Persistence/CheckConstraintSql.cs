@@ -1,4 +1,4 @@
-namespace CarRental.Api.Infrastructure.Persistence;
+namespace CarRental.Api.SharedKernel.Persistence;
 
 internal static class CheckConstraintSql
 {

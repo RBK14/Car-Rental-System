@@ -1,6 +1,6 @@
 using CarRental.Api.Modules.Reservations.Domain;
 using CarRental.Api.Modules.Reservations.Persistence;
-using CarRental.Api.SharedKernel;
+using CarRental.Api.SharedKernel.Domain;
 using CarRental.IntegrationTests.Infrastructure;
 
 using Npgsql;
