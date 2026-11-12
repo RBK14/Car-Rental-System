@@ -1,5 +1,8 @@
+using CarRental.Api.Modules.Catalog.Domain;
+using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Persistence;
+using CarRental.Api.Modules.Reservations.Domain;
 
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -23,6 +26,20 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     private const string MigrationsHistoryTable = "__ef_migrations_history";
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Make> Makes => Set<Make>();
+
+    public DbSet<Model> Models => Set<Model>();
+
+    public DbSet<Equipment> Equipment => Set<Equipment>();
+
+    public DbSet<Car> Cars => Set<Car>();
+
+    public DbSet<CarStatusHistory> CarStatusHistory => Set<CarStatusHistory>();
+
+    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     /// <summary>
     /// Provider and naming setup shared by the runtime registration and the design-time factory.

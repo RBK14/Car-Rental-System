@@ -24,7 +24,9 @@ internal static class IdentityModelConfiguration
             user.Property(u => u.LastName).HasMaxLength(NameMaxLength);
 
             // Identity names its indexes explicitly (EmailIndex, UserNameIndex), which bypasses the snake_case convention.
-            user.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");
+            // NormalizedEmail is a candidate key (BCNF); Identity's default index is non-unique and RequireUniqueEmail
+            // only checks in code, so the database enforces uniqueness here.
+            user.HasIndex(u => u.NormalizedEmail).IsUnique().HasDatabaseName("ix_users_normalized_email");
             user.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
         });
 
