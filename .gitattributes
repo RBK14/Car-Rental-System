@@ -1,0 +1,13 @@
+# Normalize line endings: LF in the repository and in every working copy (also on Windows).
+# dotnet format and Prettier both expect LF, so CI (Linux) and local checks behave the same.
+* text=auto eol=lf
+
+# Binary files
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
