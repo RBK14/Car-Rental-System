@@ -1,6 +1,10 @@
+using CarRental.Api.Infrastructure;
+using CarRental.Api.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.AddInfrastructure();
 
 builder.Services.AddOpenApi();
 
@@ -13,6 +17,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapDefaultEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program;

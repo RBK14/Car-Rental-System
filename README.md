@@ -75,7 +75,7 @@ dotnet build
 dotnet test
 ```
 
-Ostrzeżenia kompilatora i analizatorów są traktowane jak błędy. Reguły stylu kodu są w `backend/.editorconfig`.
+Testy integracyjne uruchamiają PostgreSQL w kontenerze (Testcontainers), więc Docker musi działać. Ostrzeżenia kompilatora i analizatorów są traktowane jak błędy. Reguły stylu kodu są w `backend/.editorconfig`.
 
 **Frontend:**
 
