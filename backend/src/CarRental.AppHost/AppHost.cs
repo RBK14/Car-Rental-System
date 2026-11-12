@@ -9,8 +9,12 @@ var postgres = builder.AddPostgres("postgres", password: postgresPassword)
 
 var database = postgres.AddDatabase("car-rental-db");
 
+// Password of the first administrator, created by the Development data seeder.
+var adminPassword = builder.AddParameter("admin-password", secret: true);
+
 builder.AddProject<Projects.CarRental_Api>("api")
     .WithReference(database)
+    .WithEnvironment("Seed__AdminPassword", adminPassword)
     .WaitFor(database);
 
 builder.Build().Run();

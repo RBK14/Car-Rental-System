@@ -1,5 +1,6 @@
 using CarRental.Api.Infrastructure;
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Infrastructure.Persistence.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     await app.MigrateDatabaseAsync();
+    await DatabaseSeeder.SeedAsync(app.Services);
 }
 
 app.MapDefaultEndpoints();

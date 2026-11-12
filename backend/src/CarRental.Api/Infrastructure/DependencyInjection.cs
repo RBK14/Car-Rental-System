@@ -1,6 +1,9 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Infrastructure.Persistence.Seeding;
+using CarRental.Api.Modules.Identity.Domain;
 
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 
 namespace CarRental.Api.Infrastructure;
 
@@ -13,6 +16,8 @@ internal static class DependencyInjection
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.AddPersistence();
+        builder.AddIdentityStores();
+        builder.AddDatabaseSeeding();
 
         return builder;
     }
@@ -32,5 +37,21 @@ internal static class DependencyInjection
         builder.Services.AddDataProtection()
             .SetApplicationName("CarRental")
             .PersistKeysToDbContext<AppDbContext>();
+    }
+
+    /// <summary>
+    /// Identity user and role managers backed by <see cref="AppDbContext"/>. Sign-in, cookies and policies are configured separately.
+    /// </summary>
+    private static void AddIdentityStores(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+            .AddRoles<IdentityRole<long>>()
+            .AddEntityFrameworkStores<AppDbContext>();
+    }
+
+    private static void AddDatabaseSeeding(this IHostApplicationBuilder builder)
+    {
+        builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
+        builder.Services.AddScoped<DatabaseSeeder>();
     }
 }

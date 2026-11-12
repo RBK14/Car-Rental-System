@@ -62,6 +62,12 @@ internal sealed class Car
 
     public IReadOnlyCollection<Equipment> Equipment => _equipment.AsReadOnly();
 
+    public void ReplaceEquipment(IEnumerable<Equipment> equipment)
+    {
+        _equipment.Clear();
+        _equipment.AddRange(equipment.Distinct());
+    }
+
     /// <summary>
     /// Optimistic concurrency token (<c>xmin</c>).
     /// </summary>

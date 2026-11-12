@@ -29,14 +29,19 @@ web/                            # Aplikacja Angular
 
 ## Pierwsze uruchomienie
 
-1. Ustaw hasło do PostgreSQL w user secrets AppHost (jednorazowo, każdy lokalnie u siebie):
+1. Ustaw hasła w user secrets AppHost (jednorazowo, każdy lokalnie u siebie):
 
    ```bash
    cd backend
    dotnet user-secrets set "Parameters:postgres-password" "<hasło>" --project src/CarRental.AppHost
+   dotnet user-secrets set "Parameters:admin-password" "<hasło>" --project src/CarRental.AppHost
    ```
 
-   Hasło jest zapisywane w wolumenie bazy przy pierwszym starcie kontenera. Późniejsza zmiana sekretu nie zmienia hasła w istniejącej bazie; trzeba wtedy usunąć kontener i wolumen PostgreSQL w Docker Desktop.
+   Hasło do PostgreSQL jest zapisywane w wolumenie bazy przy pierwszym starcie kontenera. Późniejsza zmiana sekretu nie zmienia hasła w istniejącej bazie; trzeba wtedy usunąć kontener i wolumen PostgreSQL w Docker Desktop.
+
+   `admin-password` to hasło pierwszego administratora (`admin@carrental.local`). Musi spełniać politykę haseł Identity: co najmniej 6 znaków, wielka i mała litera, cyfra oraz znak specjalny.
+
+   W środowisku Development API przy starcie stosuje migracje i wypełnia pustą bazę danymi startowymi: role, konto administratora, kategorie, marki, modele, wyposażenie i kilkanaście aut. Dane, które już istnieją, są pomijane.
 
 2. Zainstaluj zależności frontendu:
 
