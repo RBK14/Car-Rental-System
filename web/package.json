@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "i18n:find": "transloco-keys-manager find",
-    "i18n:extract": "transloco-keys-manager extract"
+    "i18n:extract": "transloco-keys-manager extract",
+    "api:generate": "orval --config orval.config.ts"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -36,6 +37,8 @@
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.0.0",
+    "msw": "^3.0.6",
+    "orval": "^8.48.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.71.0",
@@ -43,5 +46,10 @@
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public-dev"
+    ]
   }
 }
