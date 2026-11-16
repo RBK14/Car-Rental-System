@@ -56,6 +56,20 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
+                },
+                {
+                  "replace": "src/start-mocks.ts",
+                  "with": "src/start-mocks.development.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "mockServiceWorker.js",
+                  "input": "public-dev"
                 }
               ]
             }
@@ -78,7 +92,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": ["src/testing/msw-setup.ts"]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

@@ -4,7 +4,9 @@
   },
   "errors": {
     "Validation": {
-      "Failed": "Popraw zaznaczone pola formularza."
+      "Failed": "Popraw zaznaczone pola formularza.",
+      "Required": "To pole jest wymagane.",
+      "OutOfRange": "Wartość jest spoza dozwolonego zakresu."
     },
     "Http": {
       "NetworkError": "Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.",
@@ -39,7 +41,30 @@
       "PhoneNumberRequired": "Podaj numer telefonu.",
       "RoleRequired": "Wybierz rolę.",
       "SearchTooLong": "Wyszukiwana fraza jest za długa.",
+      "Unauthorized": "Zaloguj się, aby kontynuować.",
       "UserNotFound": "Nie znaleziono użytkownika."
+    },
+    "Reservations": {
+      "ActionNotAllowed": "Tej operacji nie można wykonać w obecnym stanie rezerwacji.",
+      "CarNotAvailable": "Samochód nie jest już dostępny w wybranym terminie. Wybierz inny termin lub samochód.",
+      "ConcurrentModification": "Rezerwacja została w międzyczasie zmieniona przez kogoś innego. Odśwież stronę i spróbuj ponownie.",
+      "InvalidPeriod": "Data zwrotu musi być późniejsza niż data odbioru.",
+      "MileageDecreased": "Przebieg nie może być mniejszy niż ostatnio zapisany.",
+      "NotFound": "Nie znaleziono rezerwacji."
+    },
+    "Fleet": {
+      "CarHasActiveReservations": "Samochód ma aktywne lub przyszłe rezerwacje. Najpierw je obsłuż lub anuluj.",
+      "CarNotFound": "Nie znaleziono samochodu.",
+      "ConcurrentModification": "Dane samochodu zostały w międzyczasie zmienione. Odśwież stronę i spróbuj ponownie.",
+      "InvalidPhoto": "Zdjęcie musi być w formacie JPEG, PNG lub WebP i mieć najwyżej 5 MB.",
+      "MakeNotFound": "Nie znaleziono marki.",
+      "RegistrationTaken": "Samochód o tym numerze rejestracyjnym już istnieje."
+    },
+    "Catalog": {
+      "CategoryInUse": "Nie można usunąć kategorii, do której są przypisane samochody lub rezerwacje.",
+      "CategoryNameTaken": "Kategoria o tej nazwie już istnieje.",
+      "CategoryNotFound": "Nie znaleziono kategorii.",
+      "ConcurrentModification": "Kategoria została w międzyczasie zmieniona. Odśwież stronę i spróbuj ponownie."
     }
   }
 }
