@@ -24,8 +24,6 @@ namespace CarRental.IntegrationTests;
 [Collection(ApiTestGroup.Name)]
 public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposable
 {
-    private const string Password = "Test-Password-123!";
-    private const string SignInPath = "/test/sign-in";
     private const string StaffPath = "/api/staff/test-probe";
     private const string AdminPath = "/api/admin/test-probe";
 
@@ -76,7 +74,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
     {
         using var client = CreateClient();
 
-        var response = await client.PostAsync(new Uri($"{SignInPath}/{Roles.Customer}", UriKind.Relative), content: null);
+        var response = await client.PostAsync(new Uri($"{TestUsers.SignInPath}/{Roles.Customer}", UriKind.Relative), content: null);
 
         response.EnsureSuccessStatusCode();
         var cookieName = _factory.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
@@ -96,7 +94,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
         await using var scope = _factory.Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var signInManager = scope.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>();
-        var user = await CreateUserAsync(userManager, Roles.Customer);
+        var user = await TestUsers.CreateAsync(userManager, Roles.Customer);
 
         for (var attempt = 1; attempt < SecurityServiceCollectionExtensions.MaxFailedAccessAttempts; attempt++)
         {
@@ -109,7 +107,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
         Assert.True(last.IsLockedOut);
 
         // Even the correct password is rejected while the lockout lasts.
-        var correct = await signInManager.CheckPasswordSignInAsync(user, Password, lockoutOnFailure: true);
+        var correct = await signInManager.CheckPasswordSignInAsync(user, TestUsers.Password, lockoutOnFailure: true);
         Assert.False(correct.Succeeded);
         Assert.True(correct.IsLockedOut);
         Assert.True(await userManager.GetLockoutEndDateAsync(user) > DateTimeOffset.UtcNow);
@@ -142,7 +140,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
 
         var result = await userManager.CreateAsync(new ApplicationUser { UserName = email, Email = email }, "Abcdef1!");
 
-        EnsureSucceeded(result);
+        TestUsers.EnsureSucceeded(result);
     }
 
     [Fact]
@@ -169,25 +167,11 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
     private async Task<HttpClient> SignedInClientAsync(string role)
     {
         var client = CreateClient();
-        var response = await client.PostAsync(new Uri($"{SignInPath}/{role}", UriKind.Relative), content: null);
+        var response = await client.PostAsync(new Uri($"{TestUsers.SignInPath}/{role}", UriKind.Relative), content: null);
         response.EnsureSuccessStatusCode();
 
         return client;
     }
-
-    private static async Task<ApplicationUser> CreateUserAsync(UserManager<ApplicationUser> userManager, string role)
-    {
-        var email = $"{Guid.NewGuid():N}@test.local";
-        var user = new ApplicationUser { UserName = email, Email = email, FirstName = "Test", LastName = role };
-
-        EnsureSucceeded(await userManager.CreateAsync(user, Password));
-        EnsureSucceeded(await userManager.AddToRoleAsync(user, role));
-
-        return user;
-    }
-
-    private static void EnsureSucceeded(IdentityResult result) =>
-        Assert.True(result.Succeeded, string.Join(", ", result.Errors.Select(error => error.Description)));
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
     {
@@ -212,16 +196,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
             app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapPost($"{SignInPath}/{{role}}", async (
-                    string role,
-                    UserManager<ApplicationUser> userManager,
-                    SignInManager<ApplicationUser> signInManager) =>
-                {
-                    var user = await CreateUserAsync(userManager, role);
-                    await signInManager.SignInAsync(user, isPersistent: false);
-
-                    return TypedResults.NoContent();
-                });
+                endpoints.MapSignIn();
                 endpoints.MapGet(StaffPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Staff);
                 endpoints.MapGet(AdminPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Admin);
             });
