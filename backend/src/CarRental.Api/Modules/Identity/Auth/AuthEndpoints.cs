@@ -1,6 +1,7 @@
 using System.Security.Claims;
 
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Identity.Accounts;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
@@ -21,18 +22,6 @@ namespace CarRental.Api.Modules.Identity.Auth;
 internal static class AuthEndpoints
 {
     private const string GetCurrentUserName = "GetCurrentUser";
-
-    private const string EmailField = "email";
-
-    private const string PasswordField = "password";
-
-    /// <summary>
-    /// A concurrent registration with the same e-mail passes the uniqueness check of <see cref="UserManager{TUser}"/>
-    /// and is stopped by the unique index; both e-mail and user name hold the e-mail address.
-    /// </summary>
-    private static readonly DatabaseErrorMap RegistrationErrors = new DatabaseErrorMap()
-        .OnConstraint("ix_users_normalized_email", Errors.Identity.EmailTaken)
-        .OnConstraint("ix_users_normalized_user_name", Errors.Identity.EmailTaken);
 
     public static RouteGroupBuilder MapAuthEndpoints(this RouteGroupBuilder group)
     {
@@ -77,7 +66,13 @@ internal static class AuthEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
-        var created = await CreateCustomerAsync(request, dbContext, userManager, cancellationToken);
+        var created = await AccountCreation.CreateAsync(
+            dbContext,
+            userManager,
+            () => NewCustomer(request),
+            request.Password,
+            Roles.Customer,
+            cancellationToken);
         if (created.IsError)
         {
             return created.Errors.ToProblem();
@@ -131,68 +126,6 @@ internal static class AuthEndpoints
         return TypedResults.Ok(ToResponse(user, [.. await userManager.GetRolesAsync(user)]));
     }
 
-    /// <summary>
-    /// Creates the user and assigns the Customer role in one transaction, so no account is left without a role.
-    /// </summary>
-    /// <remarks>
-    /// The Aspire integration may enable a retrying execution strategy, which allows a user-initiated transaction only
-    /// inside <see cref="IExecutionStrategy"/>; each attempt starts over from a clean change tracker.
-    /// </remarks>
-    private static Task<ErrorOr<ApplicationUser>> CreateCustomerAsync(
-        RegisterRequest request,
-        AppDbContext dbContext,
-        UserManager<ApplicationUser> userManager,
-        CancellationToken cancellationToken) =>
-        dbContext.Database.CreateExecutionStrategy().ExecuteAsync(
-            attemptCancellationToken => CreateCustomerAttemptAsync(request, dbContext, userManager, attemptCancellationToken),
-            cancellationToken);
-
-    private static async Task<ErrorOr<ApplicationUser>> CreateCustomerAttemptAsync(
-        RegisterRequest request,
-        AppDbContext dbContext,
-        UserManager<ApplicationUser> userManager,
-        CancellationToken cancellationToken)
-    {
-        // A failed attempt may leave the user and its role tracked; a retry must not save them twice.
-        dbContext.ChangeTracker.Clear();
-
-        var email = request.Email.Trim();
-        var user = new ApplicationUser
-        {
-            UserName = email,
-            Email = email,
-            FirstName = request.FirstName.Trim(),
-            LastName = request.LastName.Trim(),
-            PhoneNumber = request.PhoneNumber.Trim(),
-        };
-
-        // Disposing the transaction without a commit rolls it back.
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-        try
-        {
-            var result = await userManager.CreateAsync(user, request.Password);
-            if (!result.Succeeded)
-            {
-                return ToRegistrationError(result);
-            }
-        }
-        catch (DbUpdateException exception) when (RegistrationErrors.Translate(exception) is { } error)
-        {
-            return error;
-        }
-
-        var roleResult = await userManager.AddToRoleAsync(user, Roles.Customer);
-        if (!roleResult.Succeeded)
-        {
-            throw new InvalidOperationException($"Assigning the {Roles.Customer} role failed: {Describe(roleResult)}");
-        }
-
-        await transaction.CommitAsync(cancellationToken);
-
-        return user;
-    }
-
     private static async Task<ErrorOr<CurrentUserResponse>> SignInAsync(
         LoginRequest request,
         UserManager<ApplicationUser> userManager,
@@ -218,45 +151,19 @@ internal static class AuthEndpoints
         return ToResponse(user, [.. await userManager.GetRolesAsync(user)]);
     }
 
-    /// <summary>
-    /// Maps the <see cref="UserManager{TUser}"/> failures that a valid request can still hit to catalogue errors.
-    /// The validator checks the same rules first, so the others are bugs and are thrown.
-    /// </summary>
-    private static Error ToRegistrationError(IdentityResult result)
+    private static ApplicationUser NewCustomer(RegisterRequest request)
     {
-        var codes = result.Errors.Select(error => error.Code).ToList();
+        var email = request.Email.Trim();
 
-        if (codes.Exists(code => code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        return new ApplicationUser
         {
-            return Errors.Identity.EmailTaken;
-        }
-
-        // Identity allows fewer characters in user names than the e-mail validator does in addresses.
-        if (codes.Exists(code => code is nameof(IdentityErrorDescriber.InvalidEmail) or nameof(IdentityErrorDescriber.InvalidUserName)))
-        {
-            return AtField(Errors.Identity.InvalidEmail, EmailField);
-        }
-
-        // PasswordTooShort, PasswordRequiresDigit and the other password policy codes.
-        if (codes.Exists(code => code.StartsWith("Password", StringComparison.Ordinal)))
-        {
-            return AtField(Errors.Identity.PasswordTooWeak, PasswordField);
-        }
-
-        throw new InvalidOperationException($"Creating the user failed: {Describe(result)}");
+            UserName = email,
+            Email = email,
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
+            PhoneNumber = request.PhoneNumber.Trim(),
+        };
     }
-
-    /// <summary>
-    /// The same validation error listed under the request <paramref name="field"/>, as the validator would report it.
-    /// </summary>
-    private static Error AtField(Error error, string field) =>
-        Error.Validation(
-            error.Code,
-            error.Description,
-            new Dictionary<string, object> { [ErrorOrResultExtensions.FieldMetadataKey] = field });
-
-    private static string Describe(IdentityResult result) =>
-        string.Join(" ", result.Errors.Select(error => $"{error.Code}: {error.Description}"));
 
     private static CurrentUserResponse ToResponse(ApplicationUser user, IReadOnlyList<string> roles) =>
         new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, roles);
