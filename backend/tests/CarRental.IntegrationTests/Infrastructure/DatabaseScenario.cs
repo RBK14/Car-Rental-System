@@ -1,5 +1,8 @@
+using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Reservations.Domain;
 using CarRental.Api.SharedKernel.Domain;
+
+using Microsoft.EntityFrameworkCore;
 
 using Npgsql;
 
@@ -115,6 +118,21 @@ internal sealed class DatabaseScenario : IAsyncDisposable
         await using var command = CreateCommand(sql, parameters);
 
         return (T)(await command.ExecuteScalarAsync())!;
+    }
+
+    /// <summary>
+    /// EF Core context working inside this scenario's transaction, so it sees the inserted rows and its changes are rolled back too.
+    /// </summary>
+    public async Task<AppDbContext> CreateDbContextAsync()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_connection)
+            .UseSnakeCaseNamingConvention()
+            .Options;
+        var dbContext = new AppDbContext(options);
+        await dbContext.Database.UseTransactionAsync(_transaction);
+
+        return dbContext;
     }
 
     public async ValueTask DisposeAsync()
