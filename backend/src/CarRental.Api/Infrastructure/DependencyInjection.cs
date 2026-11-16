@@ -2,12 +2,11 @@ using CarRental.Api.Infrastructure.ErrorHandling;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
-using CarRental.Api.Modules.Identity.Domain;
+using CarRental.Api.Infrastructure.Security;
 
 using FluentValidation;
 
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Identity;
 
 namespace CarRental.Api.Infrastructure;
 
@@ -20,7 +19,7 @@ internal static class DependencyInjection
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.AddPersistence();
-        builder.AddIdentityStores();
+        builder.Services.AddIdentityAndAuthorization();
         builder.AddDatabaseSeeding();
         builder.AddErrorHandling();
         builder.AddRequestValidation();
@@ -70,21 +69,15 @@ internal static class DependencyInjection
 
     /// <summary>
     /// OpenAPI document (<c>/openapi/v1.json</c> in Development, <c>openapi.json</c> written on build) with the error
-    /// codes from <c>.ProducesErrors(...)</c> in the error response descriptions.
+    /// codes from <c>.ProducesErrors(...)</c> in the error response descriptions and the session cookie as the
+    /// security scheme of endpoints that require authorization.
     /// </summary>
     private static void AddApiDocumentation(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddOpenApi(options => options.AddOperationTransformer<ErrorCodesOperationTransformer>());
-    }
-
-    /// <summary>
-    /// Identity user and role managers backed by <see cref="AppDbContext"/>. Sign-in, cookies and policies are configured separately.
-    /// </summary>
-    private static void AddIdentityStores(this IHostApplicationBuilder builder)
-    {
-        builder.Services.AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
-            .AddRoles<IdentityRole<long>>()
-            .AddEntityFrameworkStores<AppDbContext>();
+        builder.Services.AddOpenApi(options => options
+            .AddOperationTransformer<ErrorCodesOperationTransformer>()
+            .AddDocumentTransformer<CookieSecurityTransformer>()
+            .AddOperationTransformer<CookieSecurityTransformer>());
     }
 
     private static void AddDatabaseSeeding(this IHostApplicationBuilder builder)

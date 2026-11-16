@@ -15,6 +15,9 @@ app.UseExceptionHandler();
 // Error status codes without a body (404 for unknown routes, 401/403 from authorization) get a ProblemDetails body.
 app.UseStatusCodePages();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment() && !BuildTimeOpenApi.IsGenerating)
 {
     app.MapApiDocumentation();

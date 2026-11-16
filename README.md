@@ -39,7 +39,7 @@ web/                            # Aplikacja Angular
 
    Hasło do PostgreSQL jest zapisywane w wolumenie bazy przy pierwszym starcie kontenera. Późniejsza zmiana sekretu nie zmienia hasła w istniejącej bazie; trzeba wtedy usunąć kontener i wolumen PostgreSQL w Docker Desktop.
 
-   `admin-password` to hasło pierwszego administratora (`admin@carrental.local`). Musi spełniać politykę haseł Identity: co najmniej 6 znaków, wielka i mała litera, cyfra oraz znak specjalny.
+   `admin-password` to hasło pierwszego administratora (`admin@carrental.local`). Musi spełniać politykę haseł: co najmniej 8 znaków, wielka i mała litera, cyfra oraz znak specjalny.
 
    W środowisku Development API przy starcie stosuje migracje i wypełnia pustą bazę danymi startowymi: role, konto administratora, kategorie, marki, modele, wyposażenie i kilkanaście aut. Dane, które już istnieją, są pomijane.
 
