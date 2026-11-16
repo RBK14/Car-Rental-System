@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
+using CarRental.Api.Infrastructure.OpenApi;
+using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.IntegrationTests.Infrastructure;
 
@@ -16,12 +18,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// Error responses declared with <c>.ProducesErrors(...)</c> appear in the OpenAPI document with their error codes.
+/// Error responses declared with <c>.ProducesErrors(...)</c> appear in the OpenAPI document with their error codes,
+/// and endpoints requiring authorization reference the session cookie security scheme.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
 public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposable
 {
     private const string Path = "/test/documented/{id}";
+    private const string ProtectedPath = "/test/protected";
+    private const string AnonymousPath = "/test/anonymous";
 
     private static readonly Error NotFound = Error.NotFound("Reservations.NotFound", "Reservation not found.");
     private static readonly Error Overlap = Error.Conflict("Reservations.Overlap", "The car is already reserved.");
@@ -46,6 +51,25 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
             StringComparison.Ordinal);
         Assert.EndsWith("Error codes: Reservations.InvalidEndAt.", Description(responses, "400"), StringComparison.Ordinal);
         Assert.Contains("application/problem+json", responses["409"]!["content"]!.AsObject().Select(content => content.Key));
+    }
+
+    [Fact]
+    public async Task SessionCookie_IsTheSecuritySchemeOfEndpointsRequiringAuthorization()
+    {
+        using var client = _factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonNode>(new Uri("/openapi/v1.json", UriKind.Relative));
+
+        var scheme = document!["components"]!["securitySchemes"]![CookieSecurityTransformer.SchemeId]!;
+        Assert.Equal("apiKey", scheme["type"]!.GetValue<string>());
+        Assert.Equal("cookie", scheme["in"]!.GetValue<string>());
+        Assert.False(string.IsNullOrEmpty(scheme["name"]!.GetValue<string>()));
+
+        var requirement = Assert.Single(document["paths"]![ProtectedPath]!["get"]!["security"]!.AsArray());
+        Assert.Equal(CookieSecurityTransformer.SchemeId, Assert.Single(requirement!.AsObject()).Key);
+
+        Assert.Null(document["paths"]![AnonymousPath]!["get"]!["security"]);
+        Assert.Null(document["paths"]![Path]!["put"]!["security"]);
     }
 
     [Fact]
@@ -76,6 +100,11 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
             app.UseEndpoints(endpoints => endpoints
                 .MapPut(Path, (long id) => TypedResults.NoContent())
                 .ProducesErrors(NotFound, Overlap, Concurrent, InvalidEndAt));
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapGet(ProtectedPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Staff);
+                endpoints.MapGet(AnonymousPath, () => TypedResults.Ok()).RequireAuthorization().AllowAnonymous();
+            });
         };
     }
 }
