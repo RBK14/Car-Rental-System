@@ -10,8 +10,7 @@ internal static class ApiDocumentationEndpoints
     /// <remarks>
     /// Scalar sends requests from the API's origin, so after signing in (<c>POST /api/auth/login</c> in Scalar)
     /// the browser attaches the session cookie to calls of protected endpoints; operations that need it show the
-    /// <c>cookie</c> security scheme (<see cref="CookieSecurityTransformer"/>). The XSRF header for modifying
-    /// requests is added with antiforgery (CRS-49).
+    /// <c>cookie</c> security scheme (<see cref="CookieSecurityTransformer"/>).
     /// </remarks>
     public static WebApplication MapApiDocumentation(this WebApplication app)
     {

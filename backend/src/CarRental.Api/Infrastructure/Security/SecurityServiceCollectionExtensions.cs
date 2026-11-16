@@ -86,8 +86,8 @@ internal static class SecurityServiceCollectionExtensions
 
     private static void ConfigureSessionCookie(CookieAuthenticationOptions options)
     {
-        // Not readable from JavaScript, HTTPS only (Caddy terminates TLS, forwarded headers restore the scheme)
-        // and first-party only: the SPA and the API share one domain.
+        // Not readable from JavaScript (XSS cannot steal the session), always marked Secure so it is sent only over
+        // HTTPS, and sent only on same-site requests (CSRF); Strict works because the SPA and the API share one domain.
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Strict;
