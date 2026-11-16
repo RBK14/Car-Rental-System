@@ -25,6 +25,14 @@ internal static class SecurityServiceCollectionExtensions
     public static readonly TimeSpan SessionDuration = TimeSpan.FromDays(14);
 
     /// <summary>
+    /// How often a session cookie is checked against the user's current security stamp. Locking an account and
+    /// changing its role renew the stamp, so the existing sessions of that user end within this interval instead of
+    /// keeping the old roles until the cookie expires (Identity's default interval is 30 minutes). The cost is one
+    /// user lookup (and a cookie renewal with fresh role claims) per interval for each active session.
+    /// </summary>
+    public static readonly TimeSpan SecurityStampValidationInterval = TimeSpan.FromMinutes(1);
+
+    /// <summary>
     /// Minimum password length. Passwords also need an uppercase letter, a lowercase letter, a digit and a special character.
     /// </summary>
     public const int MinPasswordLength = 8;
@@ -59,6 +67,8 @@ internal static class SecurityServiceCollectionExtensions
             .AddSignInManager();
 
         services.ConfigureApplicationCookie(ConfigureSessionCookie);
+        services.Configure<SecurityStampValidatorOptions>(options =>
+            options.ValidationInterval = SecurityStampValidationInterval);
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicy.Staff, policy => policy.RequireRole(Roles.Staff, Roles.Admin))

@@ -1,12 +1,15 @@
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Persistence;
+using CarRental.Api.SharedKernel.Persistence;
 
 using ErrorOr;
 
 namespace CarRental.Api.SharedKernel;
 
 /// <summary>
-/// Error catalogue of the Identity module: sign-up and sign-in failures and request validation errors.
+/// Error catalogue of the Identity module: sign-up and sign-in failures, account management
+/// (staff accounts, role changes, locking, customer search) and request validation errors.
 /// </summary>
 internal static partial class Errors
 {
@@ -71,5 +74,45 @@ internal static partial class Errors
         public static readonly Error InvalidPhoneNumber = Error.Validation(
             "Identity.InvalidPhoneNumber",
             "Phone number must contain 9 to 15 digits and may start with '+'. Spaces and hyphens are allowed.");
+
+        public static readonly Error UserNotFound = Error.NotFound(
+            "Identity.UserNotFound",
+            "User not found.");
+
+        public static readonly Error CustomerNotFound = Error.NotFound(
+            "Identity.CustomerNotFound",
+            "Customer not found.");
+
+        public static readonly Error RoleRequired = Error.Validation(
+            "Identity.RoleRequired",
+            "Role is required.");
+
+        public static readonly Error InvalidStaffRole = Error.Validation(
+            "Identity.InvalidStaffRole",
+            $"Role must be {Roles.Staff} or {Roles.Admin}.");
+
+        public static readonly Error InvalidRole = Error.Validation(
+            "Identity.InvalidRole",
+            $"Role must be {Roles.Customer}, {Roles.Staff} or {Roles.Admin}.");
+
+        public static readonly Error NotStaffAccount = Error.Conflict(
+            "Identity.NotStaffAccount",
+            "Only staff and administrator accounts can change role.");
+
+        public static readonly Error CannotModifyOwnAccount = Error.Conflict(
+            "Identity.CannotModifyOwnAccount",
+            "Administrators cannot change the role of or lock their own account.");
+
+        public static readonly Error ConcurrentModification = Error.Conflict(
+            "Identity.ConcurrentModification",
+            "The account was changed by someone else at the same time. Reload it and try again.");
+
+        public static readonly Error AccountLocked = Error.Unauthorized(
+            "Identity.AccountLocked",
+            "The account has been locked by an administrator.");
+
+        public static readonly Error SearchTooLong = Error.Validation(
+            "Identity.SearchTooLong",
+            $"Search phrase must be at most {LikePattern.SearchMaxLength} characters long.");
     }
 }

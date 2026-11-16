@@ -40,7 +40,7 @@ internal static class AuthEndpoints
             .AllowAnonymous()
             .WithValidation<LoginRequest>()
             .Produces<CurrentUserResponse>()
-            .ProducesErrors(Errors.Identity.InvalidCredentials, Errors.Identity.LockedOut);
+            .ProducesErrors(Errors.Identity.InvalidCredentials, Errors.Identity.LockedOut, Errors.Identity.AccountLocked);
 
         group.MapPost("/logout", LogoutAsync)
             .WithName("Logout")
@@ -90,6 +90,11 @@ internal static class AuthEndpoints
     /// Signs in with e-mail and password. An unknown e-mail and a wrong password give the same error, so the response
     /// does not reveal which accounts exist; failed attempts count towards the lockout.
     /// </summary>
+    /// <remarks>
+    /// Identity checks the lockout before the password, so a locked account answers <c>LockedOut</c> or, when an
+    /// administrator locked it, <c>AccountLocked</c> even for a wrong password, and such an attempt is not counted.
+    /// This reveals that the account exists and is locked, which is accepted: the account cannot be used anyway.
+    /// </remarks>
     private static async Task<IResult> LoginAsync(
         LoginRequest request,
         UserManager<ApplicationUser> userManager,
@@ -139,7 +144,7 @@ internal static class AuthEndpoints
         var result = await signInManager.PasswordSignInAsync(user, request.Password, isPersistent: true, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
-            return Errors.Identity.LockedOut;
+            return AccountLock.IsLockedByAdministrator(user) ? Errors.Identity.AccountLocked : Errors.Identity.LockedOut;
         }
 
         // Also covers IsNotAllowed and RequiresTwoFactor, which the current Identity options never produce.
