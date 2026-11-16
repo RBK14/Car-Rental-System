@@ -3,6 +3,8 @@ using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Modules.Identity.Domain;
 
+using FluentValidation;
+
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 
@@ -20,8 +22,17 @@ internal static class DependencyInjection
         builder.AddIdentityStores();
         builder.AddDatabaseSeeding();
         builder.AddErrorHandling();
+        builder.AddRequestValidation();
 
         return builder;
+    }
+
+    /// <summary>
+    /// FluentValidation validators of all modules (internal ones included), run by <c>.WithValidation&lt;T&gt;()</c> on endpoints.
+    /// </summary>
+    private static void AddRequestValidation(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
     }
 
     /// <summary>
