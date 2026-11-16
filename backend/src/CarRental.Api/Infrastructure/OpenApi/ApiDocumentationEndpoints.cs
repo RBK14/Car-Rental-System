@@ -8,8 +8,9 @@ internal static class ApiDocumentationEndpoints
     /// Development only: the OpenAPI document at <c>/openapi/v1.json</c> and the Scalar API reference at <c>/scalar</c>.
     /// </summary>
     /// <remarks>
-    /// No authentication yet: Scalar sends requests from the same origin, so the session cookie will be sent once
-    /// cookie sign-in exists; the cookie security scheme and the XSRF header are added with authorization (CRS-47).
+    /// Scalar sends requests from the API's origin, so after signing in (<c>POST /api/auth/login</c> in Scalar)
+    /// the browser attaches the session cookie to calls of protected endpoints; operations that need it show the
+    /// <c>cookie</c> security scheme (<see cref="CookieSecurityTransformer"/>).
     /// </remarks>
     public static WebApplication MapApiDocumentation(this WebApplication app)
     {

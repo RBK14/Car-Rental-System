@@ -4,5 +4,15 @@
     "title": "CarRental.Api | v1",
     "version": "1.0.0"
   },
-  "paths": { }
+  "paths": { },
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "description": "Session cookie set by signing in. Sent by the browser automatically.",
+        "name": ".AspNetCore.Identity.Application",
+        "in": "cookie"
+      }
+    }
+  }
 }

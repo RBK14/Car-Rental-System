@@ -2,6 +2,7 @@ using CarRental.Api.Infrastructure;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
+using CarRental.Api.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,10 +11,16 @@ builder.AddInfrastructure();
 
 var app = builder.Build();
 
+// First, so everything after it sees the original scheme and client address from Caddy.
+app.UseForwardedHeaders();
+
 app.UseExceptionHandler();
 
 // Error status codes without a body (404 for unknown routes, 401/403 from authorization) get a ProblemDetails body.
 app.UseStatusCodePages();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment() && !BuildTimeOpenApi.IsGenerating)
 {
