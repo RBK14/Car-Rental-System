@@ -60,12 +60,14 @@ public class DatabaseSeederTests(CarRentalApiFactory factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var adminEmail = scope.ServiceProvider.GetRequiredService<IOptions<SeedOptions>>().Value.AdminEmail;
 
         await DatabaseSeeder.SeedAsync(factory.Services);
 
         Assert.Equal(DatabaseSeeder.Categories.Count, await dbContext.Categories.CountAsync());
         Assert.Equal(DatabaseSeeder.Cars.Count, await dbContext.Cars.CountAsync());
-        Assert.Equal(1, await dbContext.Users.CountAsync());
+        // Other tests add their own users to the shared database, so only the seeded administrator is counted.
+        Assert.Equal(1, await dbContext.Users.CountAsync(user => user.Email == adminEmail));
         Assert.Equal(Roles.All.Count, await dbContext.Roles.CountAsync());
     }
 }
