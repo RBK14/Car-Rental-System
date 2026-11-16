@@ -43,7 +43,8 @@ internal static class AuthEndpoints
             .AllowAnonymous()
             .WithValidation<RegisterRequest>()
             .Produces<CurrentUserResponse>(StatusCodes.Status201Created)
-            .ProducesErrors(Errors.Identity.EmailTaken);
+            // InvalidEmail and PasswordTooWeak also come from UserManager, after the validator has passed.
+            .ProducesErrors(Errors.Identity.EmailTaken, Errors.Identity.InvalidEmail, Errors.Identity.PasswordTooWeak);
 
         group.MapPost("/login", LoginAsync)
             .WithName("Login")

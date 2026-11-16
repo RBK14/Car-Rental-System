@@ -1,5 +1,7 @@
 using CarRental.Api.SharedKernel.Http;
 
+using ErrorOr;
+
 using FluentValidation;
 
 namespace CarRental.Api.SharedKernel.Validation;
@@ -12,8 +14,12 @@ internal static class ValidationEndpointExtensions
 {
     /// <summary>
     /// Validates the <typeparamref name="TRequest"/> argument with its <see cref="IValidator{T}"/> and returns
-    /// 400 (<c>Validation.Failed</c>, codes per field) when it is invalid. Also documents the 400 response in OpenAPI.
+    /// 400 (<c>Validation.Failed</c>, codes per field) when it is invalid. Also documents the 400 response in OpenAPI
+    /// together with the error codes of the validator's rules, so the list cannot drift from the rules.
     /// </summary>
+    /// <remarks>
+    /// Only codes set on the rules (<c>.WithError(...)</c>) are documented; rules of child validators are not.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">
     /// At startup, when the handler has no <typeparamref name="TRequest"/> parameter or no validator is registered for it.
     /// </exception>
@@ -21,9 +27,37 @@ internal static class ValidationEndpointExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        return builder
+        builder
             .AddEndpointFilterFactory(CreateFilter<TRequest>)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .Add(DocumentErrorCodes<TRequest>);
+
+        return builder;
+    }
+
+    // Endpoint metadata is built once at startup; the validator is resolved only to read its rules.
+    private static void DocumentErrorCodes<TRequest>(EndpointBuilder endpoint)
+    {
+        using var scope = endpoint.ApplicationServices.CreateScope();
+
+        // A missing validator is reported by the filter factory, which fails the endpoint at startup.
+        if (scope.ServiceProvider.GetService<IValidator<TRequest>>() is not { } validator)
+        {
+            return;
+        }
+
+        var errors = validator.CreateDescriptor().Rules
+            .SelectMany(rule => rule.Components)
+            .Select(component => component.ErrorCode)
+            .Where(code => !string.IsNullOrEmpty(code))
+            .Distinct(StringComparer.Ordinal)
+            .Select(code => Error.Validation(code, code))
+            .ToList();
+
+        if (errors.Count > 0)
+        {
+            endpoint.Metadata.Add(new ProducesErrorsMetadata(errors));
+        }
     }
 
     // Runs once per endpoint when the endpoint is built, so misconfiguration fails at startup, not on the first request.

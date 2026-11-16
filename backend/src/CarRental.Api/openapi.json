@@ -23,7 +23,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request. Error codes: Identity.EmailRequired, Identity.EmailTooLong, Identity.InvalidEmail, Identity.PasswordRequired, Identity.PasswordTooWeak, Identity.FirstNameRequired, Identity.FirstNameTooLong, Identity.LastNameRequired, Identity.LastNameTooLong, Identity.PhoneNumberRequired, Identity.InvalidPhoneNumber.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -73,7 +73,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request. Error codes: Identity.EmailRequired, Identity.PasswordRequired.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -235,6 +235,20 @@
                 "type": "string"
               }
             }
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code to translate, e.g. Identity.EmailTaken; Validation.Failed for validation problems."
+          },
+          "codes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Error codes per request field (camelCase), parallel to the messages in errors."
           }
         }
       },
@@ -288,6 +302,10 @@
               "null",
               "string"
             ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code to translate, e.g. Identity.EmailTaken; Validation.Failed for validation problems."
           }
         }
       },

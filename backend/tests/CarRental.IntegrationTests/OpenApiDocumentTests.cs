@@ -4,9 +4,12 @@ using System.Text.Json.Nodes;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.SharedKernel.Http;
+using CarRental.Api.SharedKernel.Validation;
 using CarRental.IntegrationTests.Infrastructure;
 
 using ErrorOr;
+
+using FluentValidation;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -18,8 +21,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// Error responses declared with <c>.ProducesErrors(...)</c> appear in the OpenAPI document with their error codes,
-/// and endpoints requiring authorization reference the session cookie security scheme.
+/// Error responses declared with <c>.ProducesErrors(...)</c> and <c>.WithValidation&lt;T&gt;()</c> appear in the OpenAPI
+/// document with their error codes, problem schemas carry <c>code</c> and <c>codes</c>, and endpoints requiring
+/// authorization reference the session cookie security scheme.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
 public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposable
@@ -33,8 +37,43 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
     private static readonly Error Concurrent = Error.Conflict("Reservations.ConcurrentModification", "Changed by someone else.");
     private static readonly Error InvalidEndAt = Error.Validation("Reservations.InvalidEndAt", "End must be after start.");
 
+    private const string ValidatedPath = "/test/validated-documented";
+
     private readonly WebApplicationFactory<Program> _factory = factory.WithWebHostBuilder(builder =>
-        builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, DocumentedEndpointStartupFilter>()));
+        builder.ConfigureServices(services =>
+        {
+            services.AddScoped<IValidator<ValidatedRequest>, ValidatedRequestValidator>();
+            services.AddSingleton<IStartupFilter, DocumentedEndpointStartupFilter>();
+        }));
+
+    [Fact]
+    public async Task WithValidation_DocumentsErrorCodesOfTheValidatorRules()
+    {
+        using var client = _factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonNode>(new Uri("/openapi/v1.json", UriKind.Relative));
+
+        var responses = document!["paths"]![ValidatedPath]!["post"]!["responses"]!;
+        Assert.EndsWith("Error codes: Reservations.InvalidEndAt.", Description(responses, "400"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ProblemSchemas_IncludeCodeAndValidationCodesPerField()
+    {
+        using var client = _factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonNode>(new Uri("/openapi/v1.json", UriKind.Relative));
+
+        var schemas = document!["components"]!["schemas"]!;
+        Assert.Equal("string", schemas["ProblemDetails"]!["properties"]![ErrorOrResultExtensions.CodeExtension]!["type"]!.GetValue<string>());
+
+        var validation = schemas["HttpValidationProblemDetails"]!["properties"]!;
+        Assert.Equal("string", validation[ErrorOrResultExtensions.CodeExtension]!["type"]!.GetValue<string>());
+        var codes = validation[ErrorOrResultExtensions.CodesExtension]!;
+        Assert.Equal("object", codes["type"]!.GetValue<string>());
+        Assert.Equal("array", codes["additionalProperties"]!["type"]!.GetValue<string>());
+        Assert.Equal("string", codes["additionalProperties"]!["items"]!["type"]!.GetValue<string>());
+    }
 
     [Fact]
     public async Task ProducesErrors_DocumentsProblemResponsesWithErrorCodes()
@@ -88,6 +127,19 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
         _factory.Dispose();
     }
 
+    public sealed record ValidatedRequest(DateTimeOffset StartAt, DateTimeOffset EndAt, string Note);
+
+    private sealed class ValidatedRequestValidator : AbstractValidator<ValidatedRequest>
+    {
+        public ValidatedRequestValidator()
+        {
+            RuleFor(request => request.EndAt).GreaterThan(request => request.StartAt).WithError(InvalidEndAt);
+
+            // Without a catalogue error there is no code to document.
+            RuleFor(request => request.Note).MaximumLength(10);
+        }
+    }
+
     private static string Description(JsonNode responses, string status) =>
         responses[status]?["description"]?.GetValue<string>() ?? throw new InvalidOperationException($"No {status} response.");
 
@@ -100,6 +152,9 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
             app.UseEndpoints(endpoints => endpoints
                 .MapPut(Path, (long id) => TypedResults.NoContent())
                 .ProducesErrors(NotFound, Overlap, Concurrent, InvalidEndAt));
+            app.UseEndpoints(endpoints => endpoints
+                .MapPost(ValidatedPath, (ValidatedRequest request) => TypedResults.NoContent())
+                .WithValidation<ValidatedRequest>());
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapGet(ProtectedPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Staff);
