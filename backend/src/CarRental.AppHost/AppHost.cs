@@ -15,6 +15,7 @@ var adminPassword = builder.AddParameter("admin-password", secret: true);
 builder.AddProject<Projects.CarRental_Api>("api")
     .WithReference(database)
     .WithEnvironment("Seed__AdminPassword", adminPassword)
+    .WithUrlForEndpoint("https", _ => new ResourceUrlAnnotation { Url = "/scalar", DisplayText = "Scalar (API reference)" })
     .WaitFor(database);
 
 builder.Build().Run();

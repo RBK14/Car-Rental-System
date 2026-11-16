@@ -1,0 +1,81 @@
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+
+using CarRental.Api.SharedKernel.Http;
+using CarRental.IntegrationTests.Infrastructure;
+
+using ErrorOr;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CarRental.IntegrationTests;
+
+/// <summary>
+/// Error responses declared with <c>.ProducesErrors(...)</c> appear in the OpenAPI document with their error codes.
+/// </summary>
+[Collection(ApiTestGroup.Name)]
+public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposable
+{
+    private const string Path = "/test/documented/{id}";
+
+    private static readonly Error NotFound = Error.NotFound("Reservations.NotFound", "Reservation not found.");
+    private static readonly Error Overlap = Error.Conflict("Reservations.Overlap", "The car is already reserved.");
+    private static readonly Error Concurrent = Error.Conflict("Reservations.ConcurrentModification", "Changed by someone else.");
+    private static readonly Error InvalidEndAt = Error.Validation("Reservations.InvalidEndAt", "End must be after start.");
+
+    private readonly WebApplicationFactory<Program> _factory = factory.WithWebHostBuilder(builder =>
+        builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, DocumentedEndpointStartupFilter>()));
+
+    [Fact]
+    public async Task ProducesErrors_DocumentsProblemResponsesWithErrorCodes()
+    {
+        using var client = _factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonNode>(new Uri("/openapi/v1.json", UriKind.Relative));
+
+        var responses = document!["paths"]![Path]!["put"]!["responses"]!;
+        Assert.EndsWith("Error codes: Reservations.NotFound.", Description(responses, "404"), StringComparison.Ordinal);
+        Assert.EndsWith(
+            "Error codes: Reservations.Overlap, Reservations.ConcurrentModification.",
+            Description(responses, "409"),
+            StringComparison.Ordinal);
+        Assert.EndsWith("Error codes: Reservations.InvalidEndAt.", Description(responses, "400"), StringComparison.Ordinal);
+        Assert.Contains("application/problem+json", responses["409"]!["content"]!.AsObject().Select(content => content.Key));
+    }
+
+    [Fact]
+    public async Task ScalarApiReference_IsServedInDevelopment()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync(new Uri("/scalar", UriKind.Relative));
+
+        response.EnsureSuccessStatusCode();
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    public void Dispose()
+    {
+        _factory.Dispose();
+    }
+
+    private static string Description(JsonNode responses, string status) =>
+        responses[status]?["description"]?.GetValue<string>() ?? throw new InvalidOperationException($"No {status} response.");
+
+    private sealed class DocumentedEndpointStartupFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            next(app);
+            app.UseRouting();
+            app.UseEndpoints(endpoints => endpoints
+                .MapPut(Path, (long id) => TypedResults.NoContent())
+                .ProducesErrors(NotFound, Overlap, Concurrent, InvalidEndAt));
+        };
+    }
+}

@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.ErrorHandling;
+using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Modules.Identity.Domain;
@@ -23,6 +24,7 @@ internal static class DependencyInjection
         builder.AddDatabaseSeeding();
         builder.AddErrorHandling();
         builder.AddRequestValidation();
+        builder.AddApiDocumentation();
 
         return builder;
     }
@@ -57,9 +59,22 @@ internal static class DependencyInjection
         // Aspire adds health checks, retries and telemetry on top of the registration above.
         builder.EnrichNpgsqlDbContext<AppDbContext>();
 
-        builder.Services.AddDataProtection()
-            .SetApplicationName("CarRental")
-            .PersistKeysToDbContext<AppDbContext>();
+        var dataProtection = builder.Services.AddDataProtection().SetApplicationName("CarRental");
+
+        // Writing openapi.json at build time starts the host without a database; keys stay in memory then.
+        if (!BuildTimeOpenApi.IsGenerating)
+        {
+            dataProtection.PersistKeysToDbContext<AppDbContext>();
+        }
+    }
+
+    /// <summary>
+    /// OpenAPI document (<c>/openapi/v1.json</c> in Development, <c>openapi.json</c> written on build) with the error
+    /// codes from <c>.ProducesErrors(...)</c> in the error response descriptions.
+    /// </summary>
+    private static void AddApiDocumentation(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddOpenApi(options => options.AddOperationTransformer<ErrorCodesOperationTransformer>());
     }
 
     /// <summary>
