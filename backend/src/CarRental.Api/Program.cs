@@ -11,6 +11,11 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
+// Error status codes without a body (404 for unknown routes, 401/403 from authorization) get a ProblemDetails body.
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

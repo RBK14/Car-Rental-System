@@ -1,3 +1,4 @@
+using CarRental.Api.Infrastructure.ErrorHandling;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Modules.Identity.Domain;
@@ -18,8 +19,19 @@ internal static class DependencyInjection
         builder.AddPersistence();
         builder.AddIdentityStores();
         builder.AddDatabaseSeeding();
+        builder.AddErrorHandling();
 
         return builder;
+    }
+
+    /// <summary>
+    /// ProblemDetails (RFC 9457) for every error response and <see cref="GlobalExceptionHandler"/> for unhandled
+    /// exceptions. Requires <c>app.UseExceptionHandler()</c> and <c>app.UseStatusCodePages()</c> in the pipeline.
+    /// </summary>
+    private static void AddErrorHandling(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     }
 
     private static void AddPersistence(this IHostApplicationBuilder builder)
