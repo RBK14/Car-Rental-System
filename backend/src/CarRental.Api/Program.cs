@@ -2,6 +2,7 @@ using CarRental.Api.Infrastructure;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
+using CarRental.Api.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,9 @@ builder.AddServiceDefaults();
 builder.AddInfrastructure();
 
 var app = builder.Build();
+
+// First, so everything after it sees the original scheme and client address from Caddy.
+app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 

@@ -20,6 +20,7 @@ internal static class DependencyInjection
     {
         builder.AddPersistence();
         builder.Services.AddIdentityAndAuthorization();
+        builder.Services.AddForwardedHeadersFromProxy();
         builder.AddDatabaseSeeding();
         builder.AddErrorHandling();
         builder.AddRequestValidation();

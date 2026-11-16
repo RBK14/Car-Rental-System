@@ -2,6 +2,7 @@ using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Identity.Domain;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 
 namespace CarRental.Api.Infrastructure.Security;
@@ -62,6 +63,23 @@ internal static class SecurityServiceCollectionExtensions
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.Staff, policy => policy.RequireRole(Roles.Staff, Roles.Admin))
             .AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin));
+
+        return services;
+    }
+
+    /// <summary>
+    /// Behind Caddy, which terminates TLS, the API sees plain HTTP from the proxy; <c>X-Forwarded-Proto</c> and
+    /// <c>X-Forwarded-For</c> restore the original scheme and client address. Requires <c>app.UseForwardedHeaders()</c>
+    /// first in the pipeline.
+    /// </summary>
+    /// <remarks>
+    /// The headers are trusted only from loopback (the defaults of <see cref="ForwardedHeadersOptions"/>), because
+    /// Kestrel listens on localhost behind Caddy; anyone else could forge them.
+    /// </remarks>
+    public static IServiceCollection AddForwardedHeadersFromProxy(this IServiceCollection services)
+    {
+        services.Configure<ForwardedHeadersOptions>(options =>
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
         return services;
     }
