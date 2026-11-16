@@ -1,6 +1,5 @@
 import type {
   CarStatus,
-  DriverDetails,
   Drivetrain,
   FuelType,
   HandoverKind,
@@ -9,7 +8,7 @@ import type {
   Transmission,
 } from '@api/draft/model';
 
-/** Rows of the in-memory database; shaped like the backend's domain model, not like API responses. */
+/** Rows of the in-memory database; shaped like the backend's tables, not like API responses. */
 
 export type MockRole = 'Customer' | 'Staff' | 'Admin';
 
@@ -27,11 +26,7 @@ export interface UserRecord {
 export interface CategoryRecord {
   id: number;
   name: string;
-  description: string | null;
   dailyRate: number;
-  deposit: number | null;
-  isActive: boolean;
-  version: number;
 }
 
 export interface MakeRecord {
@@ -85,13 +80,25 @@ export interface HandoverRecord {
   performedBy: number;
 }
 
+/** One operation on a reservation (reservation_history); fields of other events stay null. */
 export interface HistoryRecord {
   event: ReservationEvent;
   fromStatus: ReservationStatus | null;
   toStatus: ReservationStatus | null;
   changedAt: Date;
   changedBy: number;
+  oldCarId: number | null;
+  newCarId: number | null;
+  oldEndAt: Date | null;
+  newEndAt: Date | null;
+  penaltyAmount: number | null;
+  penaltyReason: string | null;
   note: string | null;
+}
+
+export interface PaymentRecord {
+  amount: number;
+  paidAt: Date;
 }
 
 export interface ReservationRecord {
@@ -101,15 +108,33 @@ export interface ReservationRecord {
   carId: number;
   startAt: Date;
   endAt: Date;
+  /** Rate stored at creation (RB-07); days and total price are derived like the generated columns. */
   dailyRate: number;
-  days: number;
-  totalPrice: number;
+  penaltyAmount: number;
+  penaltyReason: string | null;
   status: ReservationStatus;
-  driver: DriverDetails | null;
   notes: string | null;
   createdAt: Date;
-  payment: { amount: number; paidAt: Date; idempotencyKey: string } | null;
+  payments: PaymentRecord[];
   handovers: HandoverRecord[];
   history: HistoryRecord[];
   version: number;
+}
+
+/** A history row with every event-specific field empty. */
+export function historyEntry(
+  entry: Pick<HistoryRecord, 'event' | 'changedAt' | 'changedBy'> & Partial<HistoryRecord>,
+): HistoryRecord {
+  return {
+    fromStatus: null,
+    toStatus: null,
+    oldCarId: null,
+    newCarId: null,
+    oldEndAt: null,
+    newEndAt: null,
+    penaltyAmount: null,
+    penaltyReason: null,
+    note: null,
+    ...entry,
+  };
 }

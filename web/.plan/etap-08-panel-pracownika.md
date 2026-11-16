@@ -1,11 +1,13 @@
 # Etap 8: Panel pracownika
 
-**Zadanie:** CRS-22 (8A rezerwacje, 8C dashboard) · gałąź `feature/CRS-22-staff-rentals`; CRS-24 (8B flota) · gałąź `feature/CRS-24-management-screens`
+**Zadanie:** CRS-22 (8A rezerwacje, 8C dashboard i wyszukiwanie) · gałąź `feature/CRS-22-staff-rentals`; CRS-24 (8B flota) · gałąź `feature/CRS-24-management-screens`
 
-**Cel:** operacyjna obsługa wypożyczalni: rezerwacje, wydania, zwroty i flota. Administrator ma dostęp do wszystkich
-ekranów pracownika (RB-18).
+**Cel:** operacyjna obsługa wypożyczalni: rezerwacje, wydania, zwroty, kolizje, zamiana auta, wydłużenie terminu i
+flota. Administrator ma dostęp do wszystkich ekranów pracownika (RB-18).
 **Zależności:** etap 4 (wzorce listy i formularza, layout panelu). Klienci (Pracownik 08) są już w etapie 4.
-**API:** mock (`/api/staff/dashboard`, `/api/staff/reservations/*`, `/api/staff/cars/*`, słowniki floty: odczyt `/api/admin/makes|models|equipment` i `/api/staff/categories`).
+**API:** mock według zadań CRS-103, CRS-106, CRS-107, CRS-109, CRS-110, CRS-111, CRS-114: `/api/staff/dashboard`,
+`/api/staff/search`, `/api/staff/reservations/*` (z `counts`), `/api/staff/conflicts`, `/api/staff/cars/*` (z
+`summary` i `upcoming-reservations`), odczyt słowników `/api/admin/makes|models|equipment` i `/api/staff/categories`.
 
 Etap jest duży, więc dzielimy go na trzy niezależne części: **8A rezerwacje** i **8C dashboard** (CRS-22) oraz
 **8B flota** (CRS-24). Dashboard robimy na końcu, bo agreguje dane z A i B; do czasu merge'u floty korzysta z mocka.
@@ -22,73 +24,97 @@ Etap jest duży, więc dzielimy go na trzy niezależne części: **8A rezerwacje
 | 8B    | Pracownik 06 Lista samochodów     | `28:1736`  | `/panel/flota`                          |
 | 8B    | Pracownik 07 Zarządzanie flotą    | `29:1851`  | `/panel/flota/nowy`, `/panel/flota/:id` |
 
+Bez ekranów w Figmie (rejestr decyzji w Notion), do zaprojektowania w ramach etapu na komponentach Design Systemu:
+dialog zamiany auta z listą aut zastępczych (UC-19, RB-27), formularz wydłużenia terminu z karą i podglądem ceny
+(UC-20), akcje „Opóźniony zwrot” i „Nieodebrana” (RB-16), saldo i zaległość (RB-29, RB-30).
+
+Makieta zawiera elementy sprzeczne z ustaleniami, których nie implementujemy: dopłata za paliwo przy zwrocie (RB-24),
+ogólne „Zmień status” (osobne operacje), „Termin i samochód nie podlegają edycji” (RB-17 dopuszcza zamianę i
+wydłużenie), paliwo jako „Rezerwa–Pełny” (zapis 0–100 %), stawka dobowa per auto (RB-06), kolumna „Punkt” (RB-12),
+checklista wydania, „Nowa rezerwacja” przez pracownika.
+
 ## 8A: Rezerwacje (CRS-22)
 
 ### Lista rezerwacji
 
-- [ ] Zakładki statusów z makiety (6 zakładek, np. Wszystkie, Oczekujące, Potwierdzone, Wydane, Opóźnione, Zakończone)
-      zmapowane na `status[]` w URL.
-- [ ] Toolbar: wyszukiwarka (numer, klient, rejestracja), zakres dat, kategoria. Tabela: numer, klient (komórka User),
-      pojazd (komórka Vehicle), termin, kwota, status (Badge), akcje. Wzorzec listy z etapu 4.
+- [ ] Zakładki statusów z licznikami z `GET /api/staff/reservations/counts`, zmapowane na `status[]` w URL. Te same
+      liczniki w pasku bocznym (Rezerwacje, Wydania dziś, Zwroty dziś).
+- [ ] Toolbar: wyszukiwarka (numer, imię, nazwisko, e-mail klienta), zakres dat. Tabela: numer, klient (komórka User),
+      pojazd (komórka Vehicle), termin, kwota, saldo, status (Badge), akcje. Wzorzec listy z etapu 4.
 
 ### Szczegóły rezerwacji
 
-- [ ] Dane rezerwacji, klienta, pojazdu, terminu i płatności, timeline z `ReservationHistory` (kto i kiedy, RB-19),
-      protokoły wydania i zwrotu (przebieg, paliwo/bateria, notatka).
-- [ ] **Notatki** (RB-17): edycja inline z `version`. 409 `ConcurrentModification` daje komunikat „Rezerwacja została
-      zmieniona przez kogoś innego” + przeładowanie.
-- [ ] **Akcje według `allowedActions`:** wydaj (→ trasa wydania), przyjmij zwrot (→ trasa zwrotu), oznacz opóźniony
-      zwrot, oznacz nieodebraną, anuluj (RB-22, z powodem, `ConfirmDialog`). Front nie wylicza dostępności akcji.
-- [ ] Brak edycji terminu, auta i ceny (RB-17). Pola tylko do odczytu.
+- [ ] Dane rezerwacji, klienta, przypisanego auta, terminu; płatności (stawka zapisana, cena, kara z powodem, wpłaty,
+      saldo, RB-29, RB-30); historia operacji (kto i kiedy, RB-19, także zamiana auta i wydłużenie); protokoły wydania i
+      zwrotu.
+- [ ] **Notatki** (RB-17): `PATCH .../notes` z `version`. 409 `ConcurrentModification` daje komunikat + przeładowanie.
+- [ ] **Akcje według `allowedActions`:** wydaj, przyjmij zwrot, opóźniony zwrot (`mark-late`, po terminie zwrotu),
+      nieodebrana (`mark-no-show`, najwcześniej godzinę po starcie, RB-16), anuluj (RB-22, z powodem), zamień auto,
+      wydłuż termin. Front nie wylicza dostępności akcji.
+- [ ] **Zamiana auta** (RB-17, RB-27, RB-28): dialog z `GET .../replacement-cars` (wolne auta tej samej kategorii i
+      skrzyni), `POST .../replace-car`. Cena się nie zmienia.
+- [ ] **Wydłużenie terminu** (RB-17, RB-24, RB-31): tylko w „Opóźniony zwrot”; nowy termin zwrotu (tylko później),
+      podgląd ceny z zapisanej stawki (`dailyRate` z odpowiedzi, wynik z API po zapisie), opcjonalna kara z powodem,
+      `POST .../extend`. Po sukcesie status wraca do „Samochód wydany”.
 
 ### Wydanie i zwrot
 
-- [ ] Wspólny formularz protokołu (`HandoverForm` w `ui/`): przebieg (liczba, nie mniejszy niż przy poprzednim
-      protokole lub w aucie), poziom paliwa/baterii (`app-level-slider`, etykieta zależna od `FuelType`: elektryczne →
-      bateria), notatka (opcjonalna; przy zwrocie stan pojazdu).
-- [ ] Pasek z rezerwacją (Card / Rezerwacja / Strip) i podsumowanie po prawej.
-- [ ] Wydanie tylko dla `Confirmed` (RB-09), zwrot dla `CarIssued` i `LateReturn` (RB-10). Wejście na trasę przy złym
-      statusie przekierowuje do szczegółów z komunikatem (guard na podstawie danych rezerwacji).
-- [ ] Po sukcesie: toast, powrót do szczegółów, odświeżony status i timeline.
+- [ ] Wspólny formularz protokołu (`HandoverForm` w `ui/`): przebieg (podpowiedź: `carMileage`, ostatni odczyt),
+      poziom paliwa lub baterii 0–100 % (`app-level-slider`, etykieta zależna od `FuelType`), notatka.
+- [ ] Wydanie (RB-09, RB-26): 409 `Reservations.CarStillRented`, gdy auto jest jeszcze w wynajmie – komunikat z akcją
+      „Zamień auto”.
+- [ ] Zwrot (RB-10, RB-30): przebieg nie mniejszy niż przy wydaniu (`Reservations.MileageBelowIssue`), stan pojazdu w
+      notatce, checkbox „wymaga serwisu” (`needsService`, auto staje się Niedostępne – serwis). Zakończenie także przy
+      niezerowym saldzie, z widoczną zaległością.
+- [ ] Wejście na trasę przy złym statusie przekierowuje do szczegółów z komunikatem.
+- [ ] Po sukcesie: toast, powrót do szczegółów, odświeżony status i historia.
 
 ## 8B: Flota (CRS-24)
 
 ### Lista samochodów
 
-- [ ] Metryki (Wszystkie, Dostępne, W wynajmie, Niedostępne) z odpowiedzi listy lub osobnego pola.
-- [ ] Tabela: pojazd (zdjęcie, marka i model, rejestracja), kategoria, skrzynia, paliwo, przebieg, status
-      (**wyliczony**, pytanie 4), akcje. Filtry: status, kategoria, wyszukiwarka.
+- [ ] Kafelki z `GET /api/staff/cars/summary`: wszystkie, dostępne, w wynajmie, niedostępne (w tym w serwisie).
+- [ ] Tabela: pojazd (zdjęcie, marka i model, rejestracja), kategoria, skrzynia, paliwo, miejsca, przebieg, status
+      wyliczany (Zarezerwowany, Wynajęty, Opóźniony zwrot obok statusów ręcznych, CRS-111), akcje. Filtry: status,
+      kategoria, wyszukiwarka.
 
 ### Zarządzanie flotą (dodawanie i edycja)
 
-- [ ] Formularz: rejestracja, marka → model (select zależny, `linkedSignal` resetujący model po zmianie marki),
-      kategoria, skrzynia, napęd, paliwo, miejsca, przebieg, wyposażenie (checkboxy), zdjęcie (upload z podglądem,
-      walidacja typu i rozmiaru).
-- [ ] Edycja z `version` i obsługą 409. Wykrywanie niezapisanych zmian (`CanDeactivate` guard z potwierdzeniem).
-- [ ] Zmiana statusu: Dostępny ↔ Niedostępny (opcjonalny powód, np. „serwis”, RB-11) i Wycofany (potwierdzenie,
-      nieodwracalne lub do decyzji). Historia statusów (`CarStatusHistory`) w prawej kolumnie.
-- [ ] Wycofanie lub niedostępność auta z przyszłymi rezerwacjami: komunikat błędu z backendu (409) wyświetlony czytelnie.
+- [ ] Formularz: rejestracja, marka → model ze słowników (`linkedSignal` resetujący model po zmianie marki), kategoria
+      (`/api/staff/categories`), skrzynia, napęd, paliwo, miejsca, przebieg, wyposażenie ze słownika (checkboxy),
+      zdjęcie (`POST .../photo`, podgląd, walidacja typu i rozmiaru). Bez pól spoza MVP (rok, VIN, bagażnik, stawka per
+      auto).
+- [ ] Edycja z `version` i obsługą 409 (`Fleet.DuplicateRegistration`, `Fleet.ConcurrentModification`). Wykrywanie
+      niezapisanych zmian (`CanDeactivate`).
+- [ ] Zmiana statusu: Dostępny ↔ Niedostępny (opcjonalny powód, np. „serwis”, RB-11) i Wycofany. Przed zmianą na
+      Niedostępny/Wycofany ostrzeżenie z listą przyszłych rezerwacji (`GET .../upcoming-reservations`). Historia
+      statusów w prawej kolumnie.
 
-## 8C: Dashboard (CRS-22)
+## 8C: Dashboard i wyszukiwanie (CRS-22)
 
-- [ ] Metryki: dzisiejsze odbiory, dzisiejsze zwroty, aktywne wynajmy, dostępne pojazdy (`app-metric-card`).
-- [ ] Karty: odbiory i zwroty na dziś (lista z linkami do wydania i zwrotu), stan floty (rozkład statusów), „Uwaga”
-      (opóźnione zwroty, nieodebrane). Pozycje linkują do szczegółów rezerwacji.
+- [ ] Metryki: dzisiejsze odbiory, dzisiejsze zwroty, aktywne wynajmy, stan floty (`app-metric-card`).
+- [ ] Karty: odbiory i zwroty na dziś (z linkami do wydania i zwrotu), stan floty, „Wymaga uwagi” z powodem
+      (`LateReturn`, `Conflict`, `PendingPayment`, `OutstandingBalance`). Kolizje (RB-27) z `GET /api/staff/conflicts`
+      linkują do zamiany auta.
+- [ ] Globalne wyszukiwanie w górnym pasku (`GET /api/staff/search?q`): wyniki pogrupowane na rezerwacje, klientów i
+      auta, nawigacja klawiaturą.
 - [ ] Odświeżanie przy wejściu na stronę + przycisk „Odśwież”. Bez pollingu w MVP.
 
 ## Mock
 
-- [ ] Handlery `staff-reservations`, `staff-cars` i `staff-dashboard` na wspólnym `src/mocks/db`. Przejścia statusów
-      według reguł z dokumentacji (`rules/reservation-transitions.ts`), `allowedActions` liczone w mocku, `version`
-      zwiększany przy każdej zmianie, symulacja 409.
+- [x] `staff-reservations-handlers.ts` i `fleet-handlers.ts` na wspólnym `src/mocks/db`: przejścia według RB-16,
+      RB-26, RB-27, RB-31, `allowedActions`, saldo, kolizje, zamiana auta, wydłużenie z karą, `version` i 409. Dane
+      zawierają kolizję (spóźnione BMW zarezerwowane na dziś) i zakończoną rezerwację z zaległością.
 
 ## Testy
 
-- [ ] Akcje rezerwacji: widoczność z `allowedActions`, potwierdzenia, obsługa 409.
-- [ ] Formularz protokołu: walidacja przebiegu, etykieta paliwo/bateria.
+- [ ] Akcje rezerwacji: widoczność z `allowedActions`, potwierdzenia, obsługa 409 (`CarStillRented`, `Overlap`,
+      `ConcurrentModification`).
+- [ ] Zamiana auta i wydłużenie: lista aut zastępczych, podgląd ceny, kara wymaga powodu.
+- [ ] Formularz protokołu: walidacja przebiegu, etykieta paliwo/bateria, „wymaga serwisu”.
 - [ ] Formularz auta: zależny select marka → model, `CanDeactivate`, upload.
 
 ## Definition of Done
 
-- Pracownik przechodzi pełny cykl na mocku: rezerwacja potwierdzona → wydanie → (opóźniony zwrot) → zwrot →
-  „Zakończona”, a dashboard i lista floty odzwierciedlają zmiany.
+- Pracownik przechodzi pełny cykl na mocku: potwierdzona → wydanie → opóźniony zwrot → wydłużenie z karą → zwrot →
+  „Zakończona” z widocznym saldem; kolizję rozwiązuje zamianą auta. Dashboard i lista floty odzwierciedlają zmiany.

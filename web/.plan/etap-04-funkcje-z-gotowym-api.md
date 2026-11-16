@@ -4,7 +4,8 @@
 
 **Cel:** dowieźć ekrany, dla których backend już ma endpointy, i przy okazji **ustalić wzorce** listy z filtrami i
 formularza z walidacją z serwera. Etapy 5–9 je kopiują.
-**Zależności:** etap 3. **API:** gotowe (`/api/admin/users`, `/api/staff/customers`).
+**Zależności:** etap 3. **API:** gotowe (`/api/admin/users`, `/api/staff/customers`) i mock rozszerzeń z CRS-113
+(`GET /api/admin/users/counts`, `POST /api/admin/users/{id}/unlock`).
 
 ## Ekrany
 
@@ -39,19 +40,21 @@ formularza z walidacją z serwera. Etapy 5–9 je kopiują.
 
 ### 4.1 Użytkownicy i role (`features/admin/users`, CRS-24)
 
-- [ ] Zakładki z makiety (Wszyscy, Klienci, Pracownicy, Administratorzy) zmapowane na filtr `role` w URL.
+- [ ] Zakładki z makiety zmapowane na filtr `role` w URL, z licznikami z `GET /api/admin/users/counts` (CRS-113).
+      Bez kolumny „Ostatnie logowanie” (poza MVP).
 - [ ] Tabela: użytkownik (avatar, imię i nazwisko, e-mail), telefon, rola (badge), status (aktywny/zablokowany), akcje.
 - [ ] Toolbar: wyszukiwarka + filtry z makiety.
 - [ ] „Dodaj pracownika”: dialog `CreateStaffUserRequest` (e-mail, hasło, imię, nazwisko, telefon, rola Staff/Admin).
 - [ ] Zmiana roli: dialog z wyborem Staff/Admin. Obsługa `Identity.NotStaffAccount` (klienta nie da się awansować) i
       `Identity.CannotModifyOwnAccount`.
 - [ ] Blokada konta: potwierdzenie, a po sukcesie badge „Zablokowane”. Akcja niedostępna dla własnego konta (ukryta
-      lub wyłączona z opisem). Odblokowanie czeka na decyzję (pytanie 6).
+      lub wyłączona z opisem). Odblokowanie: `POST /api/admin/users/{id}/unlock` (CRS-113, mock).
 - [ ] Karty ról (Pracownik, Administrator) z listą uprawnień: treść statyczna zgodna z WN-05 i RB-18.
 
 ### 4.2 Klienci (`features/staff/customers`, CRS-22)
 
-- [ ] Lista z wyszukiwarką (imię, nazwisko, e-mail, telefon) i sortowaniem.
+- [ ] Lista z wyszukiwarką (imię, nazwisko, e-mail, telefon) i sortowaniem. Kolumny liczby rezerwacji i daty ostatniej
+      rezerwacji dojdą z CRS-113 (rozszerzenie istniejącego endpointu). Bez edycji danych i statusów klienta (poza MVP).
 - [ ] Szczegóły klienta: dane kontaktowe + lista jego rezerwacji (`CustomerReservationSummary`) z linkami do szczegółów
       rezerwacji w panelu (etap 8; do tego czasu link nieaktywny).
 

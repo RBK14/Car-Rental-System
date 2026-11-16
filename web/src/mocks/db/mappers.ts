@@ -1,18 +1,24 @@
 import type {
-  CarSummary,
   CatalogCarItem,
   CustomerSummary,
   FleetCarDetails,
   FleetCarItem,
+  ReservationCar,
   ReservationDetails,
   ReservationHistoryEntry,
   ReservationListItem,
-  StaffCarSummary,
+  StaffReservationCar,
   StaffReservationDetails,
   StaffReservationListItem,
 } from '@api/draft/model';
 import { quote } from '../rules/pricing';
-import { customerActions, operationalStatus, staffActions } from '../rules/reservation-rules';
+import {
+  balanceOf,
+  customerActions,
+  operationalStatus,
+  priceOf,
+  staffActions,
+} from '../rules/reservation-rules';
 import type { MockDb } from './mock-db';
 import type { CarRecord, HistoryRecord, ReservationRecord, UserRecord } from './records';
 
@@ -29,10 +35,19 @@ function carNames(db: MockDb, car: CarRecord) {
   return { model, make, category };
 }
 
+function carLabel(db: MockDb, carId: number | null): string | null {
+  const car = db.cars.find((item) => item.id === carId);
+  if (!car) {
+    return null;
+  }
+  const { make, model } = carNames(db, car);
+  return `${make.name} ${model.name} (${car.registrationNumber})`;
+}
+
 export function toCatalogCarItem(
   db: MockDb,
   car: CarRecord,
-  period: { startAt: Date; endAt: Date } | null,
+  period: { from: Date; to: Date } | null,
 ): CatalogCarItem {
   const { make, model, category } = carNames(db, car);
   return {
@@ -47,11 +62,11 @@ export function toCatalogCarItem(
     seats: car.seats,
     photoUrl: car.photoUrl,
     dailyRate: category.dailyRate,
-    quote: period ? quote(category.dailyRate, period.startAt, period.endAt) : null,
+    quote: period ? quote(category.dailyRate, period.from, period.to) : null,
   };
 }
 
-export function toCarSummary(db: MockDb, car: CarRecord): CarSummary {
+function toReservationCar(db: MockDb, car: CarRecord): ReservationCar {
   const { make, model, category } = carNames(db, car);
   return {
     id: car.id,
@@ -66,11 +81,11 @@ export function toCarSummary(db: MockDb, car: CarRecord): CarSummary {
   };
 }
 
-function toStaffCarSummary(db: MockDb, car: CarRecord): StaffCarSummary {
-  return { ...toCarSummary(db, car), registrationNumber: car.registrationNumber };
+function toStaffReservationCar(db: MockDb, car: CarRecord): StaffReservationCar {
+  return { ...toReservationCar(db, car), registrationNumber: car.registrationNumber };
 }
 
-function toCustomerSummary(user: UserRecord): CustomerSummary {
+export function toCustomerSummary(user: UserRecord): CustomerSummary {
   return {
     id: user.id,
     firstName: user.firstName,
@@ -91,6 +106,12 @@ function toHistoryEntry(
     toStatus: entry.toStatus,
     changedAt: entry.changedAt.toISOString(),
     changedBy: forStaff ? fullName(db.users.find((user) => user.id === entry.changedBy)) : null,
+    oldCar: carLabel(db, entry.oldCarId),
+    newCar: carLabel(db, entry.newCarId),
+    oldEndAt: entry.oldEndAt?.toISOString() ?? null,
+    newEndAt: entry.newEndAt?.toISOString() ?? null,
+    penaltyAmount: entry.penaltyAmount,
+    penaltyReason: entry.penaltyReason,
     note: entry.note,
   };
 }
@@ -111,10 +132,11 @@ export function toReservationListItem(
     id: reservation.id,
     number: reservation.number,
     status: reservation.status,
-    car: toCarSummary(db, carOf(db, reservation)),
+    car: toReservationCar(db, carOf(db, reservation)),
     startAt: reservation.startAt.toISOString(),
     endAt: reservation.endAt.toISOString(),
-    totalPrice: reservation.totalPrice,
+    totalPrice: priceOf(reservation).totalPrice,
+    balance: balanceOf(reservation),
     allowedActions: customerActions(reservation),
   };
 }
@@ -123,21 +145,25 @@ export function toReservationDetails(
   db: MockDb,
   reservation: ReservationRecord,
 ): ReservationDetails {
+  const price = priceOf(reservation);
   return {
     id: reservation.id,
     number: reservation.number,
     status: reservation.status,
     createdAt: reservation.createdAt.toISOString(),
-    car: toCarSummary(db, carOf(db, reservation)),
+    car: toReservationCar(db, carOf(db, reservation)),
     startAt: reservation.startAt.toISOString(),
     endAt: reservation.endAt.toISOString(),
-    days: reservation.days,
+    days: price.days,
     dailyRate: reservation.dailyRate,
-    totalPrice: reservation.totalPrice,
-    driver: reservation.driver,
-    payment: reservation.payment
-      ? { amount: reservation.payment.amount, paidAt: reservation.payment.paidAt.toISOString() }
-      : null,
+    totalPrice: price.totalPrice,
+    penaltyAmount: reservation.penaltyAmount,
+    penaltyReason: reservation.penaltyReason,
+    balance: balanceOf(reservation),
+    payments: reservation.payments.map((payment) => ({
+      amount: payment.amount,
+      paidAt: payment.paidAt.toISOString(),
+    })),
     history: reservation.history.map((entry) => toHistoryEntry(db, entry, false)),
     allowedActions: customerActions(reservation),
   };
@@ -152,10 +178,11 @@ export function toStaffReservationListItem(
     number: reservation.number,
     status: reservation.status,
     customer: toCustomerSummary(customerOf(db, reservation)),
-    car: toStaffCarSummary(db, carOf(db, reservation)),
+    car: toStaffReservationCar(db, carOf(db, reservation)),
     startAt: reservation.startAt.toISOString(),
     endAt: reservation.endAt.toISOString(),
-    totalPrice: reservation.totalPrice,
+    totalPrice: priceOf(reservation).totalPrice,
+    balance: balanceOf(reservation),
   };
 }
 
@@ -168,7 +195,7 @@ export function toStaffReservationDetails(
   return {
     ...toReservationDetails(db, reservation),
     customer: toCustomerSummary(customerOf(db, reservation)),
-    car: toStaffCarSummary(db, car),
+    car: toStaffReservationCar(db, car),
     carMileage: car.mileage,
     notes: reservation.notes,
     handovers: reservation.handovers.map((handover) => ({
@@ -196,6 +223,7 @@ export function toFleetCarItem(db: MockDb, car: CarRecord, now: Date): FleetCarI
     categoryName: category.name,
     transmission: car.transmission,
     fuelType: car.fuelType,
+    seats: car.seats,
     mileage: car.mileage,
     status: operationalStatus(car, db.reservations, now),
     photoUrl: car.photoUrl,

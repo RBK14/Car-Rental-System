@@ -45,27 +45,34 @@
       "UserNotFound": "Nie znaleziono użytkownika."
     },
     "Reservations": {
-      "ActionNotAllowed": "Tej operacji nie można wykonać w obecnym stanie rezerwacji.",
-      "CarNotAvailable": "Samochód nie jest już dostępny w wybranym terminie. Wybierz inny termin lub samochód.",
+      "CarStillRented": "Samochód jest jeszcze w wynajmie. Zamień auto na inne z tej samej kategorii albo anuluj rezerwację.",
+      "CarUnavailable": "Ten samochód nie jest dostępny do rezerwacji.",
       "ConcurrentModification": "Rezerwacja została w międzyczasie zmieniona przez kogoś innego. Odśwież stronę i spróbuj ponownie.",
-      "InvalidPeriod": "Data zwrotu musi być późniejsza niż data odbioru.",
-      "MileageDecreased": "Przebieg nie może być mniejszy niż ostatnio zapisany.",
-      "NotFound": "Nie znaleziono rezerwacji."
+      "InvalidEndAt": "Data zwrotu musi być późniejsza niż data odbioru.",
+      "InvalidReplacementCar": "Samochód zastępczy musi być wolny i mieć tę samą kategorię oraz skrzynię biegów.",
+      "InvalidTransition": "Tej operacji nie można wykonać w obecnym stanie rezerwacji.",
+      "MileageBelowIssue": "Przebieg przy zwrocie nie może być mniejszy niż przy wydaniu.",
+      "NoShowTooEarly": "Rezerwację można oznaczyć jako nieodebraną najwcześniej godzinę po planowanym odbiorze.",
+      "NotFound": "Nie znaleziono rezerwacji.",
+      "NotOverdue": "Termin zwrotu jeszcze nie minął.",
+      "Overlap": "Samochód nie jest już dostępny w wybranym terminie. Wybierz inny termin lub samochód.",
+      "PenaltyReasonRequired": "Podaj powód kary.",
+      "TermShorteningNotAllowed": "Nowy termin zwrotu musi być późniejszy niż obecny.",
+      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód."
     },
     "Fleet": {
-      "CarHasActiveReservations": "Samochód ma aktywne lub przyszłe rezerwacje. Najpierw je obsłuż lub anuluj.",
       "CarNotFound": "Nie znaleziono samochodu.",
       "ConcurrentModification": "Dane samochodu zostały w międzyczasie zmienione. Odśwież stronę i spróbuj ponownie.",
       "DictionaryItemNotFound": "Nie znaleziono pozycji słownika.",
       "DuplicateName": "Pozycja o tej nazwie już istnieje.",
-      "InvalidPhoto": "Zdjęcie musi być w formacie JPEG, PNG lub WebP i mieć najwyżej 5 MB.",
-      "RegistrationTaken": "Samochód o tym numerze rejestracyjnym już istnieje."
+      "DuplicateRegistration": "Samochód o tym numerze rejestracyjnym już istnieje.",
+      "InvalidPhoto": "Zdjęcie musi być w formacie JPEG, PNG lub WebP i mieć najwyżej 5 MB."
     },
     "Catalog": {
-      "CategoryInUse": "Nie można usunąć kategorii, do której są przypisane samochody lub rezerwacje.",
-      "CategoryNameTaken": "Kategoria o tej nazwie już istnieje.",
+      "CategoryHasCars": "Nie można usunąć kategorii, do której są przypisane samochody.",
       "CategoryNotFound": "Nie znaleziono kategorii.",
-      "ConcurrentModification": "Kategoria została w międzyczasie zmieniona. Odśwież stronę i spróbuj ponownie.",
+      "DuplicateCategoryName": "Kategoria o tej nazwie już istnieje.",
+      "InvalidDailyRate": "Stawka dobowa musi być większa od zera.",
       "InvalidDateRange": "Data zwrotu musi być późniejsza niż data odbioru."
     }
   }

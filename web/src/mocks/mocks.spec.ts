@@ -2,40 +2,41 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { CatalogService } from '@api/draft/catalog/catalog.service';
 import { CategoriesService } from '@api/draft/categories/categories.service';
-import type { DriverDetails } from '@api/draft/model';
 import { ReservationsService } from '@api/draft/reservations/reservations.service';
+import { StaffDashboardService } from '@api/draft/staff-dashboard/staff-dashboard.service';
 import { StaffReservationsService } from '@api/draft/staff-reservations/staff-reservations.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { mockDb } from './db/mock-db';
 
 const DAY = 24 * 60 * 60 * 1000;
-
-const driver: DriverDetails = {
-  firstName: 'Jan',
-  lastName: 'Kowalski',
-  email: 'jan.kowalski@example.com',
-  phoneNumber: '+48 501 222 333',
-  dateOfBirth: '1990-05-14',
-  address: 'ul. Przykładowa 1, Warszawa',
-  drivingLicenceNumber: '01234/12/3456',
-  drivingLicenceIssuedAt: '2010-06-01',
-};
 
 function inDays(days: number): string {
   return new Date(Date.now() + days * DAY).toISOString();
 }
 
-async function statusOf(request: Promise<unknown>): Promise<{ status: number; code: string }> {
+function call<T>(request: Observable<T>): Promise<T> {
+  return firstValueFrom(request);
+}
+
+async function errorOf(request: Observable<unknown>): Promise<{ status: number; code: string }> {
   try {
-    await request;
+    await firstValueFrom(request);
     return { status: 200, code: '' };
   } catch (error) {
     const response = error as HttpErrorResponse;
-    return { status: response.status, code: (response.error as { code: string }).code };
+    const body = response.error as { code: string; codes?: Record<string, string[]> };
+    return {
+      status: response.status,
+      code: body.codes ? Object.values(body.codes)[0]![0]! : body.code,
+    };
   }
 }
 
-/** The mocks behave like the backend will, through the same generated clients the app uses. */
+function carId(registrationNumber: string): number {
+  return mockDb().cars.find((car) => car.registrationNumber === registrationNumber)!.id;
+}
+
+/** The mocks behave like the backend tasks describe, through the same generated clients the app uses. */
 describe('API mocks', () => {
   let catalog: CatalogService;
   let reservations: ReservationsService;
@@ -48,86 +49,135 @@ describe('API mocks', () => {
     staff = TestBed.inject(StaffReservationsService);
   });
 
-  it('lists only cars free in the period, with a quote (RB-01, RB-06)', async () => {
-    const golf = mockDb().cars.find((car) => car.registrationNumber === 'WA 105AA')!;
-
-    const result = await firstValueFrom(
-      catalog.searchCatalogCars({ startAt: inDays(4), endAt: inDays(5), pageSize: 100 }),
+  it('lists only cars free in [from, to), with the price (RB-01, RB-03, RB-06)', async () => {
+    const result = await call(
+      catalog.searchCatalogCars({ from: inDays(4), to: inDays(5), pageSize: 100 }),
     );
 
-    expect(result.items.some((car) => car.id === golf.id)).toBe(false);
-    expect(result.items.every((car) => car.quote?.days === 1)).toBe(true);
+    expect(result.items.some((car) => car.id === carId('WA 105AA'))).toBe(false);
     expect(result.items.some((car) => car.model === 'Touran')).toBe(false);
+    expect(result.items.every((car) => car.quote?.days === 1)).toBe(true);
   });
 
-  it('rejects a second reservation of the same car and period (RB-04)', async () => {
-    const yaris = mockDb().cars.find((car) => car.registrationNumber === 'WA 101AA')!;
-    const request = { carId: yaris.id, startAt: inDays(10), endAt: inDays(12), driver };
+  it('creates a reservation once per period and requires the terms (RB-04, RB-28)', async () => {
+    const request = {
+      carId: carId('WA 103AA'),
+      startAt: inDays(10),
+      endAt: inDays(12),
+      termsAccepted: true,
+    };
 
-    const created = await firstValueFrom(reservations.createReservation(request));
-    const conflict = await statusOf(firstValueFrom(reservations.createReservation(request)));
-
-    expect(created.status).toBe('PendingPayment');
-    expect(created.allowedActions).toEqual(['Pay', 'Cancel']);
-    expect(conflict).toEqual({ status: 409, code: 'Reservations.CarNotAvailable' });
-  });
-
-  it('confirms a reservation once, however often it is paid (RB-20)', async () => {
-    const pending = mockDb().reservations.find((r) => r.status === 'PendingPayment')!;
-    const headers = { 'Idempotency-Key': crypto.randomUUID() };
-
-    await firstValueFrom(reservations.payForReservation(pending.id, headers));
-    const again = await firstValueFrom(reservations.payForReservation(pending.id, headers));
-
-    expect(again.status).toBe('Confirmed');
-    expect(again.history.filter((entry) => entry.event === 'Paid')).toHaveLength(1);
-  });
-
-  it('issues a car only with the current version and a mileage that does not go down', async () => {
-    const confirmed = mockDb().reservations.find(
-      (r) => r.status === 'Confirmed' && r.customerId === 1003,
-    )!;
-    const details = await firstValueFrom(staff.getStaffReservation(confirmed.id));
-
-    const stale = await statusOf(
-      firstValueFrom(
-        staff.issueCar(confirmed.id, {
-          mileage: details.carMileage,
-          energyLevel: 100,
-          version: details.version - 1,
-        }),
-      ),
-    );
-    const lowerMileage = await statusOf(
-      firstValueFrom(
-        staff.issueCar(confirmed.id, {
-          mileage: details.carMileage - 1,
-          energyLevel: 100,
-          version: details.version,
-        }),
-      ),
-    );
-    const issued = await firstValueFrom(
-      staff.issueCar(confirmed.id, {
-        mileage: details.carMileage + 10,
-        energyLevel: 90,
-        version: details.version,
+    const created = await call(reservations.createReservation(request));
+    const overlap = await errorOf(reservations.createReservation(request));
+    const noTerms = await errorOf(
+      reservations.createReservation({
+        ...request,
+        startAt: inDays(20),
+        endAt: inDays(21),
+        termsAccepted: false,
       }),
     );
 
+    expect(created.status).toBe('PendingPayment');
+    expect(created.number).toMatch(/^R-\d{4}-\d{6}$/);
+    expect(created.allowedActions).toEqual(['Pay', 'Cancel']);
+    expect(overlap).toEqual({ status: 409, code: 'Reservations.Overlap' });
+    expect(noTerms).toEqual({ status: 400, code: 'Reservations.TermsNotAccepted' });
+  });
+
+  it('pays the balance once, however often "Pay" is clicked (RB-20, RB-29)', async () => {
+    const pending = mockDb().reservations.find((r) => r.status === 'PendingPayment')!;
+
+    await call(reservations.payReservation(pending.id));
+    const again = await call(reservations.payReservation(pending.id));
+
+    expect(again.status).toBe('Confirmed');
+    expect(again.balance).toBe(0);
+    expect(again.payments).toHaveLength(1);
+  });
+
+  it('does not issue a car that is still out on another rental (RB-26)', async () => {
+    const waiting = mockDb().reservations.find(
+      (r) => r.status === 'Confirmed' && r.carId === carId('WA 114AA'),
+    )!;
+
+    const result = await errorOf(
+      staff.issueCar(waiting.id, { mileage: 99_000, energyLevel: 100, version: waiting.version }),
+    );
+
+    expect(result).toEqual({ status: 409, code: 'Reservations.CarStillRented' });
+  });
+
+  it('issues a car only with the current version', async () => {
+    const confirmed = mockDb().reservations.find(
+      (r) => r.status === 'Confirmed' && r.carId === carId('WA 108AA'),
+    )!;
+    const details = await call(staff.getStaffReservation(confirmed.id));
+    const handover = { mileage: details.carMileage + 10, energyLevel: 90 };
+
+    const stale = await errorOf(
+      staff.issueCar(confirmed.id, { ...handover, version: details.version - 1 }),
+    );
+    const issued = await call(
+      staff.issueCar(confirmed.id, { ...handover, version: details.version }),
+    );
+
     expect(stale).toEqual({ status: 409, code: 'Reservations.ConcurrentModification' });
-    expect(lowerMileage).toEqual({ status: 409, code: 'Reservations.MileageDecreased' });
     expect(issued.status).toBe('CarIssued');
     expect(issued.allowedActions).toContain('Return');
-    expect(issued.handovers.at(-1)?.performedBy).toBeTruthy();
+  });
+
+  it('extends a late return with a penalty and restores "car issued" (RB-17, RB-31)', async () => {
+    const late = mockDb().reservations.find((r) => r.status === 'LateReturn')!;
+    const before = await call(staff.getStaffReservation(late.id));
+
+    const extended = await call(
+      staff.extendReservation(late.id, {
+        endAt: inDays(0.15),
+        penaltyAmount: 150,
+        penaltyReason: 'Brak kontaktu',
+        version: before.version,
+      }),
+    );
+
+    expect(extended.status).toBe('CarIssued');
+    expect(extended.totalPrice).toBeGreaterThan(before.totalPrice);
+    expect(extended.penaltyAmount).toBe(150);
+    expect(extended.balance).toBe(extended.totalPrice + 150 - before.totalPrice);
+    expect(extended.history.at(-1)?.event).toBe('TermExtended');
+  });
+
+  it('offers and assigns a replacement car of the same category and transmission (RB-27, RB-28)', async () => {
+    const waiting = mockDb().reservations.find(
+      (r) => r.status === 'Confirmed' && r.carId === carId('WA 114AA'),
+    )!;
+
+    const candidates = await call(staff.listReplacementCars(waiting.id));
+    const replaced = await call(
+      staff.replaceCar(waiting.id, { carId: candidates[0]!.id, version: waiting.version }),
+    );
+
+    expect(candidates.length).toBeGreaterThan(0);
+    expect(
+      candidates.every((car) => car.categoryName === 'Premium' && car.transmission === 'Automatic'),
+    ).toBe(true);
+    expect(replaced.car.id).toBe(candidates[0]!.id);
+    expect(replaced.history.at(-1)?.event).toBe('CarReplaced');
+  });
+
+  it('shows conflicts and outstanding balances on the dashboard (RB-27, RB-30)', async () => {
+    const dashboard = await call(TestBed.inject(StaffDashboardService).getStaffDashboard());
+
+    const reasons = dashboard.attention.map((item) => item.reason);
+    expect(reasons).toContain('Conflict');
+    expect(reasons).toContain('LateReturn');
+    expect(reasons).toContain('OutstandingBalance');
   });
 
   it('answers 404 for reservations of other customers', async () => {
     const othersReservation = mockDb().reservations.find((r) => r.customerId === 1002)!;
 
-    const result = await statusOf(
-      firstValueFrom(reservations.getMyReservation(othersReservation.id)),
-    );
+    const result = await errorOf(reservations.getMyReservation(othersReservation.id));
 
     expect(result).toEqual({ status: 404, code: 'Reservations.NotFound' });
   });
@@ -139,18 +189,16 @@ describe('API mocks', () => {
     const existing = db.reservations.find(
       (r) => db.cars.find((c) => c.id === r.carId)!.categoryId === suv.id,
     )!;
-    const priceBefore = existing.totalPrice;
+    const rateBefore = existing.dailyRate;
 
-    await firstValueFrom(
-      categories.updateCategoryRate(suv.id, { dailyRate: 300, version: suv.version }),
-    );
-    const preview = await firstValueFrom(
+    await call(categories.updateCategoryRate(suv.id, { dailyRate: 300 }));
+    const preview = await call(
       catalog.getPricePreview({ categoryId: suv.id, from: inDays(1), to: inDays(3) }),
     );
-    const staffList = await firstValueFrom(categories.listStaffCategories());
+    const staffList = await call(categories.listStaffCategories());
 
     expect(preview).toEqual({ days: 2, dailyRate: 300, totalPrice: 600 });
     expect(staffList.find((category) => category.id === suv.id)?.dailyRate).toBe(300);
-    expect(existing.totalPrice).toBe(priceBefore);
+    expect(existing.dailyRate).toBe(rateBefore);
   });
 });

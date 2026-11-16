@@ -1,14 +1,15 @@
-import type { DriverDetails, ReservationStatus } from '@api/draft/model';
+import type { ReservationStatus } from '@api/draft/model';
 import { quote } from '../rules/pricing';
-import type {
-  CarRecord,
-  CarStatusHistoryRecord,
-  CategoryRecord,
-  EquipmentRecord,
-  MakeRecord,
-  ModelRecord,
-  ReservationRecord,
-  UserRecord,
+import {
+  historyEntry,
+  type CarRecord,
+  type CarStatusHistoryRecord,
+  type CategoryRecord,
+  type EquipmentRecord,
+  type MakeRecord,
+  type ModelRecord,
+  type ReservationRecord,
+  type UserRecord,
 } from './records';
 
 /**
@@ -26,6 +27,7 @@ export interface MockDb {
   carStatusHistory: CarStatusHistoryRecord[];
   reservations: ReservationRecord[];
   nextId: () => number;
+  nextReservationNumber: (createdAt: Date) => string;
 }
 
 export const MOCK_ADMIN_ID = 1;
@@ -46,35 +48,16 @@ const EQUIPMENT = [
   'Hak holowniczy',
 ];
 
+const BASIC = ['Klimatyzacja', 'Tempomat', 'Apple CarPlay / Android Auto'];
+const COMFORT = [...BASIC, 'Nawigacja GPS', 'Czujniki parkowania'];
+
 /** Equipment per category as in the backend seed; higher categories include more. */
 const EQUIPMENT_BY_CATEGORY: Readonly<Record<string, readonly string[]>> = {
   Ekonomiczna: ['Klimatyzacja'],
-  Kompaktowa: ['Klimatyzacja', 'Tempomat', 'Apple CarPlay / Android Auto'],
-  Średnia: [
-    'Klimatyzacja',
-    'Tempomat',
-    'Apple CarPlay / Android Auto',
-    'Nawigacja GPS',
-    'Czujniki parkowania',
-  ],
-  SUV: [
-    'Klimatyzacja',
-    'Tempomat',
-    'Apple CarPlay / Android Auto',
-    'Nawigacja GPS',
-    'Czujniki parkowania',
-    'Kamera cofania',
-    'Hak holowniczy',
-  ],
-  Premium: [
-    'Klimatyzacja',
-    'Tempomat',
-    'Apple CarPlay / Android Auto',
-    'Nawigacja GPS',
-    'Czujniki parkowania',
-    'Kamera cofania',
-    'Podgrzewane fotele',
-  ],
+  Kompaktowa: BASIC,
+  Średnia: COMFORT,
+  SUV: [...COMFORT, 'Kamera cofania', 'Hak holowniczy'],
+  Premium: [...COMFORT, 'Kamera cofania', 'Podgrzewane fotele'],
 };
 
 const CATEGORIES: readonly [string, number][] = [
@@ -102,14 +85,14 @@ const MODELS: readonly [string, string][] = [
 ];
 
 type CarSeed = [
-  string,
-  string,
-  string,
-  CarRecord['transmission'],
-  CarRecord['drivetrain'],
-  CarRecord['fuelType'],
-  number,
-  number,
+  registration: string,
+  model: string,
+  category: string,
+  transmission: CarRecord['transmission'],
+  drivetrain: CarRecord['drivetrain'],
+  fuelType: CarRecord['fuelType'],
+  seats: number,
+  mileage: number,
 ];
 
 const CARS: readonly CarSeed[] = [
@@ -135,8 +118,7 @@ function createUsers(): UserRecord[] {
   const user = (
     id: number,
     email: string,
-    firstName: string,
-    lastName: string,
+    [firstName, lastName]: [string, string],
     roles: UserRecord['roles'],
     phoneNumber: string | null = null,
   ): UserRecord => ({
@@ -151,60 +133,43 @@ function createUsers(): UserRecord[] {
   });
 
   return [
-    user(MOCK_ADMIN_ID, 'admin@carrental.local', 'Adam', 'Administrator', ['Admin']),
+    user(MOCK_ADMIN_ID, 'admin@carrental.local', ['Adam', 'Administrator'], ['Admin']),
     user(
       MOCK_STAFF_ID,
       'pracownik@carrental.local',
-      'Ewa',
-      'Pracownik',
+      ['Ewa', 'Pracownik'],
       ['Staff'],
       '+48 600 100 200',
     ),
     user(
       MOCK_CUSTOMER_ID,
       'jan.kowalski@example.com',
-      'Jan',
-      'Kowalski',
+      ['Jan', 'Kowalski'],
       ['Customer'],
       '+48 501 222 333',
     ),
-    user(1002, 'anna.nowak@example.com', 'Anna', 'Nowak', ['Customer'], '+48 502 444 555'),
+    user(1002, 'anna.nowak@example.com', ['Anna', 'Nowak'], ['Customer'], '+48 502 444 555'),
     user(
       1003,
       'piotr.wisniewski@example.com',
-      'Piotr',
-      'Wiśniewski',
+      ['Piotr', 'Wiśniewski'],
       ['Customer'],
       '+48 503 666 777',
     ),
   ];
 }
 
-function driverOf(user: UserRecord): DriverDetails {
-  return {
-    firstName: user.firstName,
-    lastName: user.lastName,
-    email: user.email,
-    phoneNumber: user.phoneNumber ?? '',
-    dateOfBirth: '1990-05-14',
-    address: 'ul. Przykładowa 1, 00-001 Warszawa',
-    drivingLicenceNumber: '01234/12/3456',
-    drivingLicenceIssuedAt: '2010-06-01',
-  };
-}
-
 export function createMockDb(now = new Date()): MockDb {
   let lastId = 5000;
   const nextId = () => ++lastId;
+  let lastNumber = 120;
+  const nextReservationNumber = (createdAt: Date) =>
+    `R-${createdAt.getUTCFullYear()}-${String(++lastNumber).padStart(6, '0')}`;
 
   const categories: CategoryRecord[] = CATEGORIES.map(([name, dailyRate], index) => ({
     id: index + 1,
     name,
-    description: null,
     dailyRate,
-    deposit: null,
-    isActive: true,
-    version: 1,
   }));
 
   const makes: MakeRecord[] = [...new Set(MODELS.map(([make]) => make))].map((name, index) => ({
@@ -244,12 +209,17 @@ export function createMockDb(now = new Date()): MockDb {
     }),
   );
 
+  const car = (registrationNumber: string) =>
+    cars.find((item) => item.registrationNumber === registrationNumber)!;
+
   // Not every car is available: one is in service (RB-11) and one is retired.
-  const tesla = cars.find((car) => car.registrationNumber === 'WA 116AA')!;
+  const tesla = car('WA 116AA');
   tesla.status = 'Unavailable';
   tesla.unavailableReason = 'serwis';
-  const touran = cars.find((car) => car.registrationNumber === 'WA 110AA')!;
+  const touran = car('WA 110AA');
   touran.status = 'Retired';
+
+  const at = (offsetMs: number) => new Date(now.getTime() + offsetMs);
 
   const carStatusHistory: CarStatusHistoryRecord[] = [
     {
@@ -258,7 +228,7 @@ export function createMockDb(now = new Date()): MockDb {
       toStatus: 'Unavailable',
       reason: 'serwis',
       changedBy: MOCK_STAFF_ID,
-      changedAt: new Date(now.getTime() - 2 * DAY),
+      changedAt: at(-2 * DAY),
     },
     {
       carId: touran.id,
@@ -266,13 +236,11 @@ export function createMockDb(now = new Date()): MockDb {
       toStatus: 'Retired',
       reason: null,
       changedBy: MOCK_ADMIN_ID,
-      changedAt: new Date(now.getTime() - 30 * DAY),
+      changedAt: at(-30 * DAY),
     },
   ];
 
   const users = createUsers();
-  const at = (offsetMs: number) => new Date(now.getTime() + offsetMs);
-  let lastNumber = 24080;
 
   const reservation = (
     customerId: number,
@@ -281,120 +249,111 @@ export function createMockDb(now = new Date()): MockDb {
     endAt: Date,
     status: ReservationStatus,
   ): ReservationRecord => {
-    const car = cars.find((item) => item.registrationNumber === registrationNumber)!;
-    const category = categories.find((item) => item.id === car.categoryId)!;
+    const assigned = car(registrationNumber);
+    const category = categories.find((item) => item.id === assigned.categoryId)!;
     const price = quote(category.dailyRate, startAt, endAt);
     const createdAt = new Date(Math.min(startAt.getTime(), now.getTime()) - 3 * DAY);
     const paid = status !== 'PendingPayment' && status !== 'Cancelled';
+    const issued = ['CarIssued', 'LateReturn', 'Completed'].includes(status);
 
     const record: ReservationRecord = {
       id: nextId(),
-      number: `AUT-${++lastNumber}`,
+      number: nextReservationNumber(createdAt),
       customerId,
-      carId: car.id,
+      carId: assigned.id,
       startAt,
       endAt,
-      dailyRate: price.dailyRate,
-      days: price.days,
-      totalPrice: price.totalPrice,
+      dailyRate: category.dailyRate,
+      penaltyAmount: 0,
+      penaltyReason: null,
       status,
-      driver: driverOf(users.find((user) => user.id === customerId)!),
       notes: null,
       createdAt,
-      payment: paid
-        ? { amount: price.totalPrice, paidAt: createdAt, idempotencyKey: crypto.randomUUID() }
-        : null,
+      payments: paid ? [{ amount: price.totalPrice, paidAt: createdAt }] : [],
       handovers: [],
       history: [
-        {
+        historyEntry({
           event: 'Created',
-          fromStatus: null,
           toStatus: 'PendingPayment',
           changedAt: createdAt,
           changedBy: customerId,
-          note: null,
-        },
+        }),
       ],
       version: 1,
     };
 
+    const add = (entry: Parameters<typeof historyEntry>[0]) =>
+      record.history.push(historyEntry(entry));
     if (paid) {
-      record.history.push({
+      add({
         event: 'Paid',
         fromStatus: 'PendingPayment',
         toStatus: 'Confirmed',
         changedAt: createdAt,
         changedBy: customerId,
-        note: null,
       });
     }
-    if (['CarIssued', 'LateReturn', 'Completed'].includes(status)) {
+    if (issued) {
       record.handovers.push({
         kind: 'Issue',
         occurredAt: startAt,
-        mileage: car.mileage - 400,
+        mileage: assigned.mileage - 400,
         energyLevel: 100,
         note: null,
         performedBy: MOCK_STAFF_ID,
       });
-      record.history.push({
+      add({
         event: 'Issued',
         fromStatus: 'Confirmed',
         toStatus: 'CarIssued',
         changedAt: startAt,
         changedBy: MOCK_STAFF_ID,
-        note: null,
       });
     }
     if (status === 'LateReturn') {
-      record.history.push({
+      add({
         event: 'MarkedLate',
         fromStatus: 'CarIssued',
         toStatus: 'LateReturn',
         changedAt: at(-12 * HOUR),
         changedBy: MOCK_STAFF_ID,
-        note: null,
       });
     }
     if (status === 'Completed') {
       record.handovers.push({
         kind: 'Return',
         occurredAt: endAt,
-        mileage: car.mileage,
+        mileage: assigned.mileage,
         energyLevel: 80,
         note: null,
         performedBy: MOCK_STAFF_ID,
       });
-      record.history.push({
+      add({
         event: 'Returned',
         fromStatus: 'CarIssued',
         toStatus: 'Completed',
         changedAt: endAt,
         changedBy: MOCK_STAFF_ID,
-        note: null,
       });
     }
     if (status === 'Cancelled') {
-      record.history.push({
+      add({
         event: 'Cancelled',
         fromStatus: 'PendingPayment',
         toStatus: 'Cancelled',
         changedAt: at(-9 * DAY),
         changedBy: customerId,
-        note: null,
       });
     }
     if (status === 'NoShow') {
-      record.history.push({
+      add({
         event: 'MarkedNoShow',
         fromStatus: 'Confirmed',
         toStatus: 'NoShow',
         changedAt: at(-14 * DAY),
         changedBy: MOCK_STAFF_ID,
-        note: null,
       });
     }
-
     return record;
   };
 
@@ -405,9 +364,34 @@ export function createMockDb(now = new Date()): MockDb {
     reservation(MOCK_CUSTOMER_ID, 'WA 104AA', at(-10 * DAY), at(-8 * DAY), 'Cancelled'),
     reservation(1002, 'WA 109AA', at(-3 * DAY), at(5 * HOUR), 'CarIssued'),
     reservation(1002, 'WA 114AA', at(-6 * DAY), at(-1 * DAY), 'LateReturn'),
+    // The late BMW is already booked for the next customer: a conflict for the dashboard (RB-27).
+    reservation(1003, 'WA 114AA', at(6 * HOUR), at(3 * DAY), 'Confirmed'),
     reservation(1003, 'WA 108AA', at(-1 * DAY), at(2 * DAY), 'Confirmed'),
     reservation(1003, 'WA 101AA', at(-15 * DAY), at(-13 * DAY), 'NoShow'),
   ];
+
+  // A completed rental with an extension, a penalty and an outstanding balance (RB-17, RB-29, RB-30).
+  const extended = reservation(1002, 'WA 113AA', at(-12 * DAY), at(-9 * DAY), 'Completed');
+  const extendedTo = at(-8 * DAY);
+  extended.history.splice(
+    extended.history.length - 1,
+    0,
+    historyEntry({
+      event: 'TermExtended',
+      fromStatus: 'LateReturn',
+      toStatus: 'CarIssued',
+      changedAt: at(-9 * DAY + 2 * HOUR),
+      changedBy: MOCK_STAFF_ID,
+      oldEndAt: extended.endAt,
+      newEndAt: extendedTo,
+      penaltyAmount: 100,
+      penaltyReason: 'Zwrot po terminie bez uprzedzenia',
+    }),
+  );
+  extended.endAt = extendedTo;
+  extended.penaltyAmount = 100;
+  extended.penaltyReason = 'Zwrot po terminie bez uprzedzenia';
+  reservations.push(extended);
 
   return {
     users,
@@ -419,6 +403,7 @@ export function createMockDb(now = new Date()): MockDb {
     carStatusHistory,
     reservations,
     nextId,
+    nextReservationNumber,
   };
 }
 
@@ -429,7 +414,7 @@ export function mockDb(): MockDb {
   return db;
 }
 
-/** Restores the initial data; tests call it before each test. */
+/** Restores the initial data; tests call it after each test. */
 export function resetMockDb(now = new Date()): void {
   db = createMockDb(now);
 }

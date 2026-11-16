@@ -46,7 +46,7 @@ function latency(): number {
   return isTest ? 0 : 300;
 }
 
-type Method = 'get' | 'post' | 'put' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 /**
  * Defines a mocked endpoint with the realistic latency and the error forcing of {@link MockSettingsKeys}.

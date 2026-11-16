@@ -19,7 +19,7 @@ weryfikuje cookie, proxy, interceptory i obsługę błędów.
 
 ```
 /                         PublicLayout   → features/public  (strona główna, /samochody, /samochody/:id)
-/rezerwacja/...           PublicLayout   → features/booking  [authGuard, z wyjątkiem pytania o gościa]
+/rezerwacja/...           PublicLayout   → features/booking  [authGuard]
 /konto/rezerwacje[/:id]   PublicLayout   → features/account  [authGuard]
 /logowanie, /rejestracja  AuthLayout     → features/account  [guestOnlyGuard]
 /panel/...                PanelLayout    → features/staff    [authGuard, roleGuard('Staff')]
@@ -60,7 +60,9 @@ weryfikuje cookie, proxy, interceptory i obsługę błędów.
 - [ ] Rejestracja: imię, nazwisko, e-mail, telefon, hasło, powtórz hasło (walidator grupy), zgoda (checkbox wymagany).
 - [ ] Po zalogowaniu przekierowanie na `returnUrl` lub domyślnie: klient na `/`, Staff i Admin na `/panel`.
 - [ ] Obsługa błędów: złe dane, konto zablokowane (lockout), e-mail zajęty. Komunikaty z kodów błędów.
-- [ ] „Zapomniałeś hasła?” i „Kontynuuj jako gość” na razie wyłączone lub ukryte do decyzji (pytanie 7 w README).
+- [ ] Bez „Zapomniałeś hasła?”, „Kontynuuj jako gość” i „Zapamiętaj mnie” z makiety: e-maile są poza MVP, rezerwacja
+      wymaga konta (WF-05), a sesja jest zawsze trwała (14 dni z przesuwanym wygaśnięciem). Podpowiedź hasła zgodna z
+      polityką (8 znaków, wielka i mała litera, cyfra, znak specjalny).
 - [ ] Przycisk submit z `loading`, zablokowany podczas żądania.
 
 ### 3.5 Strony błędów

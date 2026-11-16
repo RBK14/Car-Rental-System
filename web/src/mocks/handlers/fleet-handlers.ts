@@ -1,12 +1,11 @@
 import type {
-  CarOperationalStatus,
   CarRequest,
   ChangeCarStatusRequest,
-  FleetStatusSummary,
+  FleetSummary,
   UpdateCarRequest,
 } from '@api/draft/model';
 import { HttpResponse } from 'msw';
-import { toFleetCarDetails, toFleetCarItem } from '../db/mappers';
+import { toFleetCarDetails, toFleetCarItem, toStaffReservationListItem } from '../db/mappers';
 import { MOCK_STAFF_ID, mockDb } from '../db/mock-db';
 import type { CarRecord } from '../db/records';
 import {
@@ -20,30 +19,19 @@ import {
 import { requestUser } from '../http/session';
 import { BLOCKING_STATUSES, operationalStatus } from '../rules/reservation-rules';
 
-const SUMMARY_KEYS: Record<CarOperationalStatus, keyof FleetStatusSummary> = {
-  Available: 'available',
-  Reserved: 'reserved',
-  Rented: 'rented',
-  LateReturn: 'lateReturn',
-  Unavailable: 'unavailable',
-  Retired: 'retired',
-};
-
-export function fleetStatusSummary(now: Date): FleetStatusSummary {
+/** Tiles of the fleet list (CRS-111): rented includes late returns, in service is a part of unavailable. */
+export function fleetSummary(now: Date): FleetSummary {
   const db = mockDb();
-  const summary: FleetStatusSummary = {
+  const statuses = db.cars.map((car) => operationalStatus(car, db.reservations, now));
+  return {
     total: db.cars.length,
-    available: 0,
-    reserved: 0,
-    rented: 0,
-    lateReturn: 0,
-    unavailable: 0,
-    retired: 0,
+    available: statuses.filter((status) => status === 'Available' || status === 'Reserved').length,
+    rented: statuses.filter((status) => status === 'Rented' || status === 'LateReturn').length,
+    unavailable: statuses.filter((status) => status === 'Unavailable').length,
+    inService: db.cars.filter(
+      (car) => car.status === 'Unavailable' && car.unavailableReason === 'serwis',
+    ).length,
   };
-  for (const car of db.cars) {
-    summary[SUMMARY_KEYS[operationalStatus(car, db.reservations, now)]]++;
-  }
-  return summary;
 }
 
 function validateCar(body: Partial<CarRequest>, carId: number | null) {
@@ -70,7 +58,7 @@ function validateCar(body: Partial<CarRequest>, carId: number | null) {
 
   const registration = body.registrationNumber!.trim().toUpperCase();
   if (db.cars.some((car) => car.id !== carId && car.registrationNumber === registration)) {
-    return problem(409, 'Fleet.RegistrationTaken');
+    return problem(409, 'Fleet.DuplicateRegistration');
   }
   return null;
 }
@@ -91,23 +79,22 @@ function findCar(id: unknown): CarRecord | undefined {
   return mockDb().cars.find((car) => car.id === Number(id));
 }
 
+/** Fleet (CRS-103, CRS-110, CRS-111). */
 export const fleetHandlers = [
-  mock('get', '/api/staff/cars/status-summary', () =>
-    HttpResponse.json(fleetStatusSummary(new Date())),
-  ),
+  mock('get', '/api/staff/cars/summary', () => HttpResponse.json(fleetSummary(new Date()))),
 
   mock('get', '/api/staff/cars', ({ request }) => {
     const db = mockDb();
     const url = new URL(request.url);
     const now = new Date();
     const statuses = url.searchParams.getAll('status');
-    const categoryId = Number(url.searchParams.get('categoryId')) || null;
+    const category = Number(url.searchParams.get('category')) || null;
     const search = url.searchParams.get('search');
 
     const items = db.cars
       .map((car) => toFleetCarItem(db, car, now))
       .filter((car) => statuses.length === 0 || statuses.includes(car.status))
-      .filter((car) => !categoryId || car.categoryId === categoryId)
+      .filter((car) => !category || car.categoryId === category)
       .filter((car) => includesText([car.registrationNumber, car.make, car.model], search));
 
     const sorted = sortBy(
@@ -187,13 +174,6 @@ export const fleetHandlers = [
       return problem(409, 'Fleet.ConcurrentModification');
     }
     const now = new Date();
-    const hasFutureReservations = db.reservations.some(
-      (r) => r.carId === car.id && BLOCKING_STATUSES.includes(r.status) && r.endAt > now,
-    );
-    if (body.status !== 'Available' && hasFutureReservations) {
-      return problem(409, 'Fleet.CarHasActiveReservations');
-    }
-
     db.carStatusHistory.push({
       carId: car.id,
       fromStatus: car.status,
@@ -208,16 +188,32 @@ export const fleetHandlers = [
     return HttpResponse.json(toFleetCarDetails(db, car, now));
   }),
 
-  mock('put', '/api/staff/cars/:id/photo', async ({ request, params }) => {
+  mock('get', '/api/staff/cars/:id/upcoming-reservations', ({ params }) => {
+    const db = mockDb();
+    const car = findCar(params['id']);
+    if (!car) {
+      return problem(404, 'Fleet.CarNotFound');
+    }
+    const now = new Date();
+    return HttpResponse.json(
+      db.reservations
+        .filter((r) => r.carId === car.id && BLOCKING_STATUSES.includes(r.status) && r.endAt > now)
+        .sort((a, b) => a.startAt.getTime() - b.startAt.getTime())
+        .map((r) => toStaffReservationListItem(db, r)),
+    );
+  }),
+
+  mock('post', '/api/staff/cars/:id/photo', async ({ request, params }) => {
     const car = findCar(params['id']);
     if (!car) {
       return problem(404, 'Fleet.CarNotFound');
     }
     const file = (await request.formData()).get('file');
-    if (!(file instanceof File) || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!(file instanceof File) || !allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
       return validationProblem({ file: 'Fleet.InvalidPhoto' });
     }
-    // The mock keeps the photo in memory for the session.
+    // The mock keeps the photo in memory for the session; the backend serves files under /media.
     car.photoUrl = URL.createObjectURL(file);
     car.version++;
     return HttpResponse.json(toFleetCarDetails(mockDb(), car, new Date()));

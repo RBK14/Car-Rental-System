@@ -140,35 +140,39 @@ Gdy backend zmerguje endpoint:
 | Dashboard             | –                   | –            | –       | –        |
 | Kategorie i cennik    | –                   | –            | –       | –        |
 
-## Otwarte pytania do backendu i dokumentacji
+## Pytania do backendu i dokumentacji
 
-Blokują ustalenie kontraktu, nie pisanie widoków. Do rozstrzygnięcia w etapie 1.
+### Rozstrzygnięte (Notion: reguły biznesowe, „Architektura i decyzje techniczne”, rejestr decyzji, zadania CRS)
 
-1. **Dane kierowcy** (Klient 04): data urodzenia, adres, numer prawa jazdy i data jego wydania nie mają miejsca w
-   modelu (`ApplicationUser` ma imię i nazwisko, `Reservation` nie przechowuje kierowcy).
-2. **Kategorie** (Administrator 01): makieta ma opis, kaucję i flagę „aktywna”. `Category` ma tylko `Name` i
-   `DailyRate`.
-3. **Cennik** (Pracownik 09): makieta ma kartę „Historia” zmian cen, a model nie przechowuje historii stawek.
-4. **Wyliczony status auta:** „Zarezerwowany”, „Wynajęty” i „Opóźniony zwrot” wynikają z rezerwacji. Domena ma tylko
-   `Available`, `Unavailable` i `Retired`, więc API musi zwracać status wyliczony.
-5. **Dozwolone akcje rezerwacji:** proponujemy pole `allowedActions` w odpowiedzi, aby nie powielać RB-08, RB-16 i
-   RB-22 na froncie.
-6. **Odblokowanie konta:** jest `POST /api/admin/users/{id}/lock`, brak `unlock`.
-7. **Logowanie:** makieta ma „Zapomniałeś hasła?” i „Kontynuuj jako gość”, a API nie ma resetu hasła. Czy gość może
-   rezerwować bez konta?
-8. **Kary i zmiany terminu:** domena ma `PenaltyAmount` i zdarzenia `CarReplaced` i `TermExtended`, a dokumentacja
-   (RB-17, RB-24) ich nie przewiduje w MVP. Czy pokazujemy je w UI?
-9. **Treści marketingowe:** ocena, „Popularne” i statystyki na ekranach logowania i strony głównej. Treść statyczna czy
-   dane z API?
-10. **Zdjęcia aut:** `Car.PhotoPath` – jak serwowane (URL z API, pliki statyczne) i jak wgrywane.
+1. **Dane kierowcy:** nie są przechowywane (bez prawa jazdy, daty urodzenia i adresu). Klient podaje imię, nazwisko i
+   telefon z konta, które poprawia przez `PUT /api/auth/me` (CRS-113).
+2. **Kategorie:** tylko nazwa i stawka dobowa; opis, kaucja i widoczność są poza MVP.
+3. **Cennik:** historia zmian stawek jest poza MVP. Stawki zmienia administrator (RB-18).
+4. **Wyliczony status auta:** API zwraca Zarezerwowany, Wynajęty i Opóźniony zwrot obok statusów ręcznych (CRS-111).
+5. **Odblokowanie konta:** `POST /api/admin/users/{id}/unlock` (CRS-113).
+6. **Logowanie:** rezerwacja wymaga konta (WF-05, UC-06), więc „Kontynuuj jako gość” znika. Przypomnienie hasła i
+   inne e-maile są poza MVP.
+7. **Kary i zmiany terminu:** są w MVP – zamiana auta przed wydaniem, wydłużenie opóźnionego zwrotu z opcjonalną karą,
+   saldo i dopłaty (RB-17, RB-24, RB-26–RB-31).
+8. **Zdjęcia aut:** `POST /api/staff/cars/{id}/photo`, pliki serwowane pod `/media` (CRS-103).
+9. **Kontrakt roboczy a tablica:** wyrównany z zadaniami CRS-11, CRS-97, CRS-103–CRS-114 (ścieżki, parametry, kody
+   błędów). Szczegóły, których zadania nie określają, są w `api-draft` oznaczone „Assumption”.
 
-11. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
-    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
+### Otwarte
 
-12. **Odczyt słowników przez pracownika:** CRS-109 umieszcza słowniki pod `/api/admin` z odczytem dla pracownika, a
-    grupa `/api/admin` wymaga roli Admin dla każdego endpointu. Backend musi dopuścić `GET` dla Staff (albo dać
-    osobny odczyt pod `/api/staff`).
-13. **Reszta kontraktu roboczego a tablica:** zadania backendowe na tablicy (CRS-11, 104–113) opisują endpointy
-    katalogu, rezerwacji, pracownika i floty inaczej niż `api-draft` (np. `from`/`to` zamiast `startAt`/`endAt`,
-    `/api/reservations/mine`, `/pay`, `/api/staff/cars/summary`, `POST .../photo`, inne kody błędów). Do wyrównania
-    przed implementacją ekranów.
+5. **Dozwolone akcje rezerwacji:** kontrakt roboczy zakłada pole `allowedActions`, aby front nie powielał reguł
+   przejść. Żadne zadanie go nie wymienia – do potwierdzenia z backendem.
+6. **Treści marketingowe:** ocena i statystyki na ekranach logowania i strony głównej. Polecane auta są w API
+   (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
+7. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
+   w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
+8. **Odczyt słowników przez pracownika:** CRS-109 umieszcza słowniki pod `/api/admin` z odczytem dla pracownika, a
+   grupa `/api/admin` wymaga roli Admin dla każdego endpointu. Backend musi dopuścić `GET` dla Staff (albo dać
+   osobny odczyt pod `/api/staff`).
+9. **Szczegóły oznaczone „Assumption” w `api-draft`:** m.in. kody błędów bez nazwy w zadaniach
+   (`Reservations.InvalidTransition`, `NotOverdue`, `NoShowTooEarly`, `MileageBelowIssue`, `Fleet.DuplicateName`,
+   `Catalog.DuplicateCategoryName`, `CategoryHasCars`), przekazywanie `version` w body, kształt liczników
+   (`StaffReservationCounts`), parametry sortowania. Backend potwierdza je, implementując endpoint.
+10. **Rozszerzenia istniejących endpointów** (CRS-113): telefon w `GET /api/auth/me`, liczba i data ostatniej
+    rezerwacji w `GET /api/staff/customers`. Kontrakt roboczy ich nie powtarza; front uwzględni je po regeneracji
+    klienta.
