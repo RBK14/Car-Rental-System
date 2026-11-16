@@ -4,14 +4,15 @@
 
 **Cel:** konfiguracja klas pojazdów (Administrator) i podgląd cen (Pracownik). Oba ekrany operują na stawce dobowej
 kategorii (`Category.DailyRate`), która jest podstawą ceny (RB-06), dlatego są w jednym etapie.
-**Zależności:** etap 4. **API:** mock (`/api/admin/categories`, `/api/staff/pricing`).
+**Zależności:** etap 4. **API:** mock (`/api/admin/categories`, `/api/admin/categories/{id}/rate`,
+`/api/staff/categories`, `/api/catalog/price`).
 
 ## Ekrany
 
-| Ekran                                 | Figma node | Trasa                    | Rola  |
-| ------------------------------------- | ---------- | ------------------------ | ----- |
-| Administrator 01 Kategorie samochodów | `30:276`   | `/panel/admin/kategorie` | Admin |
-| Pracownik 09 Cennik                   | `29:2791`  | `/panel/cennik`          | Staff |
+| Ekran                                 | Figma node | Trasa                    | Rola                                  |
+| ------------------------------------- | ---------- | ------------------------ | ------------------------------------- |
+| Administrator 01 Kategorie samochodów | `30:276`   | `/panel/admin/kategorie` | Admin                                 |
+| Pracownik 09 Cennik                   | `29:2791`  | `/panel/cennik`          | Staff (odczyt), Admin (edycja stawek) |
 
 ## Zakres
 
@@ -24,14 +25,19 @@ kategorii (`Category.DailyRate`), która jest podstawą ceny (RB-06), dlatego s�
 - [ ] Usuwanie: `ConfirmDialog`. 409, gdy kategoria ma auta lub rezerwacje (komunikat z backendu).
 - [ ] **Zależne od pytania 2:** opis, kaucja i „aktywna” nie istnieją w modelu. Do decyzji: rozszerzenie backendu albo
       uproszczenie formularza do nazwy i stawki. Komponent piszemy tak, aby pola dało się łatwo ukryć.
-- [ ] Informacja przy zmianie stawki: nie wpływa na istniejące rezerwacje (RB-07).
+- [ ] Stawka zmieniana osobnym endpointem `PUT /api/admin/categories/{id}/rate` (CRS-97), z informacją, że nie
+      wpływa na istniejące rezerwacje (RB-07). Edycja kategorii (`PUT /api/admin/categories/{id}`) zmienia tylko nazwę
+      i pola opisowe.
 
 ### 9.2 Cennik (`features/staff/pricing`)
 
+API według tablicy: stawki należą do administratora (`/api/admin`), a pracownik ma do nich odczyt.
+
 - [ ] Alert z zasadą naliczania (stawka × liczba rozpoczętych dób 24-godzinnych, RB-06).
-- [ ] Tabela stawek per kategoria (tylko do odczytu dla pracownika). Edycja stawek jest w kategoriach (admin).
-- [ ] Kalkulator: kategoria + termin → liczba dób i cena. Wynik liczy API (wycena z katalogu lub osobny endpoint), front
-      tylko prezentuje, żeby nie powielać RB-06.
+- [ ] Tabela stawek per kategoria z `GET /api/staff/categories` (odczyt dla pracownika). Administrator widzi przy
+      stawce akcję zmiany (`PUT /api/admin/categories/{id}/rate`); pracownik jej nie ma (403 z `/api/admin`).
+- [ ] Kalkulator: kategoria + termin → liczba dób i cena z `GET /api/catalog/price` (CRS-108). Front tylko prezentuje,
+      żeby nie powielać RB-06.
 - [ ] Karta „Historia” zmian cen: **zależna od pytania 3**. Do decyzji ukryta za flagą lub pominięta.
 
 ### 9.3 Mock

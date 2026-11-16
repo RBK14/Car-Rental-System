@@ -56,15 +56,17 @@
       "CarHasActiveReservations": "Samochód ma aktywne lub przyszłe rezerwacje. Najpierw je obsłuż lub anuluj.",
       "CarNotFound": "Nie znaleziono samochodu.",
       "ConcurrentModification": "Dane samochodu zostały w międzyczasie zmienione. Odśwież stronę i spróbuj ponownie.",
+      "DictionaryItemNotFound": "Nie znaleziono pozycji słownika.",
+      "DuplicateName": "Pozycja o tej nazwie już istnieje.",
       "InvalidPhoto": "Zdjęcie musi być w formacie JPEG, PNG lub WebP i mieć najwyżej 5 MB.",
-      "MakeNotFound": "Nie znaleziono marki.",
       "RegistrationTaken": "Samochód o tym numerze rejestracyjnym już istnieje."
     },
     "Catalog": {
       "CategoryInUse": "Nie można usunąć kategorii, do której są przypisane samochody lub rezerwacje.",
       "CategoryNameTaken": "Kategoria o tej nazwie już istnieje.",
       "CategoryNotFound": "Nie znaleziono kategorii.",
-      "ConcurrentModification": "Kategoria została w międzyczasie zmieniona. Odśwież stronę i spróbuj ponownie."
+      "ConcurrentModification": "Kategoria została w międzyczasie zmieniona. Odśwież stronę i spróbuj ponownie.",
+      "InvalidDateRange": "Data zwrotu musi być późniejsza niż data odbioru."
     }
   }
 }

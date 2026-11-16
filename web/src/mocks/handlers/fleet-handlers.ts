@@ -222,19 +222,4 @@ export const fleetHandlers = [
     car.version++;
     return HttpResponse.json(toFleetCarDetails(mockDb(), car, new Date()));
   }),
-
-  mock('get', '/api/staff/makes', () => HttpResponse.json(mockDb().makes)),
-
-  mock('get', '/api/staff/makes/:id/models', ({ params }) => {
-    const db = mockDb();
-    const makeId = Number(params['id']);
-    if (!db.makes.some((make) => make.id === makeId)) {
-      return problem(404, 'Fleet.MakeNotFound');
-    }
-    return HttpResponse.json(
-      db.models.filter((model) => model.makeId === makeId).map(({ id, name }) => ({ id, name })),
-    );
-  }),
-
-  mock('get', '/api/staff/equipment', () => HttpResponse.json(mockDb().equipment)),
 ];

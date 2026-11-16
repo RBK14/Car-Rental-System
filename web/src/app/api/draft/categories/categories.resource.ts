@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
+  CategoryOption,
   ListCategoriesParams,
   PagedResultOfCategoryItem
 } from '../model';
@@ -176,6 +177,15 @@ function filterParams(
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
+export function listStaffCategoriesResource(options: OrvalHttpResourceOptions<CategoryOption[], unknown> & { defaultValue: NoInfer<CategoryOption[]> }): HttpResourceRef<CategoryOption[]>;
+export function listStaffCategoriesResource(options?: OrvalHttpResourceOptions<CategoryOption[], unknown>): HttpResourceRef<CategoryOption[] | undefined>;
+export function listStaffCategoriesResource(options?: OrvalHttpResourceOptions<CategoryOption[], unknown>): HttpResourceRef<CategoryOption[] | undefined> {
+  return httpResource<CategoryOption[]>(() => applyOrvalRequestExtension(`/api/staff/categories`, options), options);
+}
+
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
 export function listCategoriesResource(params: Signal<ListCategoriesParams | undefined> | undefined,
   options: OrvalHttpResourceOptions<PagedResultOfCategoryItem, unknown> & { defaultValue: NoInfer<PagedResultOfCategoryItem> }): HttpResourceRef<PagedResultOfCategoryItem>;
 export function listCategoriesResource(params?: Signal<ListCategoriesParams | undefined>,
@@ -192,6 +202,7 @@ export function listCategoriesResource(params?: Signal<ListCategoriesParams | un
   }, options);
 }
 
+export type ListStaffCategoriesResourceResult = NonNullable<CategoryOption[]>
 export type ListCategoriesResourceResult = NonNullable<PagedResultOfCategoryItem>
 
 /**

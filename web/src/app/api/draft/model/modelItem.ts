@@ -5,8 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetPriceQuoteParams = {
-  categoryId: number;
-  startAt: string;
-  endAt: string;
-};
+export interface ModelItem {
+  id: number;
+  makeId: number;
+  name: string;
+}

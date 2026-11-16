@@ -24,9 +24,11 @@ import type {
 
 import type {
   CategoryItem,
+  CategoryOption,
   CategoryRequest,
   ListCategoriesParams,
   PagedResultOfCategoryItem,
+  UpdateCategoryRateRequest,
   UpdateCategoryRequest
 } from '../model';
 
@@ -155,6 +157,39 @@ function filterParams(
 export class CategoriesService {
   private readonly http = inject(HttpClient);
 /**
+ * @summary Categories with their daily rates, read-only, for the car form and the price list (CRS-109).
+ */
+ listStaffCategories<TData = CategoryOption[]>( options?: HttpClientBodyOptions): Observable<TData>;
+ listStaffCategories<TData = CategoryOption[]>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ listStaffCategories<TData = CategoryOption[]>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  listStaffCategories<TData = CategoryOption[]>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/staff/categories`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/staff/categories`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/staff/categories`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+/**
  * Sort fields: name, dailyRate (prefix "-" for descending).
  */
  listCategories<TData = PagedResultOfCategoryItem>(params?: ListCategoriesParams, options?: HttpClientBodyOptions): Observable<TData>;
@@ -226,7 +261,8 @@ export class CategoriesService {
     );
   }
 /**
- * A new daily rate applies to new reservations only (RB-07). Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.CategoryNameTaken, Catalog.ConcurrentModification.
+ * Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.CategoryNameTaken, Catalog.ConcurrentModification.
+ * @summary Edits the category; the daily rate changes through PUT /api/admin/categories/{id}/rate.
  */
  updateCategory<TData = CategoryItem>(id: number,
     updateCategoryRequest: UpdateCategoryRequest, options?: HttpClientBodyOptions): Observable<TData>;
@@ -298,9 +334,52 @@ export class CategoriesService {
       }
     );
   }
+/**
+ * Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.ConcurrentModification.
+ * @summary Changes the daily rate; the new rate applies to new reservations only (RB-07).
+ */
+ updateCategoryRate<TData = CategoryItem>(id: number,
+    updateCategoryRateRequest: UpdateCategoryRateRequest, options?: HttpClientBodyOptions): Observable<TData>;
+ updateCategoryRate<TData = CategoryItem>(id: number,
+    updateCategoryRateRequest: UpdateCategoryRateRequest, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ updateCategoryRate<TData = CategoryItem>(id: number,
+    updateCategoryRateRequest: UpdateCategoryRateRequest, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  updateCategoryRate<TData = CategoryItem>(
+    id: number,
+    updateCategoryRateRequest: UpdateCategoryRateRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.put<TData>(
+      `/api/admin/categories/${id}/rate`,
+      updateCategoryRateRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.put<TData>(
+      `/api/admin/categories/${id}/rate`,
+      updateCategoryRateRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.put<TData>(
+      `/api/admin/categories/${id}/rate`,
+      updateCategoryRateRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
 };
 
+export type ListStaffCategoriesClientResult = NonNullable<CategoryOption[]>
 export type ListCategoriesClientResult = NonNullable<PagedResultOfCategoryItem>
 export type CreateCategoryClientResult = NonNullable<CategoryItem>
 export type UpdateCategoryClientResult = NonNullable<CategoryItem>
 export type DeleteCategoryClientResult = NonNullable<void>
+export type UpdateCategoryRateClientResult = NonNullable<CategoryItem>

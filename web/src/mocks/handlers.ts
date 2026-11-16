@@ -2,7 +2,8 @@ import type { RequestHandler } from 'msw';
 import { authHandlers } from './handlers/auth-handlers';
 import { catalogHandlers } from './handlers/catalog-handlers';
 import { fleetHandlers } from './handlers/fleet-handlers';
-import { categoriesHandlers, pricingHandlers } from './handlers/pricing-handlers';
+import { categoriesHandlers } from './handlers/categories-handlers';
+import { dictionariesHandlers } from './handlers/dictionaries-handlers';
 import { reservationsHandlers } from './handlers/reservations-handlers';
 import { staffReservationsHandlers } from './handlers/staff-reservations-handlers';
 import { readJsonSettingDomains } from './http/mock-http';
@@ -19,7 +20,7 @@ export const mockDomains = {
   reservations: { mockedByDefault: true, handlers: reservationsHandlers },
   staffReservations: { mockedByDefault: true, handlers: staffReservationsHandlers },
   fleet: { mockedByDefault: true, handlers: fleetHandlers },
-  pricing: { mockedByDefault: true, handlers: pricingHandlers },
+  dictionaries: { mockedByDefault: true, handlers: dictionariesHandlers },
   categories: { mockedByDefault: true, handlers: categoriesHandlers },
 } satisfies Record<string, { mockedByDefault: boolean; handlers: RequestHandler[] }>;
 

@@ -1,6 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { CatalogService } from '@api/draft/catalog/catalog.service';
+import { CategoriesService } from '@api/draft/categories/categories.service';
 import type { DriverDetails } from '@api/draft/model';
 import { ReservationsService } from '@api/draft/reservations/reservations.service';
 import { StaffReservationsService } from '@api/draft/staff-reservations/staff-reservations.service';
@@ -129,5 +130,27 @@ describe('API mocks', () => {
     );
 
     expect(result).toEqual({ status: 404, code: 'Reservations.NotFound' });
+  });
+
+  it('applies a new daily rate to price previews but not to existing reservations (RB-07)', async () => {
+    const categories = TestBed.inject(CategoriesService);
+    const db = mockDb();
+    const suv = db.categories.find((category) => category.name === 'SUV')!;
+    const existing = db.reservations.find(
+      (r) => db.cars.find((c) => c.id === r.carId)!.categoryId === suv.id,
+    )!;
+    const priceBefore = existing.totalPrice;
+
+    await firstValueFrom(
+      categories.updateCategoryRate(suv.id, { dailyRate: 300, version: suv.version }),
+    );
+    const preview = await firstValueFrom(
+      catalog.getPricePreview({ categoryId: suv.id, from: inDays(1), to: inDays(3) }),
+    );
+    const staffList = await firstValueFrom(categories.listStaffCategories());
+
+    expect(preview).toEqual({ days: 2, dailyRate: 300, totalPrice: 600 });
+    expect(staffList.find((category) => category.id === suv.id)?.dailyRate).toBe(300);
+    expect(existing.totalPrice).toBe(priceBefore);
   });
 });

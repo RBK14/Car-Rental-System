@@ -1,7 +1,8 @@
 import type {
   CategoryItem,
+  CategoryOption,
   CategoryRequest,
-  PricingItem,
+  UpdateCategoryRateRequest,
   UpdateCategoryRequest,
 } from '@api/draft/model';
 import { HttpResponse } from 'msw';
@@ -25,13 +26,16 @@ function toCategoryItem(category: CategoryRecord): CategoryItem {
   };
 }
 
-function validateCategory(body: Partial<CategoryRequest>, categoryId: number | null) {
+function validateDailyRate(dailyRate: unknown) {
+  return typeof dailyRate !== 'number' || dailyRate <= 0
+    ? validationProblem({ dailyRate: 'Validation.OutOfRange' })
+    : null;
+}
+
+function validateCategory(body: Partial<UpdateCategoryRequest>, categoryId: number | null) {
   const errors: Record<string, string> = {};
   if (!body.name?.trim()) {
     errors['name'] = 'Validation.Required';
-  }
-  if (typeof body.dailyRate !== 'number' || body.dailyRate <= 0) {
-    errors['dailyRate'] = 'Validation.OutOfRange';
   }
   if (body.deposit != null && body.deposit < 0) {
     errors['deposit'] = 'Validation.OutOfRange';
@@ -46,45 +50,38 @@ function validateCategory(body: Partial<CategoryRequest>, categoryId: number | n
   return taken ? problem(409, 'Catalog.CategoryNameTaken') : null;
 }
 
-function applyCategory(category: CategoryRecord, body: CategoryRequest): void {
-  category.name = body.name.trim();
-  category.description = body.description ?? null;
-  category.dailyRate = body.dailyRate;
-  category.deposit = body.deposit ?? null;
-  category.isActive = body.isActive;
+function findCategory(id: unknown): CategoryRecord | undefined {
+  return mockDb().categories.find((item) => item.id === Number(id));
 }
 
-/** Pricing (staff) and categories (admin); a new rate applies to new reservations only (RB-07). */
-export const pricingHandlers = [
-  mock('get', '/api/staff/pricing', () => {
-    const db = mockDb();
-    const items: PricingItem[] = db.categories.map((category) => ({
-      categoryId: category.id,
-      categoryName: category.name,
-      dailyRate: category.dailyRate,
-      carCount: db.cars.filter((car) => car.categoryId === category.id).length,
+/**
+ * Categories and daily rates (CRS-97, CRS-108, CRS-109): administrators manage them under /api/admin, staff reads
+ * them under /api/staff, and anyone can preview a price. A new rate applies to new reservations only (RB-07).
+ */
+export const categoriesHandlers = [
+  mock('get', '/api/staff/categories', () => {
+    const options: CategoryOption[] = mockDb().categories.map(({ id, name, dailyRate }) => ({
+      id,
+      name,
+      dailyRate,
     }));
-    return HttpResponse.json(items);
+    return HttpResponse.json(options);
   }),
 
-  mock('get', '/api/staff/pricing/quote', ({ request }) => {
+  mock('get', '/api/catalog/price', ({ request }) => {
     const url = new URL(request.url);
-    const category = mockDb().categories.find(
-      (item) => item.id === Number(url.searchParams.get('categoryId')),
-    );
+    const category = findCategory(url.searchParams.get('categoryId'));
     if (!category) {
       return problem(404, 'Catalog.CategoryNotFound');
     }
-    const startAt = parseDate(url.searchParams.get('startAt'));
-    const endAt = parseDate(url.searchParams.get('endAt'));
-    if (!startAt || !endAt || endAt <= startAt) {
-      return validationProblem({ endAt: 'Reservations.InvalidPeriod' });
+    const from = parseDate(url.searchParams.get('from'));
+    const to = parseDate(url.searchParams.get('to'));
+    if (!from || !to || to <= from) {
+      return validationProblem({ to: 'Catalog.InvalidDateRange' });
     }
-    return HttpResponse.json(quote(category.dailyRate, startAt, endAt));
+    return HttpResponse.json(quote(category.dailyRate, from, to));
   }),
-];
 
-export const categoriesHandlers = [
   mock('get', '/api/admin/categories', ({ request }) => {
     const url = new URL(request.url);
     const isActive = url.searchParams.get('isActive');
@@ -105,27 +102,26 @@ export const categoriesHandlers = [
 
   mock('post', '/api/admin/categories', async ({ request }) => {
     const body = (await request.json()) as CategoryRequest;
-    const invalid = validateCategory(body, null);
+    const invalid = validateCategory(body, null) ?? validateDailyRate(body.dailyRate);
     if (invalid) {
       return invalid;
     }
     const db = mockDb();
     const category: CategoryRecord = {
       id: db.nextId(),
-      name: '',
-      description: null,
-      dailyRate: 0,
-      deposit: null,
-      isActive: true,
+      name: body.name.trim(),
+      description: body.description ?? null,
+      dailyRate: body.dailyRate,
+      deposit: body.deposit ?? null,
+      isActive: body.isActive,
       version: 1,
     };
-    applyCategory(category, body);
     db.categories.push(category);
     return HttpResponse.json(toCategoryItem(category), { status: 201 });
   }),
 
   mock('put', '/api/admin/categories/:id', async ({ request, params }) => {
-    const category = mockDb().categories.find((item) => item.id === Number(params['id']));
+    const category = findCategory(params['id']);
     if (!category) {
       return problem(404, 'Catalog.CategoryNotFound');
     }
@@ -137,7 +133,28 @@ export const categoriesHandlers = [
     if (invalid) {
       return invalid;
     }
-    applyCategory(category, body);
+    category.name = body.name.trim();
+    category.description = body.description ?? null;
+    category.deposit = body.deposit ?? null;
+    category.isActive = body.isActive;
+    category.version++;
+    return HttpResponse.json(toCategoryItem(category));
+  }),
+
+  mock('put', '/api/admin/categories/:id/rate', async ({ request, params }) => {
+    const category = findCategory(params['id']);
+    if (!category) {
+      return problem(404, 'Catalog.CategoryNotFound');
+    }
+    const body = (await request.json()) as UpdateCategoryRateRequest;
+    if (body.version !== category.version) {
+      return problem(409, 'Catalog.ConcurrentModification');
+    }
+    const invalid = validateDailyRate(body.dailyRate);
+    if (invalid) {
+      return invalid;
+    }
+    category.dailyRate = body.dailyRate;
     category.version++;
     return HttpResponse.json(toCategoryItem(category));
   }),

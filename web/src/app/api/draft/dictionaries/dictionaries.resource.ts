@@ -5,9 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
-  GetPriceQuoteParams,
-  PricingItem,
-  Quote
+  ListModelsParams,
+  ModelItem,
+  NamedItem
 } from '../model';
 
 import {
@@ -177,33 +177,43 @@ function filterParams(
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
-export function getPricingResource(options: OrvalHttpResourceOptions<PricingItem[], unknown> & { defaultValue: NoInfer<PricingItem[]> }): HttpResourceRef<PricingItem[]>;
-export function getPricingResource(options?: OrvalHttpResourceOptions<PricingItem[], unknown>): HttpResourceRef<PricingItem[] | undefined>;
-export function getPricingResource(options?: OrvalHttpResourceOptions<PricingItem[], unknown>): HttpResourceRef<PricingItem[] | undefined> {
-  return httpResource<PricingItem[]>(() => applyOrvalRequestExtension(`/api/staff/pricing`, options), options);
+export function listMakesResource(options: OrvalHttpResourceOptions<NamedItem[], unknown> & { defaultValue: NoInfer<NamedItem[]> }): HttpResourceRef<NamedItem[]>;
+export function listMakesResource(options?: OrvalHttpResourceOptions<NamedItem[], unknown>): HttpResourceRef<NamedItem[] | undefined>;
+export function listMakesResource(options?: OrvalHttpResourceOptions<NamedItem[], unknown>): HttpResourceRef<NamedItem[] | undefined> {
+  return httpResource<NamedItem[]>(() => applyOrvalRequestExtension(`/api/admin/makes`, options), options);
 }
 
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
-export function getPriceQuoteResource(params: Signal<GetPriceQuoteParams | undefined>,
-  options: OrvalHttpResourceOptions<Quote, unknown> & { defaultValue: NoInfer<Quote> }): HttpResourceRef<Quote>;
-export function getPriceQuoteResource(params: Signal<GetPriceQuoteParams | undefined>,
-  options?: OrvalHttpResourceOptions<Quote, unknown>): HttpResourceRef<Quote | undefined>;
-export function getPriceQuoteResource(params: Signal<GetPriceQuoteParams | undefined>,
-  options?: OrvalHttpResourceOptions<Quote, unknown>): HttpResourceRef<Quote | undefined> {
-  return httpResource<Quote>(() => {
-    if (params() === undefined) return undefined;
+export function listModelsResource(params: Signal<ListModelsParams | undefined> | undefined,
+  options: OrvalHttpResourceOptions<ModelItem[], unknown> & { defaultValue: NoInfer<ModelItem[]> }): HttpResourceRef<ModelItem[]>;
+export function listModelsResource(params?: Signal<ListModelsParams | undefined>,
+  options?: OrvalHttpResourceOptions<ModelItem[], unknown>): HttpResourceRef<ModelItem[] | undefined>;
+export function listModelsResource(params?: Signal<ListModelsParams | undefined>,
+  options?: OrvalHttpResourceOptions<ModelItem[], unknown>): HttpResourceRef<ModelItem[] | undefined> {
+  return httpResource<ModelItem[]>(() => {
+    if (params && params() === undefined) return undefined;
     const request = ({
-      url: `/api/staff/pricing/quote`,
+      url: `/api/admin/models`,
       params: filterParams(params?.() ?? {}, new Set<string>([]))
     });
     return applyOrvalRequestExtension(request, options);
   }, options);
 }
 
-export type GetPricingResourceResult = NonNullable<PricingItem[]>
-export type GetPriceQuoteResourceResult = NonNullable<Quote>
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
+export function listEquipmentResource(options: OrvalHttpResourceOptions<NamedItem[], unknown> & { defaultValue: NoInfer<NamedItem[]> }): HttpResourceRef<NamedItem[]>;
+export function listEquipmentResource(options?: OrvalHttpResourceOptions<NamedItem[], unknown>): HttpResourceRef<NamedItem[] | undefined>;
+export function listEquipmentResource(options?: OrvalHttpResourceOptions<NamedItem[], unknown>): HttpResourceRef<NamedItem[] | undefined> {
+  return httpResource<NamedItem[]>(() => applyOrvalRequestExtension(`/api/admin/equipment`, options), options);
+}
+
+export type ListMakesResourceResult = NonNullable<NamedItem[]>
+export type ListModelsResourceResult = NonNullable<ModelItem[]>
+export type ListEquipmentResourceResult = NonNullable<NamedItem[]>
 
 /**
  * Utility type for httpResource results with status tracking.

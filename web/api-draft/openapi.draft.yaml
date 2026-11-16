@@ -16,8 +16,7 @@ tags:
   - name: StaffDashboard
   - name: StaffReservations
   - name: Fleet
-  - name: FleetDictionaries
-  - name: Pricing
+  - name: Dictionaries
   - name: Categories
 
 paths:
@@ -569,10 +568,14 @@ paths:
         '400': { $ref: '#/components/responses/ValidationProblem' }
         '404': { $ref: '#/components/responses/Problem' }
 
-  /api/staff/makes:
+  /api/admin/makes:
     get:
-      tags: [FleetDictionaries]
+      tags: [Dictionaries]
       operationId: ListMakes
+      summary: Car makes for the car form. Readable by staff, written by administrators only.
+      description: >-
+        Assumption - the board task (CRS-109) puts the dictionaries under /api/admin and gives staff read access,
+        while the /api/admin route group requires Admin for every endpoint; the backend has to allow GET for Staff.
       security: [{ cookie: [] }]
       responses:
         '200':
@@ -582,28 +585,119 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/NamedItem' }
+    post:
+      tags: [Dictionaries]
+      operationId: CreateMake
+      description: 'Error codes: Validation.Failed, Fleet.DuplicateName.'
+      security: [{ cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NameRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NamedItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '409': { $ref: '#/components/responses/Problem' }
 
-  /api/staff/makes/{id}/models:
-    get:
-      tags: [FleetDictionaries]
-      operationId: ListModels
+  /api/admin/makes/{id}:
+    put:
+      tags: [Dictionaries]
+      operationId: UpdateMake
+      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName.'
       security: [{ cookie: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NameRequest' }
       responses:
         '200':
           description: OK
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/NamedItem' }
+              schema: { $ref: '#/components/schemas/NamedItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
 
-  /api/staff/equipment:
+  /api/admin/models:
     get:
-      tags: [FleetDictionaries]
+      tags: [Dictionaries]
+      operationId: ListModels
+      summary: Car models for the car form. Readable by staff, written by administrators only.
+      description: >-
+        Assumption - the board task (CRS-109) puts the dictionaries under /api/admin and gives staff read access,
+        while the /api/admin route group requires Admin for every endpoint; the backend has to allow GET for Staff.
+      security: [{ cookie: [] }]
+      parameters:
+        - name: makeId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ModelItem' }
+    post:
+      tags: [Dictionaries]
+      operationId: CreateModel
+      description: 'Error codes: Validation.Failed, Fleet.DuplicateName.'
+      security: [{ cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/admin/models/{id}:
+    put:
+      tags: [Dictionaries]
+      operationId: UpdateModel
+      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName.'
+      security: [{ cookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/admin/equipment:
+    get:
+      tags: [Dictionaries]
       operationId: ListEquipment
+      summary: Equipment items for the car form. Readable by staff, written by administrators only.
+      description: >-
+        Assumption - the board task (CRS-109) puts the dictionaries under /api/admin and gives staff read access,
+        while the /api/admin route group requires Admin for every endpoint; the backend has to allow GET for Staff.
       security: [{ cookie: [] }]
       responses:
         '200':
@@ -613,12 +707,53 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/NamedItem' }
+    post:
+      tags: [Dictionaries]
+      operationId: CreateEquipment
+      description: 'Error codes: Validation.Failed, Fleet.DuplicateName.'
+      security: [{ cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NameRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NamedItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '409': { $ref: '#/components/responses/Problem' }
 
-  /api/staff/pricing:
+  /api/admin/equipment/{id}:
+    put:
+      tags: [Dictionaries]
+      operationId: UpdateEquipment
+      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName.'
+      security: [{ cookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NameRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NamedItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/staff/categories:
     get:
-      tags: [Pricing]
-      operationId: GetPricing
-      summary: Daily rates per category. Assumption (question 3) - no rate history yet.
+      tags: [Categories]
+      operationId: ListStaffCategories
+      summary: Categories with their daily rates, read-only, for the car form and the price list (CRS-109).
       security: [{ cookie: [] }]
       responses:
         '200':
@@ -627,25 +762,24 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/PricingItem' }
+                items: { $ref: '#/components/schemas/CategoryOption' }
 
-  /api/staff/pricing/quote:
+  /api/catalog/price:
     get:
-      tags: [Pricing]
-      operationId: GetPriceQuote
-      summary: Price of renting a car of the category for the period (RB-06).
-      description: 'Error codes: Validation.Failed, Reservations.InvalidPeriod, Catalog.CategoryNotFound.'
-      security: [{ cookie: [] }]
+      tags: [Catalog]
+      operationId: GetPricePreview
+      summary: Price of renting a car of the category for the period (RB-06); also the price list calculator (CRS-108).
+      description: 'Error codes: Validation.Failed, Catalog.InvalidDateRange, Catalog.CategoryNotFound.'
       parameters:
         - name: categoryId
           in: query
           required: true
           schema: { type: integer, format: int64 }
-        - name: startAt
+        - name: from
           in: query
           required: true
           schema: { type: string, format: date-time }
-        - name: endAt
+        - name: to
           in: query
           required: true
           schema: { type: string, format: date-time }
@@ -702,9 +836,10 @@ paths:
     put:
       tags: [Categories]
       operationId: UpdateCategory
+      summary: Edits the category; the daily rate changes through PUT /api/admin/categories/{id}/rate.
       description: >-
-        A new daily rate applies to new reservations only (RB-07). Error codes: Validation.Failed,
-        Catalog.CategoryNotFound, Catalog.CategoryNameTaken, Catalog.ConcurrentModification.
+        Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.CategoryNameTaken,
+        Catalog.ConcurrentModification.
       security: [{ cookie: [] }]
       parameters:
         - $ref: '#/components/parameters/Id'
@@ -731,6 +866,30 @@ paths:
         - $ref: '#/components/parameters/Id'
       responses:
         '204': { description: No Content }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /api/admin/categories/{id}/rate:
+    put:
+      tags: [Categories]
+      operationId: UpdateCategoryRate
+      summary: Changes the daily rate; the new rate applies to new reservations only (RB-07).
+      description: 'Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.ConcurrentModification.'
+      security: [{ cookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCategoryRateRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryItem' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
 
@@ -1393,14 +1552,33 @@ components:
           description: Optional reason for Unavailable, e.g. "serwis" (RB-11).
         version: { type: integer, format: int64 }
 
-    PricingItem:
+    ModelItem:
       type: object
-      required: [categoryId, categoryName, dailyRate, carCount]
+      required: [id, makeId, name]
       properties:
-        categoryId: { type: integer, format: int64 }
-        categoryName: { type: string }
+        id: { type: integer, format: int64 }
+        makeId: { type: integer, format: int64 }
+        name: { type: string }
+
+    NameRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+
+    ModelRequest:
+      type: object
+      required: [makeId, name]
+      properties:
+        makeId: { type: integer, format: int64 }
+        name: { type: string }
+
+    UpdateCategoryRateRequest:
+      type: object
+      required: [dailyRate, version]
+      properties:
         dailyRate: { type: number, format: double }
-        carCount: { type: integer, format: int32 }
+        version: { type: integer, format: int64 }
 
     CategoryItem:
       type: object
@@ -1442,9 +1620,12 @@ components:
         isActive: { type: boolean }
 
     UpdateCategoryRequest:
-      allOf:
-        - $ref: '#/components/schemas/CategoryRequest'
-        - type: object
-          required: [version]
-          properties:
-            version: { type: integer, format: int64 }
+      description: Name and descriptive fields; the daily rate has its own endpoint.
+      type: object
+      required: [name, isActive, version]
+      properties:
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        deposit: { type: [number, 'null'], format: double }
+        isActive: { type: boolean }
+        version: { type: integer, format: int64 }

@@ -1,8 +1,7 @@
 export * from './catalog/catalog.service';
 export * from './categories/categories.service';
+export * from './dictionaries/dictionaries.service';
 export * from './fleet/fleet.service';
-export * from './fleet-dictionaries/fleet-dictionaries.service';
-export * from './pricing/pricing.service';
 export * from './reservations/reservations.service';
 export * from './staff-dashboard/staff-dashboard.service';
 export * from './staff-reservations/staff-reservations.service';
@@ -10,9 +9,8 @@ export type { OrvalHttpResourceOptions, OrvalHttpResourceRequestExtension, Resol
 export { applyOrvalRequestExtension, toResourceState } from './catalog/catalog.resource';
 export * from './catalog/catalog.resource';
 export * from './categories/categories.resource';
-export * from './fleet-dictionaries/fleet-dictionaries.resource';
+export * from './dictionaries/dictionaries.resource';
 export * from './fleet/fleet.resource';
-export * from './pricing/pricing.resource';
 export * from './reservations/reservations.resource';
 export * from './staff-dashboard/staff-dashboard.resource';
 export * from './staff-reservations/staff-reservations.resource';

@@ -5,7 +5,7 @@
 **Cel:** operacyjna obsługa wypożyczalni: rezerwacje, wydania, zwroty i flota. Administrator ma dostęp do wszystkich
 ekranów pracownika (RB-18).
 **Zależności:** etap 4 (wzorce listy i formularza, layout panelu). Klienci (Pracownik 08) są już w etapie 4.
-**API:** mock (`/api/staff/dashboard`, `/api/staff/reservations/*`, `/api/staff/cars/*`, słowniki floty).
+**API:** mock (`/api/staff/dashboard`, `/api/staff/reservations/*`, `/api/staff/cars/*`, słowniki floty: odczyt `/api/admin/makes|models|equipment` i `/api/staff/categories`).
 
 Etap jest duży, więc dzielimy go na trzy niezależne części: **8A rezerwacje** i **8C dashboard** (CRS-22) oraz
 **8B flota** (CRS-24). Dashboard robimy na końcu, bo agreguje dane z A i B; do czasu merge'u floty korzysta z mocka.

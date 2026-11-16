@@ -5,9 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface PricingItem {
-  categoryId: number;
-  categoryName: string;
+export interface UpdateCategoryRateRequest {
   dailyRate: number;
-  carCount: number;
+  version: number;
 }

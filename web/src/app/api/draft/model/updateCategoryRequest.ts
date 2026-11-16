@@ -4,8 +4,16 @@
  * CarRental.Api draft
  * OpenAPI spec version: 0.1.0
  */
-import type { CategoryRequest } from './categoryRequest';
 
-export type UpdateCategoryRequest = CategoryRequest & {
+/**
+ * Name and descriptive fields; the daily rate has its own endpoint.
+ */
+export interface UpdateCategoryRequest {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  deposit?: number | null;
+  isActive: boolean;
   version: number;
-};
+}

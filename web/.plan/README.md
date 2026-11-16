@@ -164,3 +164,11 @@ Blokują ustalenie kontraktu, nie pisanie widoków. Do rozstrzygnięcia w etapie
 
 11. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
     w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
+
+12. **Odczyt słowników przez pracownika:** CRS-109 umieszcza słowniki pod `/api/admin` z odczytem dla pracownika, a
+    grupa `/api/admin` wymaga roli Admin dla każdego endpointu. Backend musi dopuścić `GET` dla Staff (albo dać
+    osobny odczyt pod `/api/staff`).
+13. **Reszta kontraktu roboczego a tablica:** zadania backendowe na tablicy (CRS-11, 104–113) opisują endpointy
+    katalogu, rezerwacji, pracownika i floty inaczej niż `api-draft` (np. `from`/`to` zamiast `startAt`/`endAt`,
+    `/api/reservations/mine`, `/pay`, `/api/staff/cars/summary`, `POST .../photo`, inne kody błędów). Do wyrównania
+    przed implementacją ekranów.

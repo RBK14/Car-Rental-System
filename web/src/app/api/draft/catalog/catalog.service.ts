@@ -27,7 +27,9 @@ import type {
   CatalogCarItem,
   CatalogFiltersResponse,
   GetCatalogCarParams,
+  GetPricePreviewParams,
   PagedResultOfCatalogCarItem,
+  Quote,
   SearchCatalogCarsParams
 } from '../model';
 
@@ -296,9 +298,46 @@ export class CatalogService {
         params: filteredParams,}
     );
   }
+/**
+ * Error codes: Validation.Failed, Catalog.InvalidDateRange, Catalog.CategoryNotFound.
+ * @summary Price of renting a car of the category for the period (RB-06); also the price list calculator (CRS-108).
+ */
+ getPricePreview<TData = Quote>(params: GetPricePreviewParams, options?: HttpClientBodyOptions): Observable<TData>;
+ getPricePreview<TData = Quote>(params: GetPricePreviewParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getPricePreview<TData = Quote>(params: GetPricePreviewParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getPricePreview<TData = Quote>(
+    params: GetPricePreviewParams, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    const filteredParams = filterParams({...params, ...options?.params}, new Set<string>([]));
+
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+        params: filteredParams,}
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+        params: filteredParams,}
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+        params: filteredParams,}
+    );
+  }
 };
 
 export type GetCatalogFiltersClientResult = NonNullable<CatalogFiltersResponse>
 export type SearchCatalogCarsClientResult = NonNullable<PagedResultOfCatalogCarItem>
 export type GetFeaturedCarsClientResult = NonNullable<CatalogCarItem[]>
 export type GetCatalogCarClientResult = NonNullable<CatalogCarDetails>
+export type GetPricePreviewClientResult = NonNullable<Quote>

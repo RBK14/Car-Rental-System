@@ -9,7 +9,9 @@ import type {
   CatalogCarItem,
   CatalogFiltersResponse,
   GetCatalogCarParams,
+  GetPricePreviewParams,
   PagedResultOfCatalogCarItem,
+  Quote,
   SearchCatalogCarsParams
 } from '../model';
 
@@ -237,10 +239,30 @@ export function getCatalogCarResource(id: Signal<number | undefined>,
   }, options);
 }
 
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
+export function getPricePreviewResource(params: Signal<GetPricePreviewParams | undefined>,
+  options: OrvalHttpResourceOptions<Quote, unknown> & { defaultValue: NoInfer<Quote> }): HttpResourceRef<Quote>;
+export function getPricePreviewResource(params: Signal<GetPricePreviewParams | undefined>,
+  options?: OrvalHttpResourceOptions<Quote, unknown>): HttpResourceRef<Quote | undefined>;
+export function getPricePreviewResource(params: Signal<GetPricePreviewParams | undefined>,
+  options?: OrvalHttpResourceOptions<Quote, unknown>): HttpResourceRef<Quote | undefined> {
+  return httpResource<Quote>(() => {
+    if (params() === undefined) return undefined;
+    const request = ({
+      url: `/api/catalog/price`,
+      params: filterParams(params?.() ?? {}, new Set<string>([]))
+    });
+    return applyOrvalRequestExtension(request, options);
+  }, options);
+}
+
 export type GetCatalogFiltersResourceResult = NonNullable<CatalogFiltersResponse>
 export type SearchCatalogCarsResourceResult = NonNullable<PagedResultOfCatalogCarItem>
 export type GetFeaturedCarsResourceResult = NonNullable<CatalogCarItem[]>
 export type GetCatalogCarResourceResult = NonNullable<CatalogCarDetails>
+export type GetPricePreviewResourceResult = NonNullable<Quote>
 
 /**
  * Utility type for httpResource results with status tracking.
