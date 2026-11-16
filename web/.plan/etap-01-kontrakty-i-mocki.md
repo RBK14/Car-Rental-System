@@ -2,6 +2,8 @@
 
 **Zadanie:** CRS-25 · gałąź `feature/CRS-25-angular-app-skeleton`
 
+**Status:** zrealizowany (16.11.2026), poza przeglądem kontraktu z backendem. Odstępstwa: sekcja „Realizacja”.
+
 **Cel:** jeden sposób dostępu do API, niezależny od tego, czy endpoint już istnieje. To ten etap pozwala budować
 wszystkie widoki przed powstaniem backendu.
 **Zależności:** etap 0. **Równolegle z:** etap 2. **API:** gotowe Identity + kontrakt roboczy reszty.
@@ -28,14 +30,14 @@ features/*/data-access ──► serwisy z @api/generated lub @api/draft ──�
 
 ### 1.1 Orval (CRS-25)
 
-- [ ] `npm i -D orval`, plik `orval.config.ts` z dwoma projektami:
+- [x] `npm i -D orval`, plik `orval.config.ts` z dwoma projektami:
   - `api`: input `../backend/src/CarRental.Api/openapi.json`, output `src/app/api/generated`, `client: 'angular'`,
     `mode: 'tags-split'`.
   - `draft`: input `api-draft/openapi.draft.yaml`, output `src/app/api/draft`, te same opcje.
-- [ ] Skrypt `npm run api:generate`. Wygenerowany kod commitujemy, żeby CI frontu nie zależało od builda backendu.
-- [ ] Krok w CI: `api:generate` + `git diff --exit-code src/app/api`. Wykrywa nieaktualnego klienta po zmianie
+- [x] Skrypt `npm run api:generate`. Wygenerowany kod commitujemy, żeby CI frontu nie zależało od builda backendu.
+- [x] Krok w CI: `api:generate` + `git diff --exit-code src/app/api`. Wykrywa nieaktualnego klienta po zmianie
       `openapi.json`.
-- [ ] Aliasy: `@api/generated`, `@api/draft`.
+- [x] Aliasy: `@api/generated`, `@api/draft`.
 
 ### 1.2 Kontrakt roboczy brakujących endpointów
 
@@ -74,19 +76,19 @@ enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
 | `GET /api/staff/pricing`                                                               | staff  | stawki kategorii (+ historia, pytanie 3)                                                                                                                              |
 | `GET/POST /api/admin/categories`, `PUT/DELETE /api/admin/categories/{id}`              | admin  | kategorie                                                                                                                                                             |
 
-- [ ] Rozpisać powyższe w `web/api-draft/openapi.draft.yaml`: schematy DTO z polami z encji domenowych (`Car`,
+- [x] Rozpisać powyższe w `web/api-draft/openapi.draft.yaml`: schematy DTO z polami z encji domenowych (`Car`,
       `Reservation`, `HandoverProtocol`, `ReservationHistory`, `Payment`, `Category`) i z makiet.
-- [ ] Odpowiedzi błędów opisać tak jak w `openapi.json` backendu (ProblemDetails z `code`).
+- [x] Odpowiedzi błędów opisać tak jak w `openapi.json` backendu (ProblemDetails z `code`).
 - [ ] Przejrzeć draft z backendem i rozstrzygnąć [otwarte pytania](README.md#otwarte-pytania-do-backendu-i-dokumentacji).
       Draft po przeglądzie to umowa.
 
 ### 1.3 MSW
 
-- [ ] `npm i -D msw`, `npx msw init public --save`. Plik `mockServiceWorker.js` kopiować **tylko** w konfiguracji
+- [x] `npm i -D msw`, `npx msw init public --save`. Plik `mockServiceWorker.js` kopiować **tylko** w konfiguracji
       `development` (osobny wpis `assets` lub katalog `public-dev/`). Nie może trafić do builda produkcyjnego.
-- [ ] `src/main.ts`: gdy `environment.mocks`, przed `bootstrapApplication` uruchamia `worker.start({ onUnhandledRequest: 'bypass' })`.
+- [x] `src/main.ts`: gdy `environment.mocks`, przed `bootstrapApplication` uruchamia `worker.start({ onUnhandledRequest: 'bypass' })`.
       Niezamockowane żądania idą przez proxy do backendu.
-- [ ] Struktura:
+- [x] Struktura:
   ```
   src/mocks/
     browser.ts          # setupWorker(...handlers)
@@ -96,11 +98,11 @@ enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
     rules/              # symulacja reguł: dostępność (RB-01, RB-03, RB-04), cena (RB-06), przejścia statusów
     handlers/<domena>.handlers.ts
   ```
-- [ ] Handlery zwracają **typy z `@api/draft`**, więc zmiana kontraktu psuje kompilację mocka, a nie działanie w
+- [x] Handlery zwracają **typy z `@api/draft`**, więc zmiana kontraktu psuje kompilację mocka, a nie działanie w
       runtime.
-- [ ] Symulacja: opóźnienie 200–600 ms, sesja zalogowanego użytkownika z rolą przełączaną parametrem
+- [x] Symulacja: opóźnienie 200–600 ms, sesja zalogowanego użytkownika z rolą przełączaną parametrem
       (`localStorage['mock-role']`), aby dało się testować panele bez backendu.
-- [ ] Scenariusze błędów wymuszane z dev-toolbara albo `localStorage` (np. konflikt terminu 409, 500).
+- [x] Scenariusze błędów wymuszane z dev-toolbara albo `localStorage` (np. konflikt terminu 409, 500).
 - [ ] Mała nakładka dev (tylko z `mocks=true`), która pokazuje włączone mocki i przełącza rolę.
 
 ### 1.4 Wzorzec data-access (do kopiowania w feature'ach)
@@ -111,14 +113,14 @@ enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
 // features/staff/data-access/reservation-mapper.ts – DTO → model frontu (daty → Date, enumy → typy domenowe)
 ```
 
-- [ ] Wspólne typy: `Page<T>`, `PageRequest`, `SortState` w `shared/util/paging`.
+- [x] Wspólne typy: `Page<T>`, `PageRequest`, `SortState` w `shared/util/paging`.
 - [ ] Helper `toHttpParams(query)` dla filtrów z query params.
 
 ## Testy
 
-- [ ] Vitest: `setupFiles` uruchamia `server.listen()`, `resetHandlers()` i `close()` z `src/mocks/node.ts`. Testy stron
+- [x] Vitest: `setupFiles` uruchamia `server.listen()`, `resetHandlers()` i `close()` z `src/mocks/node.ts`. Testy stron
       i komponentów korzystają z tych samych handlerów.
-- [ ] Testy reguł mocka (cena, dostępność), aby mock nie wprowadzał w błąd.
+- [x] Testy reguł mocka (cena, dostępność), aby mock nie wprowadzał w błąd.
 
 ## Definition of Done
 
@@ -126,3 +128,33 @@ enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
 - W dev z `mocks=true` przykładowe `GET /api/catalog/cars` zwraca dane z mocka, a `GET /api/auth/me` trafia do
   prawdziwego backendu.
 - Kontrakt roboczy przejrzany z backendem, otwarte pytania rozstrzygnięte albo opisane jako założenia.
+
+## Realizacja: zmiany względem pierwotnego planu
+
+- **Liczby w kontrakcie backendu:** .NET opisuje każdą liczbę jako `integer | string` (bo przy odczycie JSON akceptuje
+  też liczby w stringach), więc Orval generował typy `number | string`. `orval.config.ts` ma transformację, która
+  zostawia `number`. Lepiej poprawić to w backendzie (`JsonNumberHandling.Strict` albo transformer OpenAPI) – wtedy
+  transformacja przestanie być potrzebna.
+- **Nagłówki jako argumenty:** `headers: true` w Orvalu, żeby `Idempotency-Key` był parametrem metody płatności.
+- **MSW 3:** opcja nazywa się `onUnhandledFrame` (w v2: `onUnhandledRequest`). Skrypt workera leży w `public-dev/`, a
+  `angular.json` kopiuje go tylko w konfiguracji `development`. `src/start-mocks.ts` (no-op) jest w developmencie
+  podmieniany na `start-mocks.development.ts`, więc MSW i dane mocków nie trafiają do builda produkcyjnego
+  (sprawdzone w `dist/`).
+- **Zamiast nakładki dev – ustawienia w `localStorage`** (szczegóły w `src/mocks/http/mock-http.ts`), żeby nie
+  dokładać komponentu UI przed Design Systemem:
+  - `mocks:domains` – nadpisanie mockowanych domen, np. `{"auth": true}` pozwala pracować całkowicie bez backendu
+    (wszyscy użytkownicy mocka mają hasło `Haslo123!`, np. `admin@carrental.local`, `pracownik@carrental.local`,
+    `jan.kowalski@example.com`),
+  - `mocks:user-id` – w imieniu kogo działają mocki, gdy sesję trzyma prawdziwy backend (domyślnie klient 1001),
+  - `mocks:force-errors` – wymuszenie błędu, np. `{"POST /api/reservations": 409}`,
+  - `mocks:latency` – opóźnienie w ms (domyślnie 300, w testach 0).
+- **Rejestr domen:** `src/mocks/handlers.ts` (`mockedByDefault`). Po dostarczeniu domeny przez backend ustawia się
+  `false` albo usuwa domenę razem z handlerami.
+- **Dane mocków** odwzorowują seed backendu (kategorie, marki, modele, wyposażenie, 16 aut) i dodają użytkowników oraz
+  rezerwacje we wszystkich statusach z datami względem „teraz”, więc dashboard zawsze ma dzisiejsze odbiory i zwroty.
+- **`toHttpParams` pominięty:** wygenerowane serwisy przyjmują parametry jako obiekt. Na razie wspólne są tylko typy
+  `PageResult`, `PageRequest` i `pageCount` (`shared/util/paging`); helpery listy z query params powstaną przy
+  pierwszym ekranie listy (etap 4).
+- **Testy:** `src/testing/msw-setup.ts` (`setupFiles` w `angular.json`) uruchamia serwer MSW dla każdego pliku testów
+  i resetuje dane po każdym teście. `src/mocks/mocks.spec.ts` sprawdza reguły mocków przez te same wygenerowane klienty,
+  których używa aplikacja.

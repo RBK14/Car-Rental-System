@@ -58,14 +58,25 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
   - `@defer` dla ciężkich sekcji poniżej pierwszego ekranu, `NgOptimizedImage` dla zdjęć.
 - Pola używane tylko w szablonie są `protected`, a pola niezmieniane – `readonly`.
 - W szablonach tylko proste wyrażenia; wartości pochodne jako `computed()`.
-- Bez `any`. Nieznany typ to `unknown` z zawężeniem.
+- TypeScript w trybie `strict` (domyślnym od TypeScript 6, nie wyłączaj go ani jego flag). Bez `any`, także
+  niejawnego. Nieznany typ to `unknown` z zawężeniem.
+
+## Routing
+
+- Aplikacja ma cztery obszary ładowane leniwie: `public` (katalog, logowanie, rejestracja, regulamin), `client`
+  (rezerwacja i konto klienta), `staff` (panel pracownika) i `admin` (panel administratora). Każdy feature ma własny
+  `<feature>.routes.ts` ładowany przez `loadChildren` lub `loadComponent`.
+- Dostęp do obszaru pilnują funkcyjne guardy oparte na stanie sesji i roli (`Customer`, `Staff`, `Admin`; `Admin`
+  przechodzi przez guard `Staff`). Guardy służą wygodzie; uprawnienia sprawdza backend.
+- Parametry tras i query params trafiają do komponentów przez `withComponentInputBinding()`.
 
 ## Stan i dane
 
 - Stan w signals: prywatne `signal()`, na zewnątrz `computed()` lub `asReadonly()`.
 - Store feature'a jest providowany na trasie, nie globalnie. Globalny jest tylko stan sesji.
-- Odczyty przez `httpResource()` lub `rxResource()` sterowane parametrami. Mutacje to metody store'a, a po sukcesie
-  następuje przeładowanie zasobu, nie ręczna edycja danych w pamięci.
+- Odczyty przez zasoby sterowane parametrami: funkcje `httpResource` generowane przez Orval (`retrievalClient: 'both'`)
+  albo `rxResource()` z metodą wygenerowanego serwisu. Bez ręcznie sklejanych adresów URL. Mutacje to metody store'a
+  wołające wygenerowany serwis, a po sukcesie następuje przeładowanie zasobu, nie ręczna edycja danych w pamięci.
 - RxJS tylko tam, gdzie daje wartość (debounce, łączenie strumieni). Subskrypcje kończ przez `takeUntilDestroyed()`
   albo zastąp je `toSignal()`.
 - **Logika biznesowa należy do backendu.** Front nie liczy cen, dostępności ani dozwolonych przejść statusów, tylko
@@ -76,9 +87,14 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 ## API
 
 - Kod aplikacji woła API wyłącznie przez klientów generowanych z kontraktu. Endpointy, których backend jeszcze nie
-  ma, opisuj w kontrakcie roboczym zgodnym z konwencjami backendu (prefiksy `/api/auth`, `/api/staff`,
-  `/api/admin`; paging `page`, `pageSize`, `sort` → `{ items, page, pageSize, totalCount }`; błędy ProblemDetails z
-  `code`) i obsługuj mockiem, aż backend je dostarczy. Procedura podpinania jest w `.plan/README.md`.
+  ma, opisuj w kontrakcie roboczym zgodnym z konwencjami backendu i obsługuj mockiem, aż backend je dostarczy.
+  Procedura podpinania jest w `.plan/README.md`. Konwencje:
+  - prefiksy według roli: `/api/auth` (sesja i konto), `/api/catalog` (publiczny katalog, bez logowania),
+    `/api/reservations` (rezerwacje i płatności zalogowanego klienta), `/api/staff` (pracownik i administrator),
+    `/api/admin` (tylko administrator, m.in. kategorie, stawki, słowniki, konta),
+  - paging `page` (od 1), `pageSize` (domyślnie 20, maks. 100), `sort` (minus oznacza malejąco, np. `-startAt`) →
+    `{ items, page, pageSize, totalCount }`,
+  - błędy jako ProblemDetails z `code`.
 - DTO nie wychodzą poza `data-access`. Mappery zamieniają je na modele frontu.
 - Konfiguracja zależna od builda pochodzi z `environment` (alias `@env`), nie z rozproszonych stałych.
 - Mocki i narzędzia deweloperskie nie trafiają do builda produkcyjnego.
@@ -109,13 +125,17 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 - `npm run i18n:find` wykrywa klucze użyte w kodzie, a brakujące w pliku tłumaczeń. Klucze `errors.*` są używane
   dynamicznie, więc narzędzie pokazuje je jako „extra” – to oczekiwane.
 - Formaty liczb, dat i kwot przez pipe'y Angulara (`LOCALE_ID` `pl`, waluta PLN), nie ręcznie.
+- API zwraca czas w UTC. Daty i godziny zawsze prezentuj w strefie `Europe/Warsaw`, niezależnie od strefy
+  przeglądarki, przez wspólny mechanizm w `shared/util` (pipe lub provider). Pola daty i godziny w formularzach też
+  dotyczą tej strefy.
 
 ## Formularze
 
 - Typowane Reactive Forms (`NonNullableFormBuilder`). Bez template-driven forms.
 - Przycisk wysyłki ma stan ładowania i jest zablokowany podczas żądania. Operacje, których nie wolno powtórzyć
   (płatność), są idempotentne.
-- Dane wrażliwe, których backend nie potrzebuje (np. dane karty w płatności testowej), nie opuszczają przeglądarki.
+- Dane, których backend nie potrzebuje, nie są zbierane ani wysyłane. Płatność testowa to sam przycisk „Zapłać”, bez
+  formularza karty.
 
 ## UI i dostępność
 

@@ -161,3 +161,6 @@ Blokują ustalenie kontraktu, nie pisanie widoków. Do rozstrzygnięcia w etapie
 9. **Treści marketingowe:** ocena, „Popularne” i statystyki na ekranach logowania i strony głównej. Treść statyczna czy
    dane z API?
 10. **Zdjęcia aut:** `Car.PhotoPath` – jak serwowane (URL z API, pliki statyczne) i jak wgrywane.
+
+11. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
+    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
