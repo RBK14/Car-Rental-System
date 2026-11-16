@@ -13,7 +13,15 @@ internal static class IdentityModelConfiguration
 {
     public const string Schema = "identity";
 
-    private const int NameMaxLength = 100;
+    /// <summary>
+    /// Maximum length of first and last name columns.
+    /// </summary>
+    public const int NameMaxLength = 100;
+
+    /// <summary>
+    /// Maximum length of the e-mail address. Also the length of the <c>email</c> and <c>user_name</c> columns of Identity.
+    /// </summary>
+    public const int EmailMaxLength = 256;
 
     public static ModelBuilder ConfigureIdentity(this ModelBuilder builder)
     {

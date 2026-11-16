@@ -61,8 +61,8 @@ internal static class SecurityServiceCollectionExtensions
         services.ConfigureApplicationCookie(ConfigureSessionCookie);
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(Policies.Staff, policy => policy.RequireRole(Roles.Staff, Roles.Admin))
-            .AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin));
+            .AddPolicy(AuthPolicy.Staff, policy => policy.RequireRole(Roles.Staff, Roles.Admin))
+            .AddPolicy(AuthPolicy.Admin, policy => policy.RequireRole(Roles.Admin));
 
         return services;
     }

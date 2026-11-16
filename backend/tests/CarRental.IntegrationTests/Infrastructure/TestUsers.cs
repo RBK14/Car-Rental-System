@@ -1,22 +1,20 @@
+using System.Net.Http.Json;
+
+using CarRental.Api.Infrastructure.Http;
+using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Domain;
 
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CarRental.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Users with a unique e-mail, and a test endpoint signing one in, until <c>/api/auth/register</c> and
-/// <c>/api/auth/login</c> exist.
+/// Users with a unique e-mail, created directly and signed in through the real login endpoint.
 /// </summary>
 internal static class TestUsers
 {
     public const string Password = "Test-Password-123!";
-
-    /// <summary>Signs in a new user with the role in the last segment, e.g. <c>/test/sign-in/Customer</c>.</summary>
-    public const string SignInPath = "/test/sign-in";
 
     public static async Task<ApplicationUser> CreateAsync(UserManager<ApplicationUser> userManager, string role)
     {
@@ -32,15 +30,23 @@ internal static class TestUsers
     public static void EnsureSucceeded(IdentityResult result) =>
         Assert.True(result.Succeeded, string.Join(", ", result.Errors.Select(error => error.Description)));
 
-    public static void MapSignIn(this IEndpointRouteBuilder endpoints) =>
-        endpoints.MapPost($"{SignInPath}/{{role}}", async (
-            string role,
-            UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager) =>
-        {
-            var user = await CreateAsync(userManager, role);
-            await signInManager.SignInAsync(user, isPersistent: false);
+    /// <summary>
+    /// Creates a user with the role (staff and administrators cannot register publicly) and signs it in through
+    /// <c>POST /api/auth/login</c>, leaving the session cookie in the client's cookie container.
+    /// </summary>
+    public static async Task<ApplicationUser> SignInAsync(HttpClient client, IServiceProvider services, string role)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(services);
 
-            return TypedResults.NoContent();
-        });
+        await using var scope = services.CreateAsyncScope();
+        var user = await CreateAsync(scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(), role);
+
+        var response = await client.PostAsJsonAsync(
+            new Uri($"{ApiEndpoints.AuthPrefix}/login", UriKind.Relative),
+            new LoginRequest(user.Email!, Password));
+        response.EnsureSuccessStatusCode();
+
+        return user;
+    }
 }

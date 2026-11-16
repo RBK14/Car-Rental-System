@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using CarRental.Api.Infrastructure.Http;
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.IntegrationTests.Infrastructure;
 
@@ -74,7 +76,11 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
     {
         using var client = CreateClient();
 
-        var response = await client.PostAsync(new Uri($"{TestUsers.SignInPath}/{Roles.Customer}", UriKind.Relative), content: null);
+        var user = await CreateUserAsync(Roles.Customer);
+
+        var response = await client.PostAsJsonAsync(
+            new Uri($"{ApiEndpoints.AuthPrefix}/login", UriKind.Relative),
+            new LoginRequest(user.Email!, TestUsers.Password));
 
         response.EnsureSuccessStatusCode();
         var cookieName = _factory.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
@@ -143,6 +149,33 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
         TestUsers.EnsureSucceeded(result);
     }
 
+    /// <summary>
+    /// Registration validates passwords with <see cref="PasswordPolicy"/> before <c>UserManager</c> runs, so both must
+    /// agree on every password, or the API would reject passwords the policy allows (or report them late).
+    /// </summary>
+    [Theory]
+    [InlineData("Abcdef1!")]
+    [InlineData("Abcdef1é")]
+    [InlineData("Abcd 1ef")]
+    [InlineData("Abcde1!")]
+    [InlineData("abcdef1!")]
+    [InlineData("ABCDEF1!")]
+    [InlineData("Abcdefg!")]
+    [InlineData("Abcdefg1")]
+    [InlineData("12345678")]
+    public async Task PasswordPolicy_AgreesWithIdentityPasswordValidators(string password)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = new ApplicationUser();
+
+        var results = await Task.WhenAll(
+            userManager.PasswordValidators.Select(validator => validator.ValidateAsync(userManager, user, password)));
+        var identityAccepts = results.All(result => result.Succeeded);
+
+        Assert.Equal(identityAccepts, PasswordPolicy.IsSatisfiedBy(password, userManager.Options.Password));
+    }
+
     [Fact]
     public void SessionCookie_LastsFourteenDaysWithSlidingExpiration()
     {
@@ -167,10 +200,16 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
     private async Task<HttpClient> SignedInClientAsync(string role)
     {
         var client = CreateClient();
-        var response = await client.PostAsync(new Uri($"{TestUsers.SignInPath}/{role}", UriKind.Relative), content: null);
-        response.EnsureSuccessStatusCode();
+        await TestUsers.SignInAsync(client, _factory.Services, role);
 
         return client;
+    }
+
+    private async Task<ApplicationUser> CreateUserAsync(string role)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+
+        return await TestUsers.CreateAsync(scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(), role);
     }
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
@@ -183,8 +222,7 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
     }
 
     /// <summary>
-    /// Adds a sign-in endpoint (a new user with the given role, until <c>/api/auth/login</c> exists) and endpoints
-    /// protected by the Staff and Admin policies. They run after the API pipeline, inside its error handling and
+    /// Adds endpoints protected by the Staff and Admin policies. They run after the API pipeline, inside its error handling and
     /// authentication; authorization runs again here because these endpoints are routed separately.
     /// </summary>
     private sealed class ProtectedEndpointsStartupFilter : IStartupFilter
@@ -196,9 +234,8 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
             app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapSignIn();
-                endpoints.MapGet(StaffPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Staff);
-                endpoints.MapGet(AdminPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Admin);
+                endpoints.MapGet(StaffPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Staff);
+                endpoints.MapGet(AdminPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Admin);
             });
         };
     }

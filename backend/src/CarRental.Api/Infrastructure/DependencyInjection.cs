@@ -70,13 +70,15 @@ internal static class DependencyInjection
 
     /// <summary>
     /// OpenAPI document (<c>/openapi/v1.json</c> in Development, <c>openapi.json</c> written on build) with the error
-    /// codes from <c>.ProducesErrors(...)</c> in the error response descriptions and the session cookie as the
+    /// codes from <c>.ProducesErrors(...)</c> and <c>.WithValidation&lt;T&gt;()</c> in the error response descriptions,
+    /// <c>code</c> and <c>codes</c> in the problem schemas, and the session cookie as the
     /// security scheme of endpoints that require authorization.
     /// </summary>
     private static void AddApiDocumentation(this IHostApplicationBuilder builder)
     {
         builder.Services.AddOpenApi(options => options
             .AddOperationTransformer<ErrorCodesOperationTransformer>()
+            .AddSchemaTransformer<ErrorCodeSchemaTransformer>()
             .AddDocumentTransformer<CookieSecurityTransformer>()
             .AddOperationTransformer<CookieSecurityTransformer>());
     }
