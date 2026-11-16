@@ -5,6 +5,8 @@ using CarRental.Api.Modules.Identity.Persistence;
 using CarRental.Api.Modules.Reservations.Domain;
 using CarRental.Api.Modules.Reservations.Persistence;
 
+using ErrorOr;
+
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -50,6 +52,30 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         options
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable(MigrationsHistoryTable))
             .UseSnakeCaseNamingConvention();
+    }
+
+    /// <summary>
+    /// Saves changes and returns the error from <paramref name="errors"/> for a mapped database failure
+    /// (constraint violation, concurrency conflict). Unmapped failures are rethrown.
+    /// </summary>
+    /// <remarks>
+    /// After a failure the change tracker still holds the rejected changes; the context should not be saved again
+    /// in the same request.
+    /// </remarks>
+    public async Task<ErrorOr<Success>> TrySaveChangesAsync(DatabaseErrorMap errors, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+
+        try
+        {
+            await SaveChangesAsync(cancellationToken);
+
+            return Result.Success;
+        }
+        catch (DbUpdateException exception) when (errors.Translate(exception) is { } error)
+        {
+            return error;
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
