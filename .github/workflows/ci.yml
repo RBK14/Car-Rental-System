@@ -37,6 +37,14 @@ jobs:
       - name: Build
         run: dotnet build CarRental.slnx -c Release --no-restore
 
+      # The build regenerates openapi.json; a difference means the committed contract (read by Orval) is stale.
+      - name: Check openapi.json is up to date
+        run: |
+          git diff --exit-code -- src/CarRental.Api/openapi.json || {
+            echo "::error file=backend/src/CarRental.Api/openapi.json::openapi.json is out of date. Build the API locally and commit the regenerated file."
+            exit 1
+          }
+
       - name: Test
         run: dotnet test CarRental.slnx -c Release --no-build
 
