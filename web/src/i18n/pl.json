@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "Wypożyczalnia samochodów"
+  },
+  "errors": {
+    "Validation": {
+      "Failed": "Popraw zaznaczone pola formularza."
+    },
+    "Http": {
+      "NetworkError": "Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+      "Unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później."
+    },
+    "Paging": {
+      "InvalidPage": "Nieprawidłowy numer strony.",
+      "InvalidPageSize": "Nieprawidłowa liczba wyników na stronie.",
+      "InvalidSort": "Nieprawidłowe sortowanie."
+    },
+    "Identity": {
+      "AccountLocked": "Konto zostało zablokowane przez administratora.",
+      "CannotModifyOwnAccount": "Nie możesz zmienić roli ani zablokować własnego konta.",
+      "ConcurrentModification": "Dane zostały w międzyczasie zmienione przez kogoś innego. Odśwież stronę i spróbuj ponownie.",
+      "CustomerNotFound": "Nie znaleziono klienta.",
+      "EmailRequired": "Podaj adres e-mail.",
+      "EmailTaken": "Konto z tym adresem e-mail już istnieje.",
+      "EmailTooLong": "Adres e-mail jest za długi.",
+      "FirstNameRequired": "Podaj imię.",
+      "FirstNameTooLong": "Imię jest za długie.",
+      "InvalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
+      "InvalidEmail": "Podaj poprawny adres e-mail.",
+      "InvalidPhoneNumber": "Numer telefonu musi mieć od 9 do 15 cyfr i może zaczynać się od „+”.",
+      "InvalidRole": "Nieprawidłowa rola.",
+      "InvalidStaffRole": "Wybierz rolę pracownika albo administratora.",
+      "LastNameRequired": "Podaj nazwisko.",
+      "LastNameTooLong": "Nazwisko jest za długie.",
+      "LockedOut": "Konto jest tymczasowo zablokowane po zbyt wielu nieudanych próbach logowania. Spróbuj ponownie później.",
+      "NotStaffAccount": "Rolę można zmienić tylko kontu pracownika lub administratora.",
+      "PasswordRequired": "Podaj hasło.",
+      "PasswordTooWeak": "Hasło musi mieć co najmniej 8 znaków, wielką i małą literę, cyfrę oraz znak specjalny.",
+      "PhoneNumberRequired": "Podaj numer telefonu.",
+      "RoleRequired": "Wybierz rolę.",
+      "SearchTooLong": "Wyszukiwana fraza jest za długa.",
+      "UserNotFound": "Nie znaleziono użytkownika."
+    }
+  }
+}
