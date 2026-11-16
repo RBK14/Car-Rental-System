@@ -1,3 +1,4 @@
+using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Persistence;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Validation;

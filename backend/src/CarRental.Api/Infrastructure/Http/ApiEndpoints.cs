@@ -11,12 +11,12 @@ internal static class ApiEndpoints
     public const string AuthPrefix = "/api/auth";
 
     /// <summary>
-    /// Staff panel endpoints, available to staff members and administrators (<see cref="Policies.Staff"/>).
+    /// Staff panel endpoints, available to staff members and administrators (<see cref="AuthPolicy.Staff"/>).
     /// </summary>
     public const string StaffPrefix = "/api/staff";
 
     /// <summary>
-    /// Administration endpoints, available to administrators only (<see cref="Policies.Admin"/>).
+    /// Administration endpoints, available to administrators only (<see cref="AuthPolicy.Admin"/>).
     /// </summary>
     public const string AdminPrefix = "/api/admin";
 
@@ -34,10 +34,10 @@ internal static class ApiEndpoints
 
         // Empty for now: modules map their back-office endpoints here by chaining their own MapXxxEndpoints() calls.
         app.MapGroup(StaffPrefix)
-            .RequireAuthorization(Policies.Staff);
+            .RequireAuthorization(AuthPolicy.Staff);
 
         app.MapGroup(AdminPrefix)
-            .RequireAuthorization(Policies.Admin);
+            .RequireAuthorization(AuthPolicy.Admin);
 
         return app;
     }

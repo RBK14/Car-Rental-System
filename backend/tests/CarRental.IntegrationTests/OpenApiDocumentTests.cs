@@ -102,7 +102,7 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
                 .ProducesErrors(NotFound, Overlap, Concurrent, InvalidEndAt));
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapGet(ProtectedPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Staff);
+                endpoints.MapGet(ProtectedPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Staff);
                 endpoints.MapGet(AnonymousPath, () => TypedResults.Ok()).RequireAuthorization().AllowAnonymous();
             });
         };

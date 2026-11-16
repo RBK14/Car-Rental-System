@@ -234,8 +234,8 @@ public sealed class AuthorizationTests(CarRentalApiFactory factory) : IDisposabl
             app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapGet(StaffPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Staff);
-                endpoints.MapGet(AdminPath, () => TypedResults.Ok()).RequireAuthorization(Policies.Admin);
+                endpoints.MapGet(StaffPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Staff);
+                endpoints.MapGet(AdminPath, () => TypedResults.Ok()).RequireAuthorization(AuthPolicy.Admin);
             });
         };
     }

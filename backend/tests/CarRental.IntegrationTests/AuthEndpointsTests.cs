@@ -219,8 +219,8 @@ public sealed class AuthEndpointsTests(CarRentalApiFactory factory)
     {
         var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
 
-        AssertPolicy(endpoints, ApiEndpoints.StaffPrefix, Policies.Staff);
-        AssertPolicy(endpoints, ApiEndpoints.AdminPrefix, Policies.Admin);
+        AssertPolicy(endpoints, ApiEndpoints.StaffPrefix, AuthPolicy.Staff);
+        AssertPolicy(endpoints, ApiEndpoints.AdminPrefix, AuthPolicy.Admin);
     }
 
     private static void AssertPolicy(List<RouteEndpoint> endpoints, string prefix, string policy)
