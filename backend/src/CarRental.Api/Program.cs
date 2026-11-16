@@ -17,7 +17,7 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment() && !BuildTimeOpenApi.IsGenerating)
 {
-    app.MapOpenApi();
+    app.MapApiDocumentation();
     await app.MigrateDatabaseAsync();
     await DatabaseSeeder.SeedAsync(app.Services);
 }
