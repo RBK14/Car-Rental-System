@@ -112,6 +112,18 @@ public sealed class OpenApiDocumentTests(CarRentalApiFactory factory) : IDisposa
     }
 
     [Fact]
+    public async Task UserList_DocumentsCamelCaseQueryParameters()
+    {
+        using var client = _factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonNode>(new Uri("/openapi/v1.json", UriKind.Relative));
+
+        var parameters = document!["paths"]!["/api/admin/users"]!["get"]!["parameters"]!.AsArray()
+            .Select(parameter => parameter!["name"]!.GetValue<string>());
+        Assert.Equal(["page", "pageSize", "role", "search", "sort"], parameters.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task ScalarApiReference_IsServedInDevelopment()
     {
         using var client = _factory.CreateClient();

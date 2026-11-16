@@ -1,5 +1,7 @@
 using CarRental.Api.Modules.Identity.Auth;
+using CarRental.Api.Modules.Identity.Customers;
 using CarRental.Api.Modules.Identity.Domain;
+using CarRental.Api.Modules.Identity.Users;
 
 namespace CarRental.Api.Infrastructure.Http;
 
@@ -32,12 +34,21 @@ internal static class ApiEndpoints
             .WithTags("Auth")
             .MapAuthEndpoints();
 
-        // Empty for now: modules map their back-office endpoints here by chaining their own MapXxxEndpoints() calls.
-        app.MapGroup(StaffPrefix)
+        // Modules map their back-office endpoints into sub-groups of this group, so they inherit its policy.
+        var staff = app.MapGroup(StaffPrefix)
             .RequireAuthorization(AuthPolicy.Staff);
 
-        app.MapGroup(AdminPrefix)
+        staff.MapGroup("/customers")
+            .WithTags("Customers")
+            .MapCustomerEndpoints();
+
+        // Modules map their administration endpoints into sub-groups of this group, so they inherit its policy.
+        var admin = app.MapGroup(AdminPrefix)
             .RequireAuthorization(AuthPolicy.Admin);
+
+        admin.MapGroup("/users")
+            .WithTags("Users")
+            .MapUserEndpoints();
 
         return app;
     }

@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 using CarRental.Api.Infrastructure.ErrorHandling;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Reservations;
 
 using FluentValidation;
 
@@ -19,6 +22,8 @@ internal static class DependencyInjection
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.AddPersistence();
+        builder.Services.AddReservations();
+        builder.AddHttpJson();
         builder.Services.AddIdentityAndAuthorization();
         builder.Services.AddForwardedHeadersFromProxy();
         builder.AddDatabaseSeeding();
@@ -27,6 +32,15 @@ internal static class DependencyInjection
         builder.AddApiDocumentation();
 
         return builder;
+    }
+
+    /// <summary>
+    /// JSON of the HTTP API: enums are written and read as their names (e.g. <c>"Confirmed"</c>), not as numbers.
+    /// </summary>
+    private static void AddHttpJson(this IHostApplicationBuilder builder)
+    {
+        builder.Services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
     }
 
     /// <summary>
