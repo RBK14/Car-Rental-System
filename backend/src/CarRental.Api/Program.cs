@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure;
+using CarRental.Api.Infrastructure.Http;
 using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
@@ -29,6 +30,7 @@ if (app.Environment.IsDevelopment() && !BuildTimeOpenApi.IsGenerating)
     await DatabaseSeeder.SeedAsync(app.Services);
 }
 
+app.MapApi();
 app.MapDefaultEndpoints();
 
 await app.RunAsync();
