@@ -10,6 +10,13 @@ namespace CarRental.Api.Modules.Fleet.Persistence;
 
 internal sealed class CarConfiguration : IEntityTypeConfiguration<Car>
 {
+    public const int RegistrationNumberMaxLength = 16;
+
+    /// <summary>
+    /// Maximum length of the reason a car is unavailable, in <c>cars</c> and in <c>car_status_history</c>.
+    /// </summary>
+    public const int UnavailableReasonMaxLength = 500;
+
     public void Configure(EntityTypeBuilder<Car> builder)
     {
         builder.ToTable("cars", FleetSchema.Name, table =>
@@ -20,7 +27,7 @@ internal sealed class CarConfiguration : IEntityTypeConfiguration<Car>
             table.HasCheckConstraint("ck_cars_status", CheckConstraintSql.InEnum<CarStatus>("status"));
         });
 
-        builder.Property(c => c.RegistrationNumber).HasMaxLength(16);
+        builder.Property(c => c.RegistrationNumber).HasMaxLength(RegistrationNumberMaxLength);
         builder.HasIndex(c => c.RegistrationNumber).IsUnique();
 
         // Superkey referenced by the composite foreign key from reservations, created in SQL in the migration.
@@ -31,7 +38,7 @@ internal sealed class CarConfiguration : IEntityTypeConfiguration<Car>
         builder.Property(c => c.Drivetrain).HasConversion<string>();
         builder.Property(c => c.FuelType).HasConversion<string>();
         builder.Property(c => c.Status).HasConversion<string>();
-        builder.Property(c => c.UnavailableReason).HasMaxLength(500);
+        builder.Property(c => c.UnavailableReason).HasMaxLength(UnavailableReasonMaxLength);
         builder.Property(c => c.PhotoPath).HasMaxLength(500);
 
         builder.Property(c => c.Version).IsRowVersion();
