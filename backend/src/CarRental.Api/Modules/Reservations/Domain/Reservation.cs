@@ -1,4 +1,7 @@
+using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Domain;
+
+using ErrorOr;
 
 namespace CarRental.Api.Modules.Reservations.Domain;
 
@@ -83,4 +86,61 @@ internal sealed class Reservation
     public IReadOnlyCollection<HandoverProtocol> HandoverProtocols => _handoverProtocols.AsReadOnly();
 
     public IReadOnlyCollection<ReservationHistory> History => _history.AsReadOnly();
+
+    /// <summary>
+    /// Creates a reservation awaiting payment with a frozen daily rate and a <see cref="ReservationEvent.Created"/>
+    /// history entry. Times are stored in UTC.
+    /// </summary>
+    public static ErrorOr<Reservation> Create(
+        string number,
+        long customerId,
+        long carId,
+        long categoryId,
+        Transmission transmission,
+        decimal dailyRate,
+        DateTimeOffset startAt,
+        DateTimeOffset endAt,
+        DateTimeOffset now,
+        long actorId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(number);
+
+        var startUtc = startAt.ToUniversalTime();
+        var endUtc = endAt.ToUniversalTime();
+        var nowUtc = now.ToUniversalTime();
+
+        if (startUtc < nowUtc)
+        {
+            return Errors.Reservations.StartInPast;
+        }
+
+        if (endUtc <= startUtc)
+        {
+            return Errors.Reservations.InvalidEndAt;
+        }
+
+        var reservation = new Reservation
+        {
+            Number = number,
+            CustomerId = customerId,
+            CarId = carId,
+            CategoryId = categoryId,
+            Transmission = transmission,
+            DailyRate = dailyRate,
+            StartAt = startUtc,
+            EndAt = endUtc,
+            PenaltyAmount = 0,
+            Status = ReservationStatus.PendingPayment,
+            CreatedAt = nowUtc,
+        };
+
+        reservation.Record(ReservationHistory.Created(actorId, nowUtc));
+
+        return reservation;
+    }
+
+    /// <summary>
+    /// Appends a history entry so it is saved with the reservation in the same <c>SaveChanges</c>.
+    /// </summary>
+    private void Record(ReservationHistory entry) => _history.Add(entry);
 }

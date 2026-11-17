@@ -72,7 +72,8 @@ internal static class SecurityServiceCollectionExtensions
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicy.Staff, policy => policy.RequireRole(Roles.Staff, Roles.Admin))
-            .AddPolicy(AuthPolicy.Admin, policy => policy.RequireRole(Roles.Admin));
+            .AddPolicy(AuthPolicy.Admin, policy => policy.RequireRole(Roles.Admin))
+            .AddPolicy(AuthPolicy.Customer, policy => policy.RequireRole(Roles.Customer));
 
         return services;
     }

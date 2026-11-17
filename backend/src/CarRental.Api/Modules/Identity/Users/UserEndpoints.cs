@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 
 using CarRental.Api.Infrastructure.Persistence;
@@ -171,7 +170,7 @@ internal static class UserEndpoints
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
-        var currentUserId = CurrentUserId(principal, userManager);
+        var currentUserId = principal.GetUserId();
         var changed = await InTransactionAsync(
             dbContext,
             attemptCancellationToken => ChangeRoleAttemptAsync(
@@ -198,7 +197,7 @@ internal static class UserEndpoints
         UserManager<ApplicationUser> userManager,
         CancellationToken cancellationToken)
     {
-        var currentUserId = CurrentUserId(principal, userManager);
+        var currentUserId = principal.GetUserId();
         var locked = await InTransactionAsync(
             dbContext,
             attemptCancellationToken => LockAttemptAsync(dbContext, userManager, id, currentUserId, attemptCancellationToken),
@@ -348,15 +347,6 @@ internal static class UserEndpoints
             LockoutEnabled = user.LockoutEnabled,
             LockoutEnd = user.LockoutEnd,
         });
-
-    /// <summary>
-    /// Id of the signed-in administrator. The admin policy admits authenticated users only, so a missing or malformed
-    /// id claim is a bug; it throws rather than skip the check that protects the administrator's own account.
-    /// </summary>
-    private static long CurrentUserId(ClaimsPrincipal principal, UserManager<ApplicationUser> userManager) =>
-        long.TryParse(userManager.GetUserId(principal), NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-            ? id
-            : throw new InvalidOperationException("The signed-in user has no valid user id claim.");
 
     private static ApplicationUser NewStaffUser(CreateStaffUserRequest request)
     {

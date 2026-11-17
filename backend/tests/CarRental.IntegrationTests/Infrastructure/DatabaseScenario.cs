@@ -113,6 +113,46 @@ internal sealed class DatabaseScenario : IAsyncDisposable
         return (reader.GetInt32(0), reader.GetDecimal(1));
     }
 
+    /// <summary>
+    /// Inserts a history row with the given columns; used to verify
+    /// <c>ck_reservation_history_event_columns</c>.
+    /// </summary>
+    public Task<long> InsertHistoryAsync(
+        long reservationId,
+        long changedBy,
+        ReservationEvent @event,
+        ReservationStatus? fromStatus = null,
+        ReservationStatus? toStatus = null,
+        long? oldCarId = null,
+        long? newCarId = null,
+        DateTimeOffset? oldEndAt = null,
+        DateTimeOffset? newEndAt = null,
+        decimal? penaltyAmount = null,
+        string? penaltyReason = null,
+        DateTimeOffset? changedAt = null) =>
+        ScalarAsync<long>(
+            """
+            INSERT INTO reservations.reservation_history (
+                reservation_id, event, from_status, to_status, old_car_id, new_car_id,
+                old_end_at, new_end_at, penalty_amount, penalty_reason, changed_by, changed_at)
+            VALUES (
+                @reservation, @event, @from, @to, @oldCar, @newCar,
+                @oldEnd, @newEnd, @penaltyAmount, @penaltyReason, @changedBy, @changedAt)
+            RETURNING id
+            """,
+            ("reservation", reservationId),
+            ("event", @event.ToString()),
+            ("from", (object?)fromStatus?.ToString() ?? DBNull.Value),
+            ("to", (object?)toStatus?.ToString() ?? DBNull.Value),
+            ("oldCar", (object?)oldCarId ?? DBNull.Value),
+            ("newCar", (object?)newCarId ?? DBNull.Value),
+            ("oldEnd", (object?)oldEndAt ?? DBNull.Value),
+            ("newEnd", (object?)newEndAt ?? DBNull.Value),
+            ("penaltyAmount", (object?)penaltyAmount ?? DBNull.Value),
+            ("penaltyReason", (object?)penaltyReason ?? DBNull.Value),
+            ("changedBy", changedBy),
+            ("changedAt", changedAt ?? new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero).AddSeconds(NextNumber())));
+
     public async Task<T> ScalarAsync<T>(string sql, params (string Name, object Value)[] parameters)
     {
         await using var command = CreateCommand(sql, parameters);
