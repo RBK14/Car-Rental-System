@@ -5,6 +5,7 @@ using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Customers;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Users;
+using CarRental.Api.Modules.Reservations.Booking;
 
 namespace CarRental.Api.Infrastructure.Http;
 
@@ -14,6 +15,11 @@ internal static class ApiEndpoints
     /// Sign-up, sign-in, sign-out and the current user; public apart from the endpoints that say otherwise.
     /// </summary>
     public const string AuthPrefix = "/api/auth";
+
+    /// <summary>
+    /// Customer reservation endpoints, available to customers only (<see cref="AuthPolicy.Customer"/>).
+    /// </summary>
+    public const string ReservationsPrefix = "/api/reservations";
 
     /// <summary>
     /// Staff panel endpoints, available to staff members and administrators (<see cref="AuthPolicy.Staff"/>).
@@ -36,6 +42,11 @@ internal static class ApiEndpoints
         app.MapGroup(AuthPrefix)
             .WithTags("Auth")
             .MapAuthEndpoints();
+
+        app.MapGroup(ReservationsPrefix)
+            .RequireAuthorization(AuthPolicy.Customer)
+            .WithTags("Reservations")
+            .MapReservationEndpoints();
 
         // Modules map their back-office endpoints into sub-groups of this group, so they inherit its policy.
         var staff = app.MapGroup(StaffPrefix)

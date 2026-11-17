@@ -16,6 +16,11 @@ internal static class AuthPolicy
     /// Admin only.
     /// </summary>
     public const string Admin = "Admin";
+
+    /// <summary>
+    /// Customer only: staff and administrators are excluded (e.g. creating a reservation).
+    /// </summary>
+    public const string Customer = "Customer";
 }
 
 /// <summary>
