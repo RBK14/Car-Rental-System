@@ -1,5 +1,7 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
+using CarRental.Api.Modules.Catalog.Domain;
+using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.IntegrationTests.Infrastructure;
 
@@ -44,8 +46,8 @@ public class DatabaseSeederTests(CarRentalApiFactory factory)
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var categoryCount = await dbContext.Categories.CountAsync();
-        var cars = await dbContext.Cars.Include(c => c.Equipment).ToListAsync();
+        var categoryCount = await SeededCategories(dbContext).CountAsync();
+        var cars = await SeededCars(dbContext).Include(c => c.Equipment).ToListAsync();
 
         Assert.Equal(DatabaseSeeder.Categories.Count, categoryCount);
         Assert.Equal(DatabaseSeeder.Cars.Count, cars.Count);
@@ -64,10 +66,26 @@ public class DatabaseSeederTests(CarRentalApiFactory factory)
 
         await DatabaseSeeder.SeedAsync(factory.Services);
 
-        Assert.Equal(DatabaseSeeder.Categories.Count, await dbContext.Categories.CountAsync());
-        Assert.Equal(DatabaseSeeder.Cars.Count, await dbContext.Cars.CountAsync());
+        Assert.Equal(DatabaseSeeder.Categories.Count, await SeededCategories(dbContext).CountAsync());
+        Assert.Equal(DatabaseSeeder.Cars.Count, await SeededCars(dbContext).CountAsync());
         // Other tests add their own users to the shared database, so only the seeded administrator is counted.
         Assert.Equal(1, await dbContext.Users.CountAsync(user => user.Email == adminEmail));
         Assert.Equal(Roles.All.Count, await dbContext.Roles.CountAsync());
+    }
+
+    // Other tests add their own categories and cars to the shared database, so only the seeded ones are counted;
+    // names and registration numbers are unique, so a second seeding that duplicated them would fail outright.
+    private static IQueryable<Category> SeededCategories(AppDbContext dbContext)
+    {
+        var names = DatabaseSeeder.Categories.Select(category => category.Name).ToList();
+
+        return dbContext.Categories.Where(category => names.Contains(category.Name));
+    }
+
+    private static IQueryable<Car> SeededCars(AppDbContext dbContext)
+    {
+        var registrationNumbers = DatabaseSeeder.Cars.Select(car => car.RegistrationNumber).ToList();
+
+        return dbContext.Cars.Where(car => registrationNumbers.Contains(car.RegistrationNumber));
     }
 }

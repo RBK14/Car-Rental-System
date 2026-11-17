@@ -43,6 +43,8 @@ web/                            # Aplikacja Angular
 
    W środowisku Development API przy starcie stosuje migracje i wypełnia pustą bazę danymi startowymi: role, konto administratora, kategorie, marki, modele, wyposażenie i kilkanaście aut. Dane, które już istnieją, są pomijane.
 
+   Zdjęcia aut są zapisywane w katalogu z ustawienia `CarPhotos:StoragePath` (domyślnie `backend/src/CarRental.Api/media`, pominięty w Git) i serwowane pod `/media`. Limit rozmiaru pliku to `CarPhotos:MaxSizeBytes` (domyślnie 5 MB). Na produkcji ścieżka powinna wskazywać zamontowany wolumen.
+
 2. Zainstaluj zależności frontendu:
 
    ```bash
