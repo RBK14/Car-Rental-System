@@ -106,7 +106,7 @@ internal static class CreateReservation
 
         return TypedResults.Created(
             $"{ApiEndpoints.ReservationsPrefix}/{reservation.Id}",
-            ToResponse(reservation));
+            ReservationQueries.ToResponse(reservation));
     }
 
     private static Error AtCreateField(Error error) => error.Code switch
@@ -115,19 +115,4 @@ internal static class CreateReservation
         var code when code == Errors.Reservations.InvalidEndAt.Code => error.AtField("endAt"),
         _ => error,
     };
-
-    private static ReservationResponse ToResponse(Reservation reservation) =>
-        new(
-            reservation.Id,
-            reservation.Number,
-            reservation.Status,
-            reservation.CarId,
-            reservation.CategoryId,
-            reservation.Transmission,
-            reservation.StartAt,
-            reservation.EndAt,
-            reservation.DailyRate,
-            reservation.Days,
-            reservation.TotalPrice,
-            reservation.CreatedAt);
 }
