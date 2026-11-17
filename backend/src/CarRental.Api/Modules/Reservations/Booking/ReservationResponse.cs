@@ -4,7 +4,7 @@ using CarRental.Api.SharedKernel.Domain;
 namespace CarRental.Api.Modules.Reservations.Booking;
 
 /// <summary>
-/// Reservation as returned after creation (and later by customer GET endpoints in CRS-105).
+/// Reservation as returned to the customer after create, pay, cancel and on GET endpoints.
 /// </summary>
 internal sealed record ReservationResponse(
     long Id,
@@ -18,4 +18,6 @@ internal sealed record ReservationResponse(
     decimal DailyRate,
     int Days,
     decimal TotalPrice,
+    decimal PenaltyAmount,
+    decimal Balance,
     DateTimeOffset CreatedAt);

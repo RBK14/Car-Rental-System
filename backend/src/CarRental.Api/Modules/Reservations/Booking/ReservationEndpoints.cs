@@ -1,7 +1,9 @@
+using CarRental.Api.Modules.Reservations.Payments;
+
 namespace CarRental.Api.Modules.Reservations.Booking;
 
 /// <summary>
-/// Customer reservation booking. Mapped into the customer-only <c>/api/reservations</c> group.
+/// Customer reservation booking and payments. Mapped into the customer-only <c>/api/reservations</c> group.
 /// </summary>
 internal static class ReservationEndpoints
 {
@@ -10,6 +12,10 @@ internal static class ReservationEndpoints
         ArgumentNullException.ThrowIfNull(group);
 
         CreateReservation.Map(group);
+        ListMyReservations.Map(group);
+        GetReservation.Map(group);
+        PayReservation.Map(group);
+        CancelReservation.Map(group);
 
         return group;
     }

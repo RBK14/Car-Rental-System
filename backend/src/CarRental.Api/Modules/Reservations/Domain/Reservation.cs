@@ -88,6 +88,12 @@ internal sealed class Reservation
     public IReadOnlyCollection<ReservationHistory> History => _history.AsReadOnly();
 
     /// <summary>
+    /// Outstanding amount: total price plus any penalty minus the sum of recorded payments (RB-29).
+    /// Requires <see cref="Payments"/> to be loaded.
+    /// </summary>
+    public decimal Balance => TotalPrice + PenaltyAmount - _payments.Sum(payment => payment.Amount);
+
+    /// <summary>
     /// Creates a reservation awaiting payment with a frozen daily rate and a <see cref="ReservationEvent.Created"/>
     /// history entry. Times are stored in UTC.
     /// </summary>
@@ -137,6 +143,55 @@ internal sealed class Reservation
         reservation.Record(ReservationHistory.Created(actorId, nowUtc));
 
         return reservation;
+    }
+
+    /// <summary>
+    /// Records a successful payment of <paramref name="amount"/>. From <see cref="ReservationStatus.PendingPayment"/>
+    /// the reservation becomes <see cref="ReservationStatus.Confirmed"/> (RB-14); later top-ups only add a payment
+    /// and a <see cref="ReservationEvent.Paid"/> history row without a status change.
+    /// </summary>
+    public ErrorOr<Success> Pay(decimal amount, long actorId, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(amount, 0);
+
+        if (Status is ReservationStatus.Cancelled or ReservationStatus.NoShow)
+        {
+            return Errors.Reservations.CannotPay;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        _payments.Add(Payment.Create(amount, nowUtc));
+
+        if (Status == ReservationStatus.PendingPayment)
+        {
+            var from = Status;
+            Status = ReservationStatus.Confirmed;
+            Record(ReservationHistory.Paid(from, Status, actorId, nowUtc));
+        }
+        else
+        {
+            Record(ReservationHistory.Paid(fromStatus: null, toStatus: null, actorId, nowUtc));
+        }
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Cancels the reservation before the car is issued (RB-08, RB-22). Does not reverse payments (RB-23).
+    /// </summary>
+    public ErrorOr<Success> Cancel(long actorId, DateTimeOffset now)
+    {
+        if (Status is not (ReservationStatus.PendingPayment or ReservationStatus.Confirmed))
+        {
+            return Errors.Reservations.CannotCancel;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        var from = Status;
+        Status = ReservationStatus.Cancelled;
+        Record(ReservationHistory.Cancelled(from, actorId, nowUtc));
+
+        return Result.Success;
     }
 
     /// <summary>
