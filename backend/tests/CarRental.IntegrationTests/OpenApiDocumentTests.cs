@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
 using CarRental.Api.Infrastructure.OpenApi;
+using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.Api.SharedKernel.Validation;

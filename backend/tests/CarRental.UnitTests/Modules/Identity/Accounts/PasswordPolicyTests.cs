@@ -1,9 +1,9 @@
-using CarRental.Api.Modules.Identity.Domain;
+using CarRental.Api.Modules.Identity.Accounts;
 using CarRental.UnitTests.Modules.Identity.Auth;
 
 using Microsoft.AspNetCore.Identity;
 
-namespace CarRental.UnitTests.Modules.Identity.Domain;
+namespace CarRental.UnitTests.Modules.Identity.Accounts;
 
 public class PasswordPolicyTests
 {

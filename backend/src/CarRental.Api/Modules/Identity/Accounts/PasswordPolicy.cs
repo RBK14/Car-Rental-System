@@ -1,27 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace CarRental.Api.Modules.Identity.Domain;
-
-/// <summary>
-/// Authorization policy names, used with <c>RequireAuthorization(AuthPolicy.Staff)</c> on endpoint groups.
-/// </summary>
-internal static class AuthPolicy
-{
-    /// <summary>
-    /// Staff or Admin: an administrator can do everything a staff member can.
-    /// </summary>
-    public const string Staff = "Staff";
-
-    /// <summary>
-    /// Admin only.
-    /// </summary>
-    public const string Admin = "Admin";
-
-    /// <summary>
-    /// Customer only: staff and administrators are excluded (e.g. creating a reservation).
-    /// </summary>
-    public const string Customer = "Customer";
-}
+namespace CarRental.Api.Modules.Identity.Accounts;
 
 /// <summary>
 /// Checks a password against the Identity <see cref="PasswordOptions"/>, mirroring the rules of the Identity

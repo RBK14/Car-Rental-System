@@ -1,9 +1,9 @@
+using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Catalog.Categories;
 using CarRental.Api.Modules.Fleet.Cars;
 using CarRental.Api.Modules.Fleet.Lookups;
 using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Customers;
-using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Users;
 using CarRental.Api.Modules.Reservations.Booking;
 
