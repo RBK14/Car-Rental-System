@@ -6,6 +6,10 @@ namespace CarRental.Api.Modules.Reservations.Domain;
 /// </summary>
 internal sealed class HandoverProtocol
 {
+    public const int MinEnergyLevel = 0;
+
+    public const int MaxEnergyLevel = 100;
+
     private HandoverProtocol()
     {
     }
@@ -31,4 +35,30 @@ internal sealed class HandoverProtocol
     /// Staff member identifier (Identity module).
     /// </summary>
     public long PerformedBy { get; private set; }
+
+    /// <summary>
+    /// Creates an issue or return protocol. Times are stored in UTC. A blank note is stored as <see langword="null"/>.
+    /// </summary>
+    public static HandoverProtocol Create(
+        HandoverKind kind,
+        int mileage,
+        int energyLevel,
+        string? note,
+        long performedBy,
+        DateTimeOffset occurredAt)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(mileage);
+        ArgumentOutOfRangeException.ThrowIfLessThan(energyLevel, MinEnergyLevel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(energyLevel, MaxEnergyLevel);
+
+        return new HandoverProtocol
+        {
+            Kind = kind,
+            Mileage = mileage,
+            EnergyLevel = energyLevel,
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+            PerformedBy = performedBy,
+            OccurredAt = occurredAt.ToUniversalTime(),
+        };
+    }
 }
