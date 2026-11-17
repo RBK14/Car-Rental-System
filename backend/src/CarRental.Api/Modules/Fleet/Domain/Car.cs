@@ -134,6 +134,24 @@ internal sealed class Car
     }
 
     /// <summary>
+    /// Updates the mileage when <paramref name="mileage"/> is greater than the stored reading. An equal or lower
+    /// reading leaves the mileage unchanged.
+    /// </summary>
+    /// <returns><see langword="true"/> when the mileage changed; otherwise <see langword="false"/>.</returns>
+    public bool RecordMileage(int mileage)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(mileage);
+
+        if (mileage <= Mileage)
+        {
+            return false;
+        }
+
+        Mileage = mileage;
+        return true;
+    }
+
+    /// <summary>
     /// Optimistic concurrency token (<c>xmin</c>).
     /// </summary>
     public uint Version { get; private set; }

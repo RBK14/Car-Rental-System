@@ -7,8 +7,6 @@ using CarRental.Api.Modules.Reservations.Persistence;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 
-using ErrorOr;
-
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Api.Modules.Reservations.Payments;
@@ -43,7 +41,7 @@ internal static class PayReservation
     {
         var customerId = principal.GetUserId();
 
-        var paid = await InTransactionAsync(
+        var paid = await ReservationsTransactions.InTransactionAsync(
             dbContext,
             async attemptCancellationToken =>
             {
@@ -93,29 +91,4 @@ internal static class PayReservation
 
         return paid.ToResult(reservation => TypedResults.Ok(ReservationQueries.ToResponse(reservation)));
     }
-
-    /// <summary>
-    /// Runs <paramref name="attempt"/> in a transaction committed only on success, so a declined charge never
-    /// leaves a half-written payment. Every attempt starts from a clean change tracker (execution strategy).
-    /// </summary>
-    private static Task<ErrorOr<Reservation>> InTransactionAsync(
-        AppDbContext dbContext,
-        Func<CancellationToken, Task<ErrorOr<Reservation>>> attempt,
-        CancellationToken cancellationToken) =>
-        dbContext.Database.CreateExecutionStrategy().ExecuteAsync(
-            async attemptCancellationToken =>
-            {
-                dbContext.ChangeTracker.Clear();
-
-                await using var transaction = await dbContext.Database.BeginTransactionAsync(attemptCancellationToken);
-
-                var result = await attempt(attemptCancellationToken);
-                if (!result.IsError)
-                {
-                    await transaction.CommitAsync(attemptCancellationToken);
-                }
-
-                return result;
-            },
-            cancellationToken);
 }
