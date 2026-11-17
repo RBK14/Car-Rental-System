@@ -1,3 +1,6 @@
+using CarRental.Api.Modules.Reservations.Domain;
+using CarRental.Api.SharedKernel.Persistence;
+
 using ErrorOr;
 
 namespace CarRental.Api.SharedKernel;
@@ -71,5 +74,69 @@ internal static partial class Errors
         public static readonly Error InvalidStatus = Error.Validation(
             "Reservations.InvalidStatus",
             "Status is not a valid reservation status.");
+
+        public static readonly Error CannotIssue = Error.Conflict(
+            "Reservations.CannotIssue",
+            "The car can only be issued for a confirmed reservation.");
+
+        public static readonly Error CannotReturn = Error.Conflict(
+            "Reservations.CannotReturn",
+            "The car can only be returned from an active rental.");
+
+        public static readonly Error CannotMarkLate = Error.Conflict(
+            "Reservations.CannotMarkLate",
+            "A late return can only be marked while the car is issued.");
+
+        public static readonly Error ReturnNotYetDue = Error.Conflict(
+            "Reservations.ReturnNotYetDue",
+            "A late return can only be marked after the planned return time.");
+
+        public static readonly Error CannotMarkNoShow = Error.Conflict(
+            "Reservations.CannotMarkNoShow",
+            "A no-show can only be marked for a confirmed reservation.");
+
+        public static readonly Error NoShowTooEarly = Error.Conflict(
+            "Reservations.NoShowTooEarly",
+            "A no-show can be marked at the earliest one hour after the planned start.");
+
+        public static readonly Error CarStillRented = Error.Conflict(
+            "Reservations.CarStillRented",
+            "The car cannot be issued while another rental of it is still active.");
+
+        public static readonly Error InvalidReturnMileage = Error.Conflict(
+            "Reservations.InvalidReturnMileage",
+            "Return mileage must be greater than or equal to the issue mileage.");
+
+        public static readonly Error MileageRequired = Error.Validation(
+            "Reservations.MileageRequired",
+            "Mileage is required.");
+
+        public static readonly Error InvalidMileage = Error.Validation(
+            "Reservations.InvalidMileage",
+            "Mileage must be 0 or greater.");
+
+        public static readonly Error EnergyLevelRequired = Error.Validation(
+            "Reservations.EnergyLevelRequired",
+            "Fuel or battery level is required.");
+
+        public static readonly Error InvalidEnergyLevel = Error.Validation(
+            "Reservations.InvalidEnergyLevel",
+            $"Fuel or battery level must be between {HandoverProtocol.MinEnergyLevel} and {HandoverProtocol.MaxEnergyLevel}.");
+
+        public static readonly Error NoteTooLong = Error.Validation(
+            "Reservations.NoteTooLong",
+            "Note must be at most 1000 characters long.");
+
+        public static readonly Error NotesTooLong = Error.Validation(
+            "Reservations.NotesTooLong",
+            "Notes must be at most 1000 characters long.");
+
+        public static readonly Error SearchTooLong = Error.Validation(
+            "Reservations.SearchTooLong",
+            $"Search phrase must be at most {LikePattern.SearchMaxLength} characters long.");
+
+        public static readonly Error InvalidDateRange = Error.Validation(
+            "Reservations.InvalidDateRange",
+            "The filter end must be later than the filter start.");
     }
 }

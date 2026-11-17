@@ -6,6 +6,7 @@ using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Fleet;
+using CarRental.Api.Modules.Identity;
 using CarRental.Api.Modules.Reservations;
 
 using FluentValidation;
@@ -25,6 +26,7 @@ internal static class DependencyInjection
         builder.AddPersistence();
         builder.Services.AddFleet();
         builder.Services.AddReservations();
+        builder.Services.AddIdentityModule();
         builder.AddHttpJson();
         builder.Services.AddIdentityAndAuthorization();
         builder.Services.AddForwardedHeadersFromProxy();

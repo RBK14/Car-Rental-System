@@ -177,6 +177,11 @@ internal sealed class Reservation
     }
 
     /// <summary>
+    /// Grace period after <see cref="StartAt"/> before staff may mark a no-show (RB-16).
+    /// </summary>
+    public static readonly TimeSpan NoShowGracePeriod = TimeSpan.FromHours(1);
+
+    /// <summary>
     /// Cancels the reservation before the car is issued (RB-08, RB-22). Does not reverse payments (RB-23).
     /// </summary>
     public ErrorOr<Success> Cancel(long actorId, DateTimeOffset now)
@@ -193,6 +198,115 @@ internal sealed class Reservation
 
         return Result.Success;
     }
+
+    /// <summary>
+    /// Issues the car for a confirmed reservation (RB-09), records an issue protocol and an
+    /// <see cref="ReservationEvent.Issued"/> history entry.
+    /// </summary>
+    public ErrorOr<Success> Issue(
+        int mileage,
+        int energyLevel,
+        string? note,
+        long actorId,
+        DateTimeOffset now)
+    {
+        if (Status != ReservationStatus.Confirmed)
+        {
+            return Errors.Reservations.CannotIssue;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        _handoverProtocols.Add(HandoverProtocol.Create(
+            HandoverKind.Issue, mileage, energyLevel, note, actorId, nowUtc));
+        Status = ReservationStatus.CarIssued;
+        Record(ReservationHistory.Issued(actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Returns the car from an active rental (RB-10, RB-30). Return mileage must be at least the issue mileage.
+    /// Requires <see cref="HandoverProtocols"/> to be loaded.
+    /// </summary>
+    public ErrorOr<Success> Return(
+        int mileage,
+        int energyLevel,
+        string? note,
+        long actorId,
+        DateTimeOffset now)
+    {
+        if (Status is not (ReservationStatus.CarIssued or ReservationStatus.LateReturn))
+        {
+            return Errors.Reservations.CannotReturn;
+        }
+
+        var issue = _handoverProtocols.SingleOrDefault(protocol => protocol.Kind == HandoverKind.Issue)
+            ?? throw new InvalidOperationException("An issued reservation must have an issue protocol.");
+        if (mileage < issue.Mileage)
+        {
+            return Errors.Reservations.InvalidReturnMileage;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        var from = Status;
+        _handoverProtocols.Add(HandoverProtocol.Create(
+            HandoverKind.Return, mileage, energyLevel, note, actorId, nowUtc));
+        Status = ReservationStatus.Completed;
+        Record(ReservationHistory.Returned(from, actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Marks a late return after the planned end (RB-16). Allowed only from <see cref="ReservationStatus.CarIssued"/>.
+    /// </summary>
+    public ErrorOr<Success> MarkLate(long actorId, DateTimeOffset now)
+    {
+        if (Status != ReservationStatus.CarIssued)
+        {
+            return Errors.Reservations.CannotMarkLate;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        if (nowUtc <= EndAt)
+        {
+            return Errors.Reservations.ReturnNotYetDue;
+        }
+
+        Status = ReservationStatus.LateReturn;
+        Record(ReservationHistory.MarkedLate(actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Marks a no-show at the earliest one hour after the planned start (RB-16).
+    /// Allowed only from <see cref="ReservationStatus.Confirmed"/>.
+    /// </summary>
+    public ErrorOr<Success> MarkNoShow(long actorId, DateTimeOffset now)
+    {
+        if (Status != ReservationStatus.Confirmed)
+        {
+            return Errors.Reservations.CannotMarkNoShow;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        if (nowUtc < StartAt + NoShowGracePeriod)
+        {
+            return Errors.Reservations.NoShowTooEarly;
+        }
+
+        Status = ReservationStatus.NoShow;
+        Record(ReservationHistory.MarkedNoShow(actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Replaces staff notes. A blank value clears the notes.
+    /// </summary>
+    public void UpdateNotes(string? notes) =>
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
 
     /// <summary>
     /// Appends a history entry so it is saved with the reservation in the same <c>SaveChanges</c>.

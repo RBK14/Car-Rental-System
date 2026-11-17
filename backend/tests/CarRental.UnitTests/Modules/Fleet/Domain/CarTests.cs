@@ -91,6 +91,26 @@ public class CarTests
         Assert.ThrowsAny<ArgumentException>(() => NewCar().SetPhoto(photoPath));
     }
 
+    [Fact]
+    public void RecordMileage_WhenHigher_UpdatesAndReturnsTrue()
+    {
+        var car = NewCar();
+
+        Assert.True(car.RecordMileage(150));
+        Assert.Equal(150, car.Mileage);
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(50)]
+    public void RecordMileage_WhenEqualOrLower_LeavesUnchanged(int mileage)
+    {
+        var car = NewCar();
+
+        Assert.False(car.RecordMileage(mileage));
+        Assert.Equal(100, car.Mileage);
+    }
+
     private static Car NewCar() =>
         new("WA 12345", modelId: 1, categoryId: 2, Transmission.Manual, Drivetrain.Fwd, FuelType.Petrol, seats: 5, mileage: 100);
 }

@@ -89,4 +89,67 @@ internal sealed class ReservationHistory
             ChangedBy = changedBy,
             ChangedAt = changedAt,
         };
+
+    /// <summary>
+    /// Records car issue: from <see cref="ReservationStatus.Confirmed"/> to <see cref="ReservationStatus.CarIssued"/>.
+    /// </summary>
+    public static ReservationHistory Issued(
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.Issued,
+            FromStatus = ReservationStatus.Confirmed,
+            ToStatus = ReservationStatus.CarIssued,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
+
+    /// <summary>
+    /// Records car return: from <see cref="ReservationStatus.CarIssued"/> or
+    /// <see cref="ReservationStatus.LateReturn"/> to <see cref="ReservationStatus.Completed"/>.
+    /// </summary>
+    public static ReservationHistory Returned(
+        ReservationStatus fromStatus,
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.Returned,
+            FromStatus = fromStatus,
+            ToStatus = ReservationStatus.Completed,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
+
+    /// <summary>
+    /// Records a late return: from <see cref="ReservationStatus.CarIssued"/> to
+    /// <see cref="ReservationStatus.LateReturn"/>.
+    /// </summary>
+    public static ReservationHistory MarkedLate(
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.MarkedLate,
+            FromStatus = ReservationStatus.CarIssued,
+            ToStatus = ReservationStatus.LateReturn,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
+
+    /// <summary>
+    /// Records a no-show: from <see cref="ReservationStatus.Confirmed"/> to <see cref="ReservationStatus.NoShow"/>.
+    /// </summary>
+    public static ReservationHistory MarkedNoShow(
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.MarkedNoShow,
+            FromStatus = ReservationStatus.Confirmed,
+            ToStatus = ReservationStatus.NoShow,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
 }

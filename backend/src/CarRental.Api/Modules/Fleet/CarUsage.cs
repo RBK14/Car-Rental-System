@@ -8,11 +8,13 @@ using ErrorOr;
 namespace CarRental.Api.Modules.Fleet;
 
 /// <summary>
-/// <see cref="ICarStatusModifier"/> on top of <see cref="CarStatusChange"/>, the same status change the staff
-/// endpoint makes.
+/// <see cref="ICarUsage"/> on top of <see cref="CarStatusChange"/> and <see cref="Car.RecordMileage"/>.
 /// </summary>
-internal sealed class CarStatusModifier(AppDbContext dbContext, TimeProvider timeProvider) : ICarStatusModifier
+internal sealed class CarUsage(AppDbContext dbContext, TimeProvider timeProvider) : ICarUsage
 {
+    private static readonly DatabaseErrorMap MileageErrors = new DatabaseErrorMap()
+        .OnConcurrencyConflict(Errors.Fleet.ConcurrentModification);
+
     public async Task<ErrorOr<Success>> MarkUnavailableAsync(
         long carId,
         string reason,
@@ -38,5 +40,28 @@ internal sealed class CarStatusModifier(AppDbContext dbContext, TimeProvider tim
             changedBy,
             timeProvider.GetUtcNow(),
             cancellationToken);
+    }
+
+    public async Task<ErrorOr<Success>> RecordMileageAsync(
+        long carId,
+        int mileage,
+        CancellationToken cancellationToken)
+    {
+        if (mileage < 0)
+        {
+            return Errors.Fleet.InvalidMileage;
+        }
+
+        if (await dbContext.Cars.FindAsync([carId], cancellationToken) is not { } car)
+        {
+            return Errors.Fleet.CarNotFound;
+        }
+
+        if (!car.RecordMileage(mileage))
+        {
+            return Result.Success;
+        }
+
+        return await dbContext.TrySaveChangesAsync(MileageErrors, cancellationToken);
     }
 }

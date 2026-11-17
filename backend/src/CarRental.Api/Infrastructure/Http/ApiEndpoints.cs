@@ -6,6 +6,7 @@ using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Customers;
 using CarRental.Api.Modules.Identity.Users;
 using CarRental.Api.Modules.Reservations.Booking;
+using CarRental.Api.Modules.Reservations.Management;
 
 namespace CarRental.Api.Infrastructure.Http;
 
@@ -59,6 +60,10 @@ internal static class ApiEndpoints
         staff.MapGroup("/cars")
             .WithTags("Cars")
             .MapCarEndpoints();
+
+        staff.MapGroup("/reservations")
+            .WithTags("Staff reservations")
+            .MapStaffReservationEndpoints();
 
         staff.MapGroup(string.Empty)
             .WithTags("Fleet lookups")

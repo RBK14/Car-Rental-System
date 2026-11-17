@@ -10,7 +10,7 @@ internal static class DependencyInjection
     public static IServiceCollection AddFleet(this IServiceCollection services)
     {
         services.AddScoped<ICarCatalog, CarCatalog>();
-        services.AddScoped<ICarStatusModifier, CarStatusModifier>();
+        services.AddScoped<ICarUsage, CarUsage>();
 
         services.AddOptions<CarPhotoOptions>().BindConfiguration(CarPhotoOptions.SectionName);
         services.AddSingleton<CarPhotoStorage>();
