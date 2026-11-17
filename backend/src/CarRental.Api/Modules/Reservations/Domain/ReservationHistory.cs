@@ -53,4 +53,40 @@ internal sealed class ReservationHistory
             ChangedBy = changedBy,
             ChangedAt = changedAt,
         };
+
+    /// <summary>
+    /// Records a payment. Status columns are filled only when the reservation moves
+    /// <see cref="ReservationStatus.PendingPayment"/> → <see cref="ReservationStatus.Confirmed"/>;
+    /// top-ups leave them null.
+    /// </summary>
+    public static ReservationHistory Paid(
+        ReservationStatus? fromStatus,
+        ReservationStatus? toStatus,
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.Paid,
+            FromStatus = fromStatus,
+            ToStatus = toStatus,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
+
+    /// <summary>
+    /// Records cancellation before issue: from <see cref="ReservationStatus.PendingPayment"/> or
+    /// <see cref="ReservationStatus.Confirmed"/> to <see cref="ReservationStatus.Cancelled"/>.
+    /// </summary>
+    public static ReservationHistory Cancelled(
+        ReservationStatus fromStatus,
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.Cancelled,
+            FromStatus = fromStatus,
+            ToStatus = ReservationStatus.Cancelled,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
 }

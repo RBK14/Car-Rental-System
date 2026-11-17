@@ -47,5 +47,29 @@ internal static partial class Errors
         public static readonly Error EndAtRequired = Error.Validation(
             "Reservations.EndAtRequired",
             "Rental end is required.");
+
+        public static readonly Error NotFound = Error.NotFound(
+            "Reservations.NotFound",
+            "Reservation not found.");
+
+        public static readonly Error CannotCancel = Error.Conflict(
+            "Reservations.CannotCancel",
+            "The reservation can only be cancelled before the car is issued.");
+
+        public static readonly Error CannotPay = Error.Conflict(
+            "Reservations.CannotPay",
+            "The reservation cannot accept a payment in its current status.");
+
+        public static readonly Error PaymentDeclined = Error.Conflict(
+            "Reservations.PaymentDeclined",
+            "The payment was declined.");
+
+        public static readonly Error ConcurrentModification = Error.Conflict(
+            "Reservations.ConcurrentModification",
+            "The reservation was modified by another request. Reload and try again.");
+
+        public static readonly Error InvalidStatus = Error.Validation(
+            "Reservations.InvalidStatus",
+            "Status is not a valid reservation status.");
     }
 }
