@@ -183,6 +183,198 @@ public class ReservationTests
         Assert.Equal(status, reservation.Status);
     }
 
+    [Fact]
+    public void Issue_FromConfirmed_SetsCarIssuedAndRecordsProtocolAndHistory()
+    {
+        var reservation = Confirmed();
+
+        var result = reservation.Issue(mileage: 10_000, energyLevel: 80, note: "  Scratches  ", actorId: 7, Now.AddHours(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.CarIssued, reservation.Status);
+        var protocol = Assert.Single(reservation.HandoverProtocols);
+        Assert.Equal(HandoverKind.Issue, protocol.Kind);
+        Assert.Equal(10_000, protocol.Mileage);
+        Assert.Equal(80, protocol.EnergyLevel);
+        Assert.Equal("Scratches", protocol.Note);
+        Assert.Equal(7, protocol.PerformedBy);
+        var issued = Assert.Single(reservation.History, entry => entry.Event == ReservationEvent.Issued);
+        Assert.Equal(ReservationStatus.Confirmed, issued.FromStatus);
+        Assert.Equal(ReservationStatus.CarIssued, issued.ToStatus);
+    }
+
+    [Theory]
+    [InlineData(nameof(ReservationStatus.PendingPayment))]
+    [InlineData(nameof(ReservationStatus.CarIssued))]
+    [InlineData(nameof(ReservationStatus.Cancelled))]
+    public void Issue_FromDisallowedStatus_ReturnsCannotIssue(string statusName)
+    {
+        var reservation = Create().Value;
+        SetProperty(reservation, nameof(Reservation.Status), Enum.Parse<ReservationStatus>(statusName));
+
+        var result = reservation.Issue(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.CannotIssue, Assert.Single(result.Errors));
+        Assert.Empty(reservation.HandoverProtocols);
+    }
+
+    [Fact]
+    public void Return_FromCarIssued_CompletesAndRequiresMileageAtLeastIssue()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1_000, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+
+        var result = reservation.Return(mileage: 1_050, energyLevel: 40, note: null, actorId: 7, Now.AddDays(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.Completed, reservation.Status);
+        Assert.Equal(2, reservation.HandoverProtocols.Count);
+        Assert.Contains(reservation.History, entry => entry.Event == ReservationEvent.Returned);
+    }
+
+    [Fact]
+    public void Return_WhenMileageEqualsIssue_Succeeds()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1_000, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+
+        Assert.False(reservation.Return(mileage: 1_000, energyLevel: 50, note: null, actorId: 7, Now.AddDays(1)).IsError);
+    }
+
+    [Fact]
+    public void Return_WhenMileageLowerThanIssue_ReturnsInvalidReturnMileage()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1_000, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+
+        var result = reservation.Return(mileage: 999, energyLevel: 50, note: null, actorId: 7, Now.AddDays(1));
+
+        Assert.Equal(Errors.Reservations.InvalidReturnMileage, Assert.Single(result.Errors));
+        Assert.Equal(ReservationStatus.CarIssued, reservation.Status);
+    }
+
+    [Fact]
+    public void Return_FromLateReturn_CompletesRegardlessOfBalance()
+    {
+        var reservation = Create().Value;
+        SetProperty(reservation, nameof(Reservation.TotalPrice), 100m);
+        SetProperty(reservation, nameof(Reservation.Status), ReservationStatus.Confirmed);
+        Assert.False(reservation.Issue(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+        Assert.False(reservation.MarkLate(actorId: 7, EndAt.AddTicks(1)).IsError);
+        Assert.Equal(100m, reservation.Balance);
+
+        var result = reservation.Return(mileage: 2, energyLevel: 40, note: null, actorId: 7, EndAt.AddDays(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.Completed, reservation.Status);
+        Assert.Equal(100m, reservation.Balance);
+    }
+
+    [Theory]
+    [InlineData(nameof(ReservationStatus.Confirmed))]
+    [InlineData(nameof(ReservationStatus.Completed))]
+    public void Return_FromDisallowedStatus_ReturnsCannotReturn(string statusName)
+    {
+        var reservation = Create().Value;
+        SetProperty(reservation, nameof(Reservation.Status), Enum.Parse<ReservationStatus>(statusName));
+
+        var result = reservation.Return(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.CannotReturn, Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public void MarkLate_AfterEndAt_SetsLateReturn()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+
+        var result = reservation.MarkLate(actorId: 7, EndAt.AddTicks(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.LateReturn, reservation.Status);
+        var late = Assert.Single(reservation.History, entry => entry.Event == ReservationEvent.MarkedLate);
+        Assert.Equal(ReservationStatus.CarIssued, late.FromStatus);
+        Assert.Equal(ReservationStatus.LateReturn, late.ToStatus);
+    }
+
+    [Fact]
+    public void MarkLate_AtExactEndAt_ReturnsReturnNotYetDue()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+
+        var result = reservation.MarkLate(actorId: 7, EndAt);
+
+        Assert.Equal(Errors.Reservations.ReturnNotYetDue, Assert.Single(result.Errors));
+        Assert.Equal(ReservationStatus.CarIssued, reservation.Status);
+    }
+
+    [Fact]
+    public void MarkLate_FromConfirmed_ReturnsCannotMarkLate()
+    {
+        var reservation = Confirmed();
+
+        var result = reservation.MarkLate(actorId: 7, EndAt.AddDays(1));
+
+        Assert.Equal(Errors.Reservations.CannotMarkLate, Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public void MarkNoShow_AtStartPlusOneHour_SetsNoShow()
+    {
+        var reservation = Confirmed();
+
+        var result = reservation.MarkNoShow(actorId: 7, StartAt + Reservation.NoShowGracePeriod);
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.NoShow, reservation.Status);
+        var noShow = Assert.Single(reservation.History, entry => entry.Event == ReservationEvent.MarkedNoShow);
+        Assert.Equal(ReservationStatus.Confirmed, noShow.FromStatus);
+        Assert.Equal(ReservationStatus.NoShow, noShow.ToStatus);
+    }
+
+    [Fact]
+    public void MarkNoShow_OneTickBeforeGrace_ReturnsNoShowTooEarly()
+    {
+        var reservation = Confirmed();
+
+        var result = reservation.MarkNoShow(actorId: 7, StartAt + Reservation.NoShowGracePeriod - TimeSpan.FromTicks(1));
+
+        Assert.Equal(Errors.Reservations.NoShowTooEarly, Assert.Single(result.Errors));
+        Assert.Equal(ReservationStatus.Confirmed, reservation.Status);
+    }
+
+    [Fact]
+    public void MarkNoShow_FromPendingPayment_ReturnsCannotMarkNoShow()
+    {
+        var reservation = Create().Value;
+
+        var result = reservation.MarkNoShow(actorId: 7, StartAt.AddHours(2));
+
+        Assert.Equal(Errors.Reservations.CannotMarkNoShow, Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public void UpdateNotes_TrimsOrClears()
+    {
+        var reservation = Create().Value;
+
+        reservation.UpdateNotes("  Call the customer  ");
+        Assert.Equal("Call the customer", reservation.Notes);
+
+        reservation.UpdateNotes("   ");
+        Assert.Null(reservation.Notes);
+    }
+
+    private static Reservation Confirmed()
+    {
+        var reservation = Create().Value;
+        SetProperty(reservation, nameof(Reservation.TotalPrice), 10m);
+        Assert.False(reservation.Pay(10m, actorId: 11, Now.AddMinutes(1)).IsError);
+        return reservation;
+    }
+
     private static ErrorOr<Reservation> Create(
         DateTimeOffset? startAt = null,
         DateTimeOffset? endAt = null,
