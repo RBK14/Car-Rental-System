@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 
 using CarRental.Api.Infrastructure.Persistence;
@@ -248,7 +247,7 @@ internal static class CarEndpoints
             id,
             request.Status!.Value,
             request.Reason,
-            CurrentUserId(principal),
+            principal.GetUserId(),
             timeProvider.GetUtcNow(),
             cancellationToken);
         if (changed.IsError)
@@ -420,19 +419,6 @@ internal static class CarEndpoints
                 .Select(item => new CarEquipmentResponse(item.Id, item.Name))
                 .ToList(),
         };
-
-    /// <summary>
-    /// Id of the signed-in user. The staff policy admits authenticated users only, so a missing or malformed id claim
-    /// is a bug; it throws rather than record a status change without its author.
-    /// </summary>
-    private static long CurrentUserId(ClaimsPrincipal principal) =>
-        long.TryParse(
-            principal.FindFirstValue(ClaimTypes.NameIdentifier),
-            NumberStyles.None,
-            CultureInfo.InvariantCulture,
-            out var id)
-            ? id
-            : throw new InvalidOperationException("The signed-in user has no valid user id claim.");
 
     /// <summary>Copy of a catalogue validation error that names the request field it refers to.</summary>
     private static Error AtField(Error error, string field) => Error.Validation(
