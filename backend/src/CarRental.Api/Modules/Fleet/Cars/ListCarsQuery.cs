@@ -22,7 +22,7 @@ namespace CarRental.Api.Modules.Fleet.Cars;
 /// <param name="ModelId">Only cars of this model.</param>
 /// <param name="Transmission">Only cars with this transmission.</param>
 /// <param name="FuelType">Only cars with this fuel type.</param>
-internal sealed record CarListQuery(
+internal sealed record ListCarsQuery(
     [FromQuery(Name = "page")] int Page = 1,
     [FromQuery(Name = "pageSize")] int PageSize = PageQuery.DefaultPageSize,
     [FromQuery(Name = "sort")] string? Sort = null,

@@ -14,7 +14,7 @@ namespace CarRental.Api.Modules.Identity.Customers;
 /// Case-insensitive fragment of the first name, last name, e-mail address or phone number (spaces and hyphens in the
 /// phone number are ignored).
 /// </param>
-internal sealed record CustomerListQuery(
+internal sealed record ListCustomersQuery(
     [FromQuery(Name = "page")] int Page = 1,
     [FromQuery(Name = "pageSize")] int PageSize = PageQuery.DefaultPageSize,
     [FromQuery(Name = "sort")] string? Sort = null,

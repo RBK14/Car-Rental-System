@@ -4,14 +4,14 @@ using CarRental.Api.SharedKernel.Validation;
 
 namespace CarRental.UnitTests.Modules.Catalog.Categories;
 
-public class CategoryListQueryValidatorTests
+public class ListCategoriesQueryValidatorTests
 {
-    private readonly CategoryListQueryValidator _validator = new();
+    private readonly ListCategoriesQueryValidator _validator = new();
 
     [Fact]
     public void Validate_WithDefaults_IsValid()
     {
-        Assert.True(_validator.Validate(new CategoryListQuery()).IsValid);
+        Assert.True(_validator.Validate(new ListCategoriesQuery()).IsValid);
     }
 
     [Theory]
@@ -23,13 +23,13 @@ public class CategoryListQueryValidatorTests
     [InlineData("-dailyRate,name")]
     public void Validate_KnownSortFields_IsValid(string sort)
     {
-        Assert.True(_validator.Validate(new CategoryListQuery(Sort: sort)).IsValid);
+        Assert.True(_validator.Validate(new ListCategoriesQuery(Sort: sort)).IsValid);
     }
 
     [Fact]
     public void Validate_UnknownSortField_ReturnsInvalidSortForSortField()
     {
-        var error = Assert.Single(_validator.Validate(new CategoryListQuery(Sort: "id")).ToErrors());
+        var error = Assert.Single(_validator.Validate(new ListCategoriesQuery(Sort: "id")).ToErrors());
 
         Assert.Equal("Paging.InvalidSort", error.Code);
         Assert.Equal("sort", error.Metadata![ErrorOrResultExtensions.FieldMetadataKey]);

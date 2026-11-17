@@ -8,12 +8,12 @@ using FluentValidation;
 namespace CarRental.Api.Modules.Identity.Customers;
 
 /// <summary>
-/// Validates <see cref="CustomerListQuery"/>: paging and sorting, and the search length.
+/// Validates <see cref="ListCustomersQuery"/>: paging and sorting, and the search length.
 /// </summary>
-internal sealed class CustomerListQueryValidator : PageQueryValidator<CustomerListQuery>
+internal sealed class ListCustomersQueryValidator : PageQueryValidator<ListCustomersQuery>
 {
-    public CustomerListQueryValidator()
-        : base(CustomerEndpoints.Sorts)
+    public ListCustomersQueryValidator()
+        : base(ListCustomers.Sorts)
     {
         RuleFor(query => query.Search)
             .MaximumLength(LikePattern.SearchMaxLength)

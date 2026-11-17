@@ -8,13 +8,13 @@ using FluentValidation;
 namespace CarRental.Api.Modules.Fleet.Cars;
 
 /// <summary>
-/// Validates <see cref="CarListQuery"/>: paging and sorting, the search length and the enum filters
+/// Validates <see cref="ListCarsQuery"/>: paging and sorting, the search length and the enum filters
 /// (a number outside the enum binds, so it is rejected here).
 /// </summary>
-internal sealed class CarListQueryValidator : PageQueryValidator<CarListQuery>
+internal sealed class ListCarsQueryValidator : PageQueryValidator<ListCarsQuery>
 {
-    public CarListQueryValidator()
-        : base(CarEndpoints.Sorts)
+    public ListCarsQueryValidator()
+        : base(ListCars.Sorts)
     {
         RuleFor(query => query.Search)
             .MaximumLength(LikePattern.SearchMaxLength)
