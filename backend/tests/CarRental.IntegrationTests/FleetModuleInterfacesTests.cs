@@ -13,20 +13,20 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// Public interfaces of the Fleet module, as other modules use them: <see cref="ICarCatalogQuery"/> and
-/// <see cref="ICarAvailabilityCommand"/>.
+/// Public interfaces of the Fleet module, as other modules use them: <see cref="ICarCatalog"/> and
+/// <see cref="ICarStatusModifier"/>.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
 public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
 {
     [Fact]
-    public async Task CatalogQuery_Find_ReturnsTheCarWithMakeModelCategoryRateAndEquipment()
+    public async Task Catalog_Find_ReturnsTheCarWithMakeModelCategoryRateAndEquipment()
     {
         var seeded = await InsertCarAsync(dailyRate: 219.50m, equipment: ["Zeta", "Alfa"]);
         await using var scope = factory.Services.CreateAsyncScope();
-        var query = scope.ServiceProvider.GetRequiredService<ICarCatalogQuery>();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICarCatalog>();
 
-        var car = await query.FindAsync(seeded.CarId, CancellationToken.None);
+        var car = await catalog.FindAsync(seeded.CarId, CancellationToken.None);
 
         Assert.NotNull(car);
         Assert.Equal(seeded.RegistrationNumber, car.RegistrationNumber);
@@ -47,24 +47,24 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task CatalogQuery_Find_UnknownId_ReturnsNull()
+    public async Task Catalog_Find_UnknownId_ReturnsNull()
     {
         await using var scope = factory.Services.CreateAsyncScope();
-        var query = scope.ServiceProvider.GetRequiredService<ICarCatalogQuery>();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICarCatalog>();
 
-        Assert.Null(await query.FindAsync(long.MaxValue, CancellationToken.None));
+        Assert.Null(await catalog.FindAsync(long.MaxValue, CancellationToken.None));
     }
 
     [Fact]
-    public async Task CatalogQuery_Cars_CanBeFilteredSortedAndPagedInTheDatabase()
+    public async Task Catalog_Cars_CanBeFilteredSortedAndPagedInTheDatabase()
     {
         var first = await InsertCarAsync(dailyRate: 100m);
         var second = await InsertCarAsync(dailyRate: 300m);
         var ids = new[] { first.CarId, second.CarId };
         await using var scope = factory.Services.CreateAsyncScope();
-        var query = scope.ServiceProvider.GetRequiredService<ICarCatalogQuery>();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICarCatalog>();
 
-        var cars = await query.Cars
+        var cars = await catalog.Cars
             .Where(car => ids.Contains(car.Id) && car.Status == CarStatus.Available && car.DailyRate >= 100m)
             .OrderByDescending(car => car.DailyRate)
             .ThenBy(car => car.Make)
@@ -76,28 +76,28 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task CatalogQuery_Find_ExposesThePhotoUrl()
+    public async Task Catalog_Find_ExposesThePhotoUrl()
     {
         var seeded = await InsertCarAsync(photoPath: "cars/photo.png");
         await using var scope = factory.Services.CreateAsyncScope();
-        var query = scope.ServiceProvider.GetRequiredService<ICarCatalogQuery>();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICarCatalog>();
 
-        var car = await query.FindAsync(seeded.CarId, CancellationToken.None);
+        var car = await catalog.FindAsync(seeded.CarId, CancellationToken.None);
 
         Assert.Equal("/media/cars/photo.png", car!.PhotoUrl);
     }
 
     [Fact]
-    public async Task AvailabilityCommand_MakeUnavailable_SetsTheStatusAndRecordsHistory()
+    public async Task StatusModifier_MarkUnavailable_SetsTheStatusAndRecordsHistory()
     {
         var seeded = await InsertCarAsync();
         var userId = await CreateUserIdAsync();
 
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            var command = scope.ServiceProvider.GetRequiredService<ICarAvailabilityCommand>();
+            var modifier = scope.ServiceProvider.GetRequiredService<ICarStatusModifier>();
 
-            var result = await command.MakeUnavailableAsync(seeded.CarId, "  Damaged bumper  ", userId, CancellationToken.None);
+            var result = await modifier.MarkUnavailableAsync(seeded.CarId, "  Damaged bumper  ", userId, CancellationToken.None);
 
             Assert.False(result.IsError);
         }
@@ -116,7 +116,7 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task AvailabilityCommand_MakeUnavailable_SameReasonAgain_RecordsNothingMore()
+    public async Task StatusModifier_MarkUnavailable_SameReasonAgain_RecordsNothingMore()
     {
         var seeded = await InsertCarAsync();
         var userId = await CreateUserIdAsync();
@@ -124,9 +124,9 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
         foreach (var _ in Enumerable.Range(0, 2))
         {
             await using var scope = factory.Services.CreateAsyncScope();
-            var command = scope.ServiceProvider.GetRequiredService<ICarAvailabilityCommand>();
+            var modifier = scope.ServiceProvider.GetRequiredService<ICarStatusModifier>();
 
-            Assert.False((await command.MakeUnavailableAsync(seeded.CarId, "Service", userId, CancellationToken.None)).IsError);
+            Assert.False((await modifier.MarkUnavailableAsync(seeded.CarId, "Service", userId, CancellationToken.None)).IsError);
         }
 
         await using var verification = factory.Services.CreateAsyncScope();
@@ -136,13 +136,13 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task AvailabilityCommand_MakeUnavailable_UnknownCar_ReturnsCarNotFound()
+    public async Task StatusModifier_MarkUnavailable_UnknownCar_ReturnsCarNotFound()
     {
         var userId = await CreateUserIdAsync();
         await using var scope = factory.Services.CreateAsyncScope();
-        var command = scope.ServiceProvider.GetRequiredService<ICarAvailabilityCommand>();
+        var modifier = scope.ServiceProvider.GetRequiredService<ICarStatusModifier>();
 
-        var result = await command.MakeUnavailableAsync(long.MaxValue, "Service", userId, CancellationToken.None);
+        var result = await modifier.MarkUnavailableAsync(long.MaxValue, "Service", userId, CancellationToken.None);
 
         Assert.Equal("Fleet.CarNotFound", result.FirstError.Code);
     }
@@ -150,25 +150,25 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     [Theory]
     [InlineData("", "Fleet.UnavailableReasonRequired")]
     [InlineData("   ", "Fleet.UnavailableReasonRequired")]
-    public async Task AvailabilityCommand_MakeUnavailable_BlankReason_ReturnsReasonRequired(string reason, string code)
+    public async Task StatusModifier_MarkUnavailable_BlankReason_ReturnsReasonRequired(string reason, string code)
     {
         var seeded = await InsertCarAsync();
         await using var scope = factory.Services.CreateAsyncScope();
-        var command = scope.ServiceProvider.GetRequiredService<ICarAvailabilityCommand>();
+        var modifier = scope.ServiceProvider.GetRequiredService<ICarStatusModifier>();
 
-        var result = await command.MakeUnavailableAsync(seeded.CarId, reason, changedBy: 1, CancellationToken.None);
+        var result = await modifier.MarkUnavailableAsync(seeded.CarId, reason, changedBy: 1, CancellationToken.None);
 
         Assert.Equal(code, result.FirstError.Code);
     }
 
     [Fact]
-    public async Task AvailabilityCommand_MakeUnavailable_ReasonTooLong_ReturnsReasonTooLong()
+    public async Task StatusModifier_MarkUnavailable_ReasonTooLong_ReturnsReasonTooLong()
     {
         var seeded = await InsertCarAsync();
         await using var scope = factory.Services.CreateAsyncScope();
-        var command = scope.ServiceProvider.GetRequiredService<ICarAvailabilityCommand>();
+        var modifier = scope.ServiceProvider.GetRequiredService<ICarStatusModifier>();
 
-        var result = await command.MakeUnavailableAsync(seeded.CarId, new string('a', 501), changedBy: 1, CancellationToken.None);
+        var result = await modifier.MarkUnavailableAsync(seeded.CarId, new string('a', 501), changedBy: 1, CancellationToken.None);
 
         Assert.Equal("Fleet.UnavailableReasonTooLong", result.FirstError.Code);
     }

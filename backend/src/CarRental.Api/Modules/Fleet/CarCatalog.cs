@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Api.Modules.Fleet;
 
 /// <summary>
-/// <see cref="ICarCatalogQuery"/> backed by the fleet tables, joined with the categories of the Catalog module by id.
+/// <see cref="ICarCatalog"/> backed by the fleet tables, joined with the categories of the Catalog module by id.
 /// </summary>
-internal sealed class CarCatalogQuery(AppDbContext dbContext) : ICarCatalogQuery
+internal sealed class CarCatalog(AppDbContext dbContext) : ICarCatalog
 {
     public IQueryable<CatalogCar> Cars =>
         from car in dbContext.Cars.AsNoTracking()

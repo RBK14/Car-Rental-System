@@ -1,10 +1,9 @@
 using CarRental.Api.Infrastructure.Persistence;
-using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.SharedKernel;
 
 using ErrorOr;
 
-namespace CarRental.Api.Modules.Fleet.Cars;
+namespace CarRental.Api.Modules.Fleet.Domain;
 
 /// <summary>
 /// Changes the stored status of a car and records the change in <c>car_status_history</c>, in one save.

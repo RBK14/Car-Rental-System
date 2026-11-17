@@ -1,5 +1,4 @@
 using CarRental.Api.Infrastructure.Persistence;
-using CarRental.Api.Modules.Fleet.Cars;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Fleet.Persistence;
 using CarRental.Api.SharedKernel;
@@ -9,12 +8,12 @@ using ErrorOr;
 namespace CarRental.Api.Modules.Fleet;
 
 /// <summary>
-/// <see cref="ICarAvailabilityCommand"/> on top of <see cref="CarStatusChange"/>, the same status change the staff
+/// <see cref="ICarStatusModifier"/> on top of <see cref="CarStatusChange"/>, the same status change the staff
 /// endpoint makes.
 /// </summary>
-internal sealed class CarAvailabilityCommand(AppDbContext dbContext, TimeProvider timeProvider) : ICarAvailabilityCommand
+internal sealed class CarStatusModifier(AppDbContext dbContext, TimeProvider timeProvider) : ICarStatusModifier
 {
-    public async Task<ErrorOr<Success>> MakeUnavailableAsync(
+    public async Task<ErrorOr<Success>> MarkUnavailableAsync(
         long carId,
         string reason,
         long changedBy,

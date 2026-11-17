@@ -1,6 +1,6 @@
-using CarRental.Api.Modules.Fleet.Cars;
+using CarRental.Api.Modules.Fleet.Domain;
 
-namespace CarRental.UnitTests.Modules.Fleet.Cars;
+namespace CarRental.UnitTests.Modules.Fleet.Domain;
 
 public class RegistrationNumberTests
 {

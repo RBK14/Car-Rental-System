@@ -8,7 +8,7 @@ namespace CarRental.Api.Modules.Fleet;
 /// Public read-only interface of the Fleet module: cars with their make, model, category, the daily rate of the
 /// category and equipment. Catalog (the offer) and Reservations use it instead of reading fleet tables.
 /// </summary>
-internal interface ICarCatalogQuery
+internal interface ICarCatalog
 {
     /// <summary>
     /// Cars of every status, not tracked. The query is not executed yet, so the caller filters, sorts and pages it in

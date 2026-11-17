@@ -1,4 +1,4 @@
-namespace CarRental.Api.Modules.Fleet.Cars;
+namespace CarRental.Api.Modules.Fleet.Domain;
 
 /// <summary>
 /// Canonical form of registration numbers, so the unique index treats differently typed copies of a number as one.
