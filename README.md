@@ -105,6 +105,6 @@ Workflow `.github/workflows/ci.yml` uruchamia się przy każdym pull requeście 
 
 ## Konwencje pracy
 
-- **Gałęzie:** jedna gałąź na zadanie nadrzędne z tablicy Scrum, `feature/CRS-<id>-<slug>`, np. `feature/CRS-15-repo-setup`.
-- **Commity:** `CRS-<id taska>: opis`, gdzie id to numer podzadania. Opis po angielsku, w trybie rozkazującym z małej litery, np. `CRS-33: add test projects and solution file`.
+- **Gałęzie:** jedna gałąź na zadanie nadrzędne z tablicy Scrum, `feature/CRS-<id_zadania>-<slug>`, np. `feature/CRS-15-repo-setup`.
+- **Commity:** `opis`, tylko krótki opis, w trybie rozkazującym z małej litery, np. `add test projects and solution file`.
 - **Pull requesty:** do `main`. Scalenie wymaga zielonego CI (`backend` i `web`). Bezpośredni push do `main` jest zablokowany.

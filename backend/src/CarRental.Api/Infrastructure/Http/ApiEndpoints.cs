@@ -1,3 +1,4 @@
+using CarRental.Api.Modules.Catalog.Categories;
 using CarRental.Api.Modules.Fleet.Cars;
 using CarRental.Api.Modules.Fleet.Lookups;
 using CarRental.Api.Modules.Identity.Auth;
@@ -59,6 +60,10 @@ internal static class ApiEndpoints
         admin.MapGroup("/users")
             .WithTags("Users")
             .MapUserEndpoints();
+
+        admin.MapGroup("/categories")
+            .WithTags("Categories")
+            .MapCategoryEndpoints();
 
         return app;
     }

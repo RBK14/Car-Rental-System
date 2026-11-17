@@ -5,6 +5,10 @@ namespace CarRental.Api.Modules.Catalog.Domain;
 /// </summary>
 internal sealed class Category
 {
+    public const int NameMaxLength = 100;
+
+    public const decimal MaxDailyRate = 10_000m;
+
     public Category(string name, decimal dailyRate)
     {
         Name = name;
@@ -20,4 +24,12 @@ internal sealed class Category
     public string Name { get; private set; } = null!;
 
     public decimal DailyRate { get; private set; }
+
+    /// <summary>Changes the display name. Uniqueness is enforced by the database (case-insensitive).</summary>
+    public void Rename(string name) => Name = name;
+
+    /// <summary>
+    /// Changes the daily rate used for new reservations. Existing reservations keep their stored rate (RB-07).
+    /// </summary>
+    public void ChangeDailyRate(decimal dailyRate) => DailyRate = dailyRate;
 }
