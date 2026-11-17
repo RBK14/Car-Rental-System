@@ -21,7 +21,9 @@ backend/CarRental.slnx
   src/CarRental.Api/
     Modules/{Reservations,Fleet,Catalog,Identity}/
     SharedKernel/                 Errors, Http, Paging, Persistence, Validation, Domain
-    Infrastructure/               ErrorHandling, Http (ApiEndpoints), OpenApi, Persistence (AppDbContext, migrations, seeding), Security
+    Infrastructure/               ErrorHandling, Http (ApiEndpoints), OpenApi,
+                                  Persistence (AppDbContext, migrations, seeding),
+                                  Security (AuthPolicy, Identity cookie setup)
   tests/CarRental.UnitTests/
   tests/CarRental.IntegrationTests/
 ```
@@ -50,12 +52,36 @@ configurations.
 
 - **Rich domain model only in Reservations**: the `Reservation` entity (Pay, Cancel, Issue, Return, MarkLate,
   MarkNoShow, ExtendTerm, ReplaceCar, AddPenalty) and `PricePolicy`. State-dependent business rules live in the domain.
-- **Other modules are plain CRUD on `AppDbContext`**: no repositories, no MediatR, no CQRS handlers. Endpoints are
-  static methods in `*Endpoints` classes and inject `AppDbContext` directly.
+- **Other modules are plain CRUD on `AppDbContext`**: no repositories, no MediatR, no CQRS handlers. Each endpoint is
+  its own `internal static` class with a `Map(RouteGroupBuilder)` method and a private handler that injects
+  `AppDbContext` (and other services) directly. A `*Endpoints` class in the feature folder is only the list of
+  `X.Map(group)` calls. Do not introduce `IEndpoint`, assembly scanning or automatic registration — route groups with
+  authorization policies stay in `ApiEndpoints.cs`.
 - **Ports only where implementations really vary**: `IPaymentGateway` (adapter `SimulatedPaymentGateway`) and the
   clock. Get the current time from an injected `TimeProvider`, never from `DateTime.Now`/`DateTimeOffset.UtcNow`
   (testability).
 - Do not add speculative abstractions.
+
+### Module folder layout
+
+```
+Modules/<Module>/
+  <Module>Errors.cs, I<Port>.cs + implementation, DependencyInjection.cs   # module surface
+  Domain/       entities, enums and rules used by more than one feature
+  Persistence/  EF configurations + <Module>Schema
+  <Feature>/    one class per endpoint, requests, responses, validators,
+                helpers used only by that feature
+```
+
+- If something is used by more than one feature or by a module port, put it in `Domain/` (or the module root for ports).
+  Otherwise keep it in the feature folder.
+- Feature folders are flat. Files that belong to one endpoint share its name as a prefix
+  (`ListCars.cs`, `ListCarsQuery.cs`, `ListCarsQueryValidator.cs`). Do not add a subfolder per endpoint (namespace
+  clashes with the class name under `dotnet_style_namespace_match_folder`).
+- CRUD modules name feature folders after the resource in the plural (`Cars`, `Categories`, `Users`). Reservations
+  groups by use case (`Booking/`, `Payments/`, `Handover/`, …).
+- Do not rename body request or response types without updating `web/` in the same PR — their names appear in
+  `openapi.json` and in Orval-generated clients. Query types with `[AsParameters]` may be renamed freely.
 
 ### Module boundaries
 
@@ -119,7 +145,7 @@ configurations.
   different operations).
 - Use plain `SaveChangesAsync` where a database error means a bug, and in seeding.
 - Multi-step operations: a transaction inside `Database.CreateExecutionStrategy().ExecuteAsync(...)`, with a cleared
-  change tracker on every attempt and a commit only on success (pattern in `UserEndpoints.InTransactionAsync`).
+  change tracker on every attempt and a commit only on success (pattern in `UserChanges.InTransactionAsync`).
 - Operations must be safe to retry (WN-10): repeating "Pay" at a zero balance returns 200 and does nothing; repeating a
   state change must never produce a second successful operation.
 

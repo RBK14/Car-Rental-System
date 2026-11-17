@@ -118,26 +118,17 @@ internal static class AccountCreation
         // Identity allows fewer characters in user names than the e-mail validator does in addresses.
         if (codes.Exists(code => code is nameof(IdentityErrorDescriber.InvalidEmail) or nameof(IdentityErrorDescriber.InvalidUserName)))
         {
-            return AtField(Errors.Identity.InvalidEmail, EmailField);
+            return Errors.Identity.InvalidEmail.AtField(EmailField);
         }
 
         // PasswordTooShort, PasswordRequiresDigit and the other password policy codes.
         if (codes.Exists(code => code.StartsWith("Password", StringComparison.Ordinal)))
         {
-            return AtField(Errors.Identity.PasswordTooWeak, PasswordField);
+            return Errors.Identity.PasswordTooWeak.AtField(PasswordField);
         }
 
         throw new InvalidOperationException($"Creating the user failed: {Describe(result)}");
     }
-
-    /// <summary>
-    /// The same validation error listed under the request <paramref name="field"/>, as the validator would report it.
-    /// </summary>
-    private static Error AtField(Error error, string field) =>
-        Error.Validation(
-            error.Code,
-            error.Description,
-            new Dictionary<string, object> { [ErrorOrResultExtensions.FieldMetadataKey] = field });
 
     private static string Describe(IdentityResult result) =>
         string.Join(" ", result.Errors.Select(error => $"{error.Code}: {error.Description}"));

@@ -95,6 +95,28 @@ public class ErrorOrResultExtensionsTests
         Assert.Equal("Reservations.NotFound", problem.ProblemDetails.Extensions[ErrorOrResultExtensions.CodeExtension]);
     }
 
+    [Fact]
+    public void AtField_CopiesValidationErrorOntoNamedField()
+    {
+        var error = Error.Validation("Fleet.UnknownModel", "Model not found.").AtField("modelId");
+
+        Assert.Equal(ErrorType.Validation, error.Type);
+        Assert.Equal("Fleet.UnknownModel", error.Code);
+        Assert.Equal("Model not found.", error.Description);
+        Assert.Equal("modelId", error.Metadata![ErrorOrResultExtensions.FieldMetadataKey]);
+    }
+
+    [Fact]
+    public void ToProblem_ForSingleError_ReturnsProblem()
+    {
+        var error = Error.NotFound("Fleet.CarNotFound", "Car not found.");
+
+        var problem = Assert.IsType<ProblemHttpResult>(error.ToProblem());
+
+        Assert.Equal(StatusCodes.Status404NotFound, problem.StatusCode);
+        Assert.Equal("Fleet.CarNotFound", problem.ProblemDetails.Extensions[ErrorOrResultExtensions.CodeExtension]);
+    }
+
     private static Dictionary<string, object> FieldMetadata(string field) =>
         new() { [ErrorOrResultExtensions.FieldMetadataKey] = field };
 }
