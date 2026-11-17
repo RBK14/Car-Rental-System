@@ -3,6 +3,7 @@ using System.Security.Claims;
 
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Fleet.Domain;
+using CarRental.Api.Modules.Fleet.Photos;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Domain;
 using CarRental.Api.SharedKernel.Http;
@@ -30,6 +31,8 @@ internal static class CarEndpoints
     private const string CategoryIdField = "categoryId";
 
     private const string EquipmentIdsField = "equipmentIds";
+
+    private const string PhotoFileField = "file";
 
     /// <summary>
     /// Sort fields of the car list. By default by registration number; the id keeps the order stable.
@@ -100,6 +103,19 @@ internal static class CarEndpoints
             .WithValidation<ChangeCarStatusRequest>()
             .Produces<CarResponse>()
             .ProducesErrors(Errors.Fleet.CarNotFound, Errors.Fleet.ConcurrentModification);
+
+        // Form endpoints ask for an antiforgery token by default. The API has none: the session cookie is
+        // SameSite=Strict, so other sites cannot post this form with the user's session.
+        group.MapPost("/{id:long}/photo", UploadCarPhotoAsync)
+            .WithName("UploadCarPhoto")
+            .DisableAntiforgery()
+            .Produces<CarResponse>()
+            .ProducesErrors(
+                Errors.Fleet.CarNotFound,
+                Errors.Fleet.PhotoRequired,
+                Errors.Fleet.PhotoTooLarge,
+                Errors.Fleet.UnsupportedPhotoType,
+                Errors.Fleet.ConcurrentModification);
 
         return group;
     }
@@ -245,6 +261,47 @@ internal static class CarEndpoints
         return car.ToResult(response => TypedResults.Ok(response));
     }
 
+    /// <summary>
+    /// Sets the photo of a car from the <c>file</c> field of a <c>multipart/form-data</c> request (JPEG, PNG or WebP,
+    /// recognized by content). The file is stored first and the previous photo is deleted only after the car is saved,
+    /// so a failed request leaves the car with the photo it had.
+    /// </summary>
+    private static async Task<IResult> UploadCarPhotoAsync(
+        long id,
+        IFormFile? file,
+        AppDbContext dbContext,
+        CarPhotoStorage photoStorage,
+        CancellationToken cancellationToken)
+    {
+        if (await dbContext.Cars.FindAsync([id], cancellationToken) is not { } car)
+        {
+            return ToProblem(Errors.Fleet.CarNotFound);
+        }
+
+        var stored = await photoStorage.SaveAsync(id, file, cancellationToken);
+        if (stored.IsError)
+        {
+            return ToProblem(AtField(stored.FirstError, PhotoFileField));
+        }
+
+        var previousPhoto = car.PhotoPath;
+        car.SetPhoto(stored.Value);
+
+        var saved = await dbContext.TrySaveChangesAsync(SaveErrors, cancellationToken);
+        if (saved.IsError)
+        {
+            photoStorage.Delete(stored.Value);
+
+            return saved.Errors.ToProblem();
+        }
+
+        photoStorage.Delete(previousPhoto);
+
+        var updated = await FindCarAsync(dbContext, id, cancellationToken);
+
+        return updated.ToResult(response => TypedResults.Ok(response));
+    }
+
     private static IQueryable<Car> Filter(IQueryable<Car> cars, CarListQuery query)
     {
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -357,6 +414,7 @@ internal static class CarEndpoints
             Mileage = car.Mileage,
             Status = car.Status,
             UnavailableReason = car.UnavailableReason,
+            PhotoPath = car.PhotoPath,
             Equipment = car.Equipment
                 .OrderBy(item => item.Name)
                 .Select(item => new CarEquipmentResponse(item.Id, item.Name))
@@ -420,6 +478,8 @@ internal static class CarEndpoints
 
         public string? UnavailableReason { get; init; }
 
+        public string? PhotoPath { get; init; }
+
         public List<CarEquipmentResponse> Equipment { get; init; } = [];
 
         public CarResponse ToResponse() => new(
@@ -438,6 +498,7 @@ internal static class CarEndpoints
             Mileage,
             Status,
             UnavailableReason,
+            CarPhotoStorage.ToUrl(PhotoPath),
             Equipment);
     }
 }

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Car photos uploaded locally (CarPhotos:StoragePath)
+src/CarRental.Api/media/

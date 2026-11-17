@@ -663,6 +663,88 @@
         ]
       }
     },
+    "/api/staff/cars/{id}/photo": {
+      "post": {
+        "tags": [
+          "Cars"
+        ],
+        "operationId": "UploadCarPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.CarNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.PhotoRequired, Fleet.PhotoTooLarge, Fleet.UnsupportedPhotoType.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.ConcurrentModification.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/staff/makes": {
       "get": {
         "tags": [
@@ -1112,6 +1194,7 @@
           "mileage",
           "status",
           "unavailableReason",
+          "photoUrl",
           "equipment"
         ],
         "type": "object",
@@ -1189,6 +1272,12 @@
             "$ref": "#/components/schemas/CarStatus"
           },
           "unavailableReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "photoUrl": {
             "type": [
               "null",
               "string"
@@ -1529,6 +1618,10 @@
             "description": "Error codes per request field (camelCase), parallel to the messages in errors."
           }
         }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
       },
       "LoginRequest": {
         "required": [

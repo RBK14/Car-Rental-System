@@ -91,7 +91,7 @@ internal static partial class Errors
 
         public static readonly Error UnsupportedPhotoType = Error.Validation(
             "Fleet.UnsupportedPhotoType",
-            "The photo is not an image of a supported type.");
+            "The photo must be a JPEG, PNG or WebP image.");
 
         public static readonly Error PhotoTooLarge = Error.Validation(
             "Fleet.PhotoTooLarge",

@@ -21,6 +21,7 @@ namespace CarRental.Api.Modules.Fleet.Cars;
 /// <param name="Mileage">Mileage in kilometres.</param>
 /// <param name="Status">Stored status; reserved and rented are derived from reservations and are not shown here.</param>
 /// <param name="UnavailableReason">Why the car is unavailable; set only for the <c>Unavailable</c> status.</param>
+/// <param name="PhotoUrl">URL of the car photo, relative to the site root; <see langword="null"/> when the car has none.</param>
 /// <param name="Equipment">Equipment of the car, in alphabetical order.</param>
 internal sealed record CarResponse(
     long Id,
@@ -38,6 +39,7 @@ internal sealed record CarResponse(
     int Mileage,
     CarStatus Status,
     string? UnavailableReason,
+    string? PhotoUrl,
     IReadOnlyList<CarEquipmentResponse> Equipment);
 
 /// <summary>
