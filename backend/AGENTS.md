@@ -79,7 +79,7 @@ Modules/<Module>/
   (`ListCars.cs`, `ListCarsQuery.cs`, `ListCarsQueryValidator.cs`). Do not add a subfolder per endpoint (namespace
   clashes with the class name under `dotnet_style_namespace_match_folder`).
 - CRUD modules name feature folders after the resource in the plural (`Cars`, `Categories`, `Users`). Reservations
-  groups by use case (`Booking/`, `Payments/`, `Handover/`, …).
+  groups by use case (`Booking/`, `Payments/`, `Management/`, `Handover/`, …).
 - Do not rename body request or response types without updating `web/` in the same PR — their names appear in
   `openapi.json` and in Orval-generated clients. Query types with `[AsParameters]` may be renamed freely.
 
@@ -93,10 +93,11 @@ Modules/<Module>/
   (e.g. `FindAvailableCars`), changes are verbs (e.g. `MarkUnavailable`).
 - Agreed interfaces (provider → consumer):
   - `ICarCatalog`: Fleet → Catalog, Reservations (cars, makes, categories, rates, equipment; read only),
-  - `ICarStatusModifier`: Fleet → Reservations (car set Unavailable with reason "service" after a return),
+  - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "service" after a return; record mileage after a return),
   - `ICarAvailability`: Reservations → Catalog (cars free in a period),
   - `IRentalStatus`: Reservations → Fleet (derived status: Reserved, Rented, Late return),
-  - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance).
+  - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance),
+  - `ICustomerDirectory`: Identity → Reservations (customer ids matching a search phrase; contact details for staff lists and details).
 - Boundary rules are to be enforced by architecture tests (NetArchTest/ArchUnitNET) — not added yet.
 
 ## API
