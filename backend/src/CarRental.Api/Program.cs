@@ -4,6 +4,7 @@ using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Fleet.Photos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,9 @@ app.UseExceptionHandler();
 
 // Error status codes without a body (404 for unknown routes, 401/403 from authorization) get a ProblemDetails body.
 app.UseStatusCodePages();
+
+// Car photos are public, so they are served before authentication runs.
+app.UseCarPhotoFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

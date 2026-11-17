@@ -19,7 +19,7 @@ internal sealed class CarStatusHistoryConfiguration : IEntityTypeConfiguration<C
 
         builder.Property(h => h.FromStatus).HasConversion<string>();
         builder.Property(h => h.ToStatus).HasConversion<string>();
-        builder.Property(h => h.Reason).HasMaxLength(500);
+        builder.Property(h => h.Reason).HasMaxLength(CarConfiguration.UnavailableReasonMaxLength);
 
         // Candidate key from the BCNF analysis.
         builder.HasIndex(h => new { h.CarId, h.ChangedAt }).IsUnique();

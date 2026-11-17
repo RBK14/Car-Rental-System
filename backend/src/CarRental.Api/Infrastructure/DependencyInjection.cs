@@ -5,6 +5,7 @@ using CarRental.Api.Infrastructure.OpenApi;
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Infrastructure.Persistence.Seeding;
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Fleet;
 using CarRental.Api.Modules.Reservations;
 
 using FluentValidation;
@@ -22,6 +23,7 @@ internal static class DependencyInjection
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.AddPersistence();
+        builder.Services.AddFleet();
         builder.Services.AddReservations();
         builder.AddHttpJson();
         builder.Services.AddIdentityAndAuthorization();
