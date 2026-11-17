@@ -11,8 +11,9 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
     {
         builder.ToTable("categories", CatalogSchema.Name);
 
-        builder.Property(c => c.Name).HasMaxLength(100);
-        builder.HasIndex(c => c.Name).IsUnique();
+        builder.Property(c => c.Name).HasMaxLength(Category.NameMaxLength);
+        // Unique case-insensitive index on lower(name) is created in SQL in the migration
+        // (EF cannot express an expression index without a computed column).
 
         builder.Property(c => c.DailyRate).HasPrecision(10, 2);
     }
