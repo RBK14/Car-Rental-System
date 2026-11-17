@@ -40,4 +40,17 @@ internal sealed class ReservationHistory
     public DateTimeOffset ChangedAt { get; private set; }
 
     public string? Note { get; private set; }
+
+    /// <summary>
+    /// Records the creation of a reservation: no previous status, new status <see cref="ReservationStatus.PendingPayment"/>.
+    /// </summary>
+    public static ReservationHistory Created(long changedBy, DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.Created,
+            FromStatus = null,
+            ToStatus = ReservationStatus.PendingPayment,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
 }
