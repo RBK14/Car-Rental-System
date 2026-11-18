@@ -36,7 +36,7 @@ internal static class ListReplacementCars
             return Errors.Reservations.NotFound.ToProblem();
         }
 
-        if (reservation.Status is not (ReservationStatus.PendingPayment or ReservationStatus.Confirmed))
+        if (!ReservationStatuses.BeforeIssue.Contains(reservation.Status))
         {
             return Errors.Reservations.CannotReplaceCar.ToProblem();
         }
@@ -47,11 +47,7 @@ internal static class ListReplacementCars
         var endAt = reservation.EndAt;
 
         var occupiedCarIds = dbContext.Reservations.AsNoTracking()
-            .Where(existing =>
-                existing.Status == ReservationStatus.PendingPayment
-                || existing.Status == ReservationStatus.Confirmed
-                || existing.Status == ReservationStatus.CarIssued
-                || existing.Status == ReservationStatus.LateReturn)
+            .Where(ReservationStatuses.IsActive)
             .Where(existing => existing.StartAt < endAt && existing.EndAt > startAt)
             .Select(existing => existing.CarId);
 
