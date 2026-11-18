@@ -92,7 +92,7 @@ Modules/<Module>/
 - Names describe the responsibility, without `Query`/`Command` suffixes. Reads start with `Get`/`Find`/`List`
   (e.g. `FindAvailableCars`), changes are verbs (e.g. `MarkUnavailable`).
 - Agreed interfaces (provider → consumer):
-  - `ICarCatalog`: Fleet → Catalog, Reservations (cars, makes, categories, rates, equipment; read only),
+  - `ICarCatalog`: Fleet → Catalog, Reservations (cars, makes, categories, rates, equipment; car counts per category; read only),
   - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "service" after a return; record mileage after a return),
   - `ICarAvailability`: Reservations → Catalog (cars free in a period),
   - `IRentalStatus`: Reservations → Fleet (derived status: Reserved, Rented, Late return),
