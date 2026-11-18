@@ -182,6 +182,11 @@ internal sealed class Reservation
     public static readonly TimeSpan NoShowGracePeriod = TimeSpan.FromHours(1);
 
     /// <summary>
+    /// Upper bound for a manually entered penalty amount (<c>numeric(10,2)</c>).
+    /// </summary>
+    public const decimal MaxPenaltyAmount = 100_000m;
+
+    /// <summary>
     /// Cancels the reservation before the car is issued (RB-08, RB-22). Does not reverse payments (RB-23).
     /// </summary>
     public ErrorOr<Success> Cancel(long actorId, DateTimeOffset now)
@@ -303,10 +308,126 @@ internal sealed class Reservation
     }
 
     /// <summary>
+    /// Replaces the assigned car before issue with another of the same category and transmission (RB-17, RB-28).
+    /// The price does not change. Category and transmission of the new car are supplied by the caller (from the
+    /// catalog) and compared with the reservation guarantee; the composite foreign key is the final guard.
+    /// </summary>
+    public ErrorOr<Success> ReplaceCar(
+        long newCarId,
+        long newCategoryId,
+        Transmission newTransmission,
+        long actorId,
+        DateTimeOffset now)
+    {
+        if (Status is not (ReservationStatus.PendingPayment or ReservationStatus.Confirmed))
+        {
+            return Errors.Reservations.CannotReplaceCar;
+        }
+
+        if (newCarId == CarId || newCategoryId != CategoryId || newTransmission != Transmission)
+        {
+            return Errors.Reservations.InvalidReplacementCar;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        var oldCarId = CarId;
+        CarId = newCarId;
+        Record(ReservationHistory.CarReplaced(oldCarId, newCarId, actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
+    /// Extends the rental end while the return is late (RB-17). Restores <see cref="ReservationStatus.CarIssued"/>
+    /// (RB-31). An optional penalty is added through <see cref="AddPenalty"/> and recorded on the same history row.
+    /// </summary>
+    public ErrorOr<Success> ExtendTerm(
+        DateTimeOffset newEndAt,
+        decimal? penaltyAmount,
+        string? penaltyReason,
+        long actorId,
+        DateTimeOffset now)
+    {
+        if (Status != ReservationStatus.LateReturn)
+        {
+            return Errors.Reservations.CannotExtendTerm;
+        }
+
+        var nowUtc = now.ToUniversalTime();
+        var newEndUtc = newEndAt.ToUniversalTime();
+
+        if (newEndUtc <= EndAt)
+        {
+            return Errors.Reservations.TermShorteningNotAllowed;
+        }
+
+        if (newEndUtc <= nowUtc)
+        {
+            return Errors.Reservations.ExtendedEndInPast;
+        }
+
+        decimal? recordedPenalty = null;
+        string? recordedReason = null;
+        if (penaltyAmount is not null || !string.IsNullOrWhiteSpace(penaltyReason))
+        {
+            var penalty = AddPenalty(penaltyAmount, penaltyReason);
+            if (penalty.IsError)
+            {
+                return penalty.Errors;
+            }
+
+            recordedPenalty = penalty.Value.Amount;
+            recordedReason = penalty.Value.Reason;
+        }
+
+        var oldEndAt = EndAt;
+        EndAt = newEndUtc;
+        Status = ReservationStatus.CarIssued;
+        Record(ReservationHistory.TermExtended(
+            oldEndAt, newEndUtc, recordedPenalty, recordedReason, actorId, nowUtc));
+
+        return Result.Success;
+    }
+
+    /// <summary>
     /// Replaces staff notes. A blank value clears the notes.
     /// </summary>
     public void UpdateNotes(string? notes) =>
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+
+    /// <summary>
+    /// Adds a manually entered late-return penalty (RB-17). Amounts accumulate; the reason is replaced with the
+    /// latest. History is written by <see cref="ExtendTerm"/> on the same <see cref="ReservationEvent.TermExtended"/>
+    /// row — there is no separate penalty event in the schema.
+    /// </summary>
+    private ErrorOr<(decimal Amount, string Reason)> AddPenalty(decimal? amount, string? reason)
+    {
+        if (amount is null)
+        {
+            return Errors.Reservations.PenaltyAmountRequired;
+        }
+
+        var value = amount.Value;
+        if (value <= 0 || value > MaxPenaltyAmount || decimal.Round(value, 2) != value)
+        {
+            return Errors.Reservations.InvalidPenaltyAmount;
+        }
+
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return Errors.Reservations.PenaltyReasonRequired;
+        }
+
+        var trimmed = reason.Trim();
+        if (trimmed.Length > 500)
+        {
+            return Errors.Reservations.PenaltyReasonTooLong;
+        }
+
+        PenaltyAmount += value;
+        PenaltyReason = trimmed;
+        return (value, trimmed);
+    }
 
     /// <summary>
     /// Appends a history entry so it is saved with the reservation in the same <c>SaveChanges</c>.

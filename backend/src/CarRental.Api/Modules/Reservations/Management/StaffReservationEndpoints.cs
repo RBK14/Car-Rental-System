@@ -1,4 +1,5 @@
 using CarRental.Api.Modules.Reservations.Handover;
+using CarRental.Api.Modules.Reservations.Replacement;
 
 namespace CarRental.Api.Modules.Reservations.Management;
 
@@ -19,6 +20,9 @@ internal static class StaffReservationEndpoints
         ReturnCar.Map(group);
         MarkReservationLate.Map(group);
         MarkReservationNoShow.Map(group);
+        ListReplacementCars.Map(group);
+        ReplaceReservationCar.Map(group);
+        ExtendReservationTerm.Map(group);
 
         return group;
     }

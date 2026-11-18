@@ -152,4 +152,47 @@ internal sealed class ReservationHistory
             ChangedBy = changedBy,
             ChangedAt = changedAt,
         };
+
+    /// <summary>
+    /// Records a car replacement before issue. Status columns stay null; only car ids are filled (RB-17, RB-28).
+    /// </summary>
+    public static ReservationHistory CarReplaced(
+        long oldCarId,
+        long newCarId,
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.CarReplaced,
+            FromStatus = null,
+            ToStatus = null,
+            OldCarId = oldCarId,
+            NewCarId = newCarId,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
+
+    /// <summary>
+    /// Records a term extension from late return back to car issued (RB-17, RB-31). Optional penalty columns
+    /// are filled together when a penalty is added.
+    /// </summary>
+    public static ReservationHistory TermExtended(
+        DateTimeOffset oldEndAt,
+        DateTimeOffset newEndAt,
+        decimal? penaltyAmount,
+        string? penaltyReason,
+        long changedBy,
+        DateTimeOffset changedAt) =>
+        new()
+        {
+            Event = ReservationEvent.TermExtended,
+            FromStatus = ReservationStatus.LateReturn,
+            ToStatus = ReservationStatus.CarIssued,
+            OldEndAt = oldEndAt,
+            NewEndAt = newEndAt,
+            PenaltyAmount = penaltyAmount,
+            PenaltyReason = penaltyReason,
+            ChangedBy = changedBy,
+            ChangedAt = changedAt,
+        };
 }

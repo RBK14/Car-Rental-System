@@ -1625,6 +1625,248 @@
         ]
       }
     },
+    "/api/staff/reservations/{id}/replacement-cars": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "ListReplacementCars",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplacementCarItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Reservations.NotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Reservations.CannotReplaceCar.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/staff/reservations/{id}/replace-car": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "ReplaceReservationCar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceCarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Reservations.CarIdRequired.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffReservationDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Reservations.NotFound, Reservations.CarNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Reservations.CannotReplaceCar, Reservations.InvalidReplacementCar, Reservations.CarUnavailable, Reservations.CarStillRented, Reservations.Overlap, Reservations.ConcurrentModification.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/staff/reservations/{id}/extend": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "ExtendReservationTerm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtendReservationTermRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Reservations.EndAtRequired, Reservations.InvalidPenaltyAmount, Reservations.PenaltyReasonRequired, Reservations.PenaltyAmountRequired, Reservations.PenaltyReasonTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffReservationDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Reservations.NotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Reservations.CannotExtendTerm, Reservations.TermShorteningNotAllowed, Reservations.ExtendedEndInPast, Reservations.Overlap, Reservations.ConcurrentModification.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/staff/conflicts": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "ListReservationConflicts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationConflictItem"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/staff/fleet/makes": {
       "get": {
         "tags": [
@@ -2793,6 +3035,35 @@
   },
   "components": {
     "schemas": {
+      "BlockingRental": {
+        "required": [
+          "id",
+          "number",
+          "status",
+          "endAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "CarEquipmentResponse": {
         "required": [
           "id",
@@ -3340,6 +3611,38 @@
           }
         }
       },
+      "ExtendReservationTermRequest": {
+        "required": [
+          "endAt",
+          "penaltyAmount",
+          "penaltyReason"
+        ],
+        "type": "object",
+        "properties": {
+          "endAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "penaltyAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "penaltyReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "FuelType": {
         "enum": [
           "Petrol",
@@ -3851,6 +4154,143 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "ReplaceCarRequest": {
+        "required": [
+          "carId"
+        ],
+        "type": "object",
+        "properties": {
+          "carId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ReplacementCarItem": {
+        "required": [
+          "id",
+          "registrationNumber",
+          "make",
+          "model",
+          "categoryId",
+          "category",
+          "transmission",
+          "fuelType",
+          "seats",
+          "mileage",
+          "photoUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "categoryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "category": {
+            "type": "string"
+          },
+          "transmission": {
+            "$ref": "#/components/schemas/Transmission"
+          },
+          "fuelType": {
+            "$ref": "#/components/schemas/FuelType"
+          },
+          "seats": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "mileage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "photoUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReservationConflictItem": {
+        "required": [
+          "id",
+          "number",
+          "status",
+          "startAt",
+          "endAt",
+          "customer",
+          "car",
+          "blockingRental"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/StaffReservationCustomer"
+          },
+          "car": {
+            "$ref": "#/components/schemas/StaffReservationCarSummary"
+          },
+          "blockingRental": {
+            "$ref": "#/components/schemas/BlockingRental"
           }
         }
       },
