@@ -34,6 +34,6 @@ internal static class CreateCategory
 
         return TypedResults.Created(
             linkGenerator.GetPathByName(httpContext, GetCategory.Name, new { id = category.Id }),
-            CategoryQueries.ToResponse(category));
+            CategoryQueries.ToResponse(category, carCount: 0));
     }
 }

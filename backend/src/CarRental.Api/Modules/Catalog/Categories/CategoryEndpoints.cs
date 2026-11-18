@@ -3,8 +3,9 @@ using CarRental.Api.SharedKernel;
 namespace CarRental.Api.Modules.Catalog.Categories;
 
 /// <summary>
-/// Category administration: browsing, creating, renaming, changing the daily rate and deleting unused categories.
-/// Mapped into the admin route group, whose policy authorizes every endpoint here.
+/// Category endpoints: administration (browsing, creating, renaming, rate changes, deleting unused categories) and the
+/// staff lookup for the car form. Each mapping method is called on a route group that already requires its
+/// authorization policy.
 /// </summary>
 /// <remarks>
 /// Changing the daily rate affects only new reservations; existing ones keep the rate stored at creation (RB-07).
@@ -23,6 +24,16 @@ internal static class CategoryEndpoints
         RenameCategory.Map(group);
         ChangeCategoryDailyRate.Map(group);
         DeleteCategory.Map(group);
+
+        return group;
+    }
+
+    /// <summary>Read-only category list for the staff car form.</summary>
+    public static RouteGroupBuilder MapStaffCategoryEndpoints(this RouteGroupBuilder group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+
+        ListCategoryLookup.Map(group);
 
         return group;
     }

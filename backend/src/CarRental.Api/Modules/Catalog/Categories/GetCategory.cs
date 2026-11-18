@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Fleet;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 
@@ -17,9 +18,10 @@ internal static class GetCategory
     private static async Task<IResult> HandleAsync(
         long id,
         AppDbContext dbContext,
+        ICarCatalog carCatalog,
         CancellationToken cancellationToken)
     {
-        var category = await CategoryQueries.FindResponseAsync(dbContext, id, cancellationToken);
+        var category = await CategoryQueries.FindResponseAsync(dbContext, carCatalog, id, cancellationToken);
 
         return category.ToResult(response => TypedResults.Ok(response));
     }

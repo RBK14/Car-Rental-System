@@ -61,6 +61,10 @@ internal static class ApiEndpoints
             .WithTags("Cars")
             .MapCarEndpoints();
 
+        staff.MapGroup("/categories")
+            .WithTags("Categories")
+            .MapStaffCategoryEndpoints();
+
         staff.MapGroup("/reservations")
             .WithTags("Staff reservations")
             .MapStaffReservationEndpoints();
