@@ -74,6 +74,57 @@ public sealed class ReservationReplacementEndpointsTests(CarRentalApiFactory fac
         Assert.Equal(car.Id, match.GetProperty("car").GetProperty("id").GetInt64());
     }
 
+    [Theory]
+    [InlineData(nameof(CarStatus.Unavailable), "CarUnavailable")]
+    [InlineData(nameof(CarStatus.Retired), "CarRetired")]
+    public async Task Conflicts_ListsReservationsOfCarsOutOfService(string carStatus, string expectedKind)
+    {
+        var startAt = new DateTimeOffset(2034, 3, 1, 10, 0, 0, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(startAt.AddDays(-1));
+        await using var timed = WithClock(clock);
+        using var staff = await SignInStaffAsync(timed);
+
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(),
+            startAt, startAt.AddDays(2), ReservationStatus.Confirmed);
+        await ReservationTestData.SetCarStatusAsync(factory, car.Id, Enum.Parse<CarStatus>(carStatus));
+
+        var response = await staff.GetAsync(ConflictsUri);
+
+        response.EnsureSuccessStatusCode();
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var match = Assert.Single(body.RootElement.EnumerateArray(), item => item.GetProperty("id").GetInt64() == reservationId);
+        Assert.Equal(expectedKind, match.GetProperty("kind").GetString());
+        Assert.Equal(JsonValueKind.Null, match.GetProperty("blockingRental").ValueKind);
+    }
+
+    [Fact]
+    public async Task Conflicts_CarBothBlockedAndUnavailable_IsReportedOnceAsBlockingRental()
+    {
+        var startAt = new DateTimeOffset(2035, 1, 1, 10, 0, 0, TimeSpan.Zero);
+        var endAt = startAt.AddDays(2);
+        var clock = new FakeTimeProvider(endAt.AddHours(1));
+        await using var timed = WithClock(clock);
+        using var staff = await SignInStaffAsync(timed);
+
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(),
+            startAt, endAt, ReservationStatus.LateReturn);
+        var confirmedId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(),
+            endAt, endAt.AddDays(2), ReservationStatus.Confirmed);
+        await ReservationTestData.SetCarStatusAsync(factory, car.Id, CarStatus.Unavailable);
+
+        var response = await staff.GetAsync(ConflictsUri);
+
+        response.EnsureSuccessStatusCode();
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var match = Assert.Single(body.RootElement.EnumerateArray(), item => item.GetProperty("id").GetInt64() == confirmedId);
+        Assert.Equal("BlockingRental", match.GetProperty("kind").GetString());
+    }
+
     [Fact]
     public async Task ReplacementCars_ReturnsFreeCarsOfSameCategoryAndTransmission()
     {
