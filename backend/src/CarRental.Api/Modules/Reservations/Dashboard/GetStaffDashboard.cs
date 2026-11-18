@@ -6,6 +6,7 @@ using CarRental.Api.Modules.Reservations.Domain;
 using CarRental.Api.Modules.Reservations.Handover;
 using CarRental.Api.Modules.Reservations.Management;
 using CarRental.Api.Modules.Reservations.Replacement;
+using CarRental.Api.SharedKernel.Time;
 using CarRental.Api.SharedKernel.Validation;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -24,8 +25,6 @@ internal static class GetStaffDashboard
 
     public const int MaxLimit = 50;
 
-    public static readonly TimeSpan MaxDateRange = TimeSpan.FromHours(48);
-
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", HandleAsync)
             .WithName("GetStaffDashboard")
@@ -38,33 +37,25 @@ internal static class GetStaffDashboard
         ICarCatalog cars,
         ICustomerDirectory customers,
         IRentalStatus rentalStatus,
+        BusinessCalendar calendar,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
-        var from = query.From!.Value.ToUniversalTime();
-        var to = query.To!.Value.ToUniversalTime();
         var limit = query.Limit;
         var now = timeProvider.GetUtcNow().ToUniversalTime();
+        var (from, to) = calendar.GetDay(now);
         var blocksCar = BlockingRentals.BlocksCar(now);
 
         var pickupsQuery = dbContext.Reservations.AsNoTracking()
-            .Where(reservation =>
-                (reservation.Status == ReservationStatus.PendingPayment
-                    || reservation.Status == ReservationStatus.Confirmed)
-                && reservation.StartAt >= from
-                && reservation.StartAt < to);
+            .Where(ReservationStatuses.IsBeforeIssue)
+            .Where(reservation => reservation.StartAt >= from && reservation.StartAt < to);
 
         var returnsQuery = dbContext.Reservations.AsNoTracking()
-            .Where(reservation =>
-                (reservation.Status == ReservationStatus.CarIssued
-                    || reservation.Status == ReservationStatus.LateReturn)
-                && reservation.EndAt >= from
-                && reservation.EndAt < to);
+            .Where(ReservationStatuses.IsInRental)
+            .Where(reservation => reservation.EndAt >= from && reservation.EndAt < to);
 
         var activeRentalsQuery = dbContext.Reservations.AsNoTracking()
-            .Where(reservation =>
-                reservation.Status == ReservationStatus.CarIssued
-                || reservation.Status == ReservationStatus.LateReturn);
+            .Where(ReservationStatuses.IsInRental);
 
         var lateReturnsQuery = dbContext.Reservations.AsNoTracking().Where(blocksCar);
 
@@ -73,8 +64,7 @@ internal static class GetStaffDashboard
 
         var outstandingBalancesQuery = dbContext.Reservations.AsNoTracking()
             .Where(reservation =>
-                (reservation.Status == ReservationStatus.CarIssued
-                    || reservation.Status == ReservationStatus.LateReturn
+                (ReservationStatuses.InRental.Contains(reservation.Status)
                     || reservation.Status == ReservationStatus.Completed)
                 && reservation.TotalPrice + reservation.PenaltyAmount
                     - (reservation.Payments.Sum(payment => (decimal?)payment.Amount) ?? 0m) > 0m);
@@ -103,7 +93,7 @@ internal static class GetStaffDashboard
         var conflicts = await ReservationConflictQueries.ListWithCountAsync(
             dbContext, cars, customers, now, limit, cancellationToken);
 
-        var fleet = await BuildFleetAsync(cars, rentalStatus, from, to, cancellationToken);
+        var fleet = await BuildFleetAsync(cars, rentalStatus, cancellationToken);
 
         return TypedResults.Ok(new StaffDashboardResponse(
             pickups,
@@ -147,8 +137,6 @@ internal static class GetStaffDashboard
     private static async Task<StaffDashboardFleet> BuildFleetAsync(
         ICarCatalog cars,
         IRentalStatus rentalStatus,
-        DateTimeOffset from,
-        DateTimeOffset to,
         CancellationToken cancellationToken)
     {
         var fleetCars = await cars.Cars
@@ -158,8 +146,6 @@ internal static class GetStaffDashboard
 
         var derived = await rentalStatus.GetAsync(
             fleetCars.Select(car => car.Id).ToArray(),
-            from,
-            to,
             cancellationToken);
 
         var available = 0;

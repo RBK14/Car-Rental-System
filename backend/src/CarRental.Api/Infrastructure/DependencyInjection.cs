@@ -8,6 +8,7 @@ using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Fleet;
 using CarRental.Api.Modules.Identity;
 using CarRental.Api.Modules.Reservations;
+using CarRental.Api.SharedKernel.Time;
 
 using FluentValidation;
 
@@ -28,6 +29,7 @@ internal static class DependencyInjection
         builder.Services.AddReservations();
         builder.Services.AddIdentityModule();
         builder.AddHttpJson();
+        builder.AddBusinessCalendar();
         builder.Services.AddIdentityAndAuthorization();
         builder.Services.AddForwardedHeadersFromProxy();
         builder.AddDatabaseSeeding();
@@ -99,6 +101,18 @@ internal static class DependencyInjection
             .AddSchemaTransformer<ErrorCodeSchemaTransformer>()
             .AddDocumentTransformer<CookieSecurityTransformer>()
             .AddOperationTransformer<CookieSecurityTransformer>());
+    }
+
+    /// <summary>
+    /// The business time zone ("today" for staff views), validated at startup.
+    /// </summary>
+    private static void AddBusinessCalendar(this IHostApplicationBuilder builder)
+    {
+        builder.Services.AddOptions<BusinessCalendarOptions>()
+            .Bind(builder.Configuration.GetSection(BusinessCalendarOptions.SectionName))
+            .Validate(BusinessCalendarOptions.IsValid, "BusinessCalendar:TimeZone must be a known time zone identifier.")
+            .ValidateOnStart();
+        builder.Services.AddSingleton<BusinessCalendar>();
     }
 
     private static void AddDatabaseSeeding(this IHostApplicationBuilder builder)

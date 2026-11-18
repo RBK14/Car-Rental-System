@@ -24,7 +24,7 @@ public sealed class RentalStatusTests(CarRentalApiFactory factory)
         await using var scope = timed.Services.CreateAsyncScope();
         var rentalStatus = scope.ServiceProvider.GetRequiredService<IRentalStatus>();
 
-        var result = await rentalStatus.GetAsync([], day, day.AddDays(1), CancellationToken.None);
+        var result = await rentalStatus.GetAsync([], CancellationToken.None);
 
         Assert.Empty(result);
     }
@@ -45,7 +45,7 @@ public sealed class RentalStatusTests(CarRentalApiFactory factory)
         await using var scope = timed.Services.CreateAsyncScope();
         var rentalStatus = scope.ServiceProvider.GetRequiredService<IRentalStatus>();
 
-        var result = await rentalStatus.GetAsync([car.Id], day, day.AddDays(1), CancellationToken.None);
+        var result = await rentalStatus.GetAsync([car.Id], CancellationToken.None);
 
         Assert.Equal(RentalStatus.Reserved, Assert.Single(result, pair => pair.Key == car.Id).Value);
     }
@@ -66,7 +66,7 @@ public sealed class RentalStatusTests(CarRentalApiFactory factory)
         await using var scope = timed.Services.CreateAsyncScope();
         var rentalStatus = scope.ServiceProvider.GetRequiredService<IRentalStatus>();
 
-        var result = await rentalStatus.GetAsync([car.Id], day, day.AddDays(1), CancellationToken.None);
+        var result = await rentalStatus.GetAsync([car.Id], CancellationToken.None);
 
         Assert.Equal(RentalStatus.Rented, Assert.Single(result, pair => pair.Key == car.Id).Value);
     }
@@ -93,8 +93,7 @@ public sealed class RentalStatusTests(CarRentalApiFactory factory)
         await using var scope = timed.Services.CreateAsyncScope();
         var rentalStatus = scope.ServiceProvider.GetRequiredService<IRentalStatus>();
 
-        var result = await rentalStatus.GetAsync(
-            [lateCar.Id, overdueCar.Id], day, day.AddDays(1), CancellationToken.None);
+        var result = await rentalStatus.GetAsync([lateCar.Id, overdueCar.Id], CancellationToken.None);
 
         Assert.Equal(RentalStatus.LateReturn, result[lateCar.Id]);
         Assert.Equal(RentalStatus.LateReturn, result[overdueCar.Id]);
@@ -110,7 +109,7 @@ public sealed class RentalStatusTests(CarRentalApiFactory factory)
         await using var scope = timed.Services.CreateAsyncScope();
         var rentalStatus = scope.ServiceProvider.GetRequiredService<IRentalStatus>();
 
-        var result = await rentalStatus.GetAsync([car.Id], day, day.AddDays(1), CancellationToken.None);
+        var result = await rentalStatus.GetAsync([car.Id], CancellationToken.None);
 
         Assert.False(result.ContainsKey(car.Id));
     }

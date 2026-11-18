@@ -139,14 +139,6 @@ internal static partial class Errors
             "Reservations.InvalidDateRange",
             "The filter end must be later than the filter start.");
 
-        public static readonly Error DateRangeRequired = Error.Validation(
-            "Reservations.DateRangeRequired",
-            "Both from and to are required.");
-
-        public static readonly Error DateRangeTooLong = Error.Validation(
-            "Reservations.DateRangeTooLong",
-            "The date range must be at most 48 hours.");
-
         public static readonly Error InvalidLimit = Error.Validation(
             "Reservations.InvalidLimit",
             "Limit must be between 1 and 50.");
