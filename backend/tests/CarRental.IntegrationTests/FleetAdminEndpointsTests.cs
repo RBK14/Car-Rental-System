@@ -11,15 +11,15 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// <c>/api/admin/makes</c>, <c>/api/admin/models</c> and <c>/api/admin/equipment</c>: create and rename of fleet
-/// dictionaries. Reading stays on the staff lookup routes.
+/// <c>/api/admin/fleet/makes</c>, <c>/api/admin/fleet/models</c> and <c>/api/admin/fleet/equipment</c>: create and
+/// rename of fleet dictionaries. Reading stays on the staff fleet routes.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
-public sealed class FleetLookupAdminEndpointsTests(CarRentalApiFactory factory)
+public sealed class FleetAdminEndpointsTests(CarRentalApiFactory factory)
 {
-    private static readonly Uri MakesUri = new($"{ApiEndpoints.AdminPrefix}/makes", UriKind.Relative);
-    private static readonly Uri ModelsUri = new($"{ApiEndpoints.AdminPrefix}/models", UriKind.Relative);
-    private static readonly Uri EquipmentUri = new($"{ApiEndpoints.AdminPrefix}/equipment", UriKind.Relative);
+    private static readonly Uri MakesUri = new($"{ApiEndpoints.AdminPrefix}/fleet/makes", UriKind.Relative);
+    private static readonly Uri ModelsUri = new($"{ApiEndpoints.AdminPrefix}/fleet/models", UriKind.Relative);
+    private static readonly Uri EquipmentUri = new($"{ApiEndpoints.AdminPrefix}/fleet/equipment", UriKind.Relative);
 
     [Theory]
     [InlineData("makes")]
@@ -329,9 +329,11 @@ public sealed class FleetLookupAdminEndpointsTests(CarRentalApiFactory factory)
         return new CreatedLookup(body.RootElement.GetProperty("id").GetInt64(), name);
     }
 
-    private static Uri AdminUri(string resource) => new($"{ApiEndpoints.AdminPrefix}/{resource}", UriKind.Relative);
+    private static Uri AdminUri(string resource) =>
+        new($"{ApiEndpoints.AdminPrefix}/fleet/{resource}", UriKind.Relative);
 
-    private static Uri StaffUri(string resource) => new($"{ApiEndpoints.StaffPrefix}/{resource}", UriKind.Relative);
+    private static Uri StaffUri(string resource) =>
+        new($"{ApiEndpoints.StaffPrefix}/fleet/{resource}", UriKind.Relative);
 
     private static Uri MakeUri(long id) => new($"{MakesUri.OriginalString}/{id}", UriKind.Relative);
 

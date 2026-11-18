@@ -1,7 +1,7 @@
 namespace CarRental.Api.Modules.Fleet.Lookups;
 
 /// <summary>
-/// Body of <c>POST /api/admin/models</c>: make and display name.
+/// Body of <c>POST /api/admin/fleet/models</c>: make and display name.
 /// </summary>
 /// <param name="MakeId">Id of an existing make.</param>
 /// <param name="Name">Display name; trimmed before save; unique within the make, case-insensitively.</param>

@@ -1079,7 +1079,7 @@
     "/api/staff/reservations": {
       "get": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "ListStaffReservations",
         "parameters": [
@@ -1179,7 +1179,7 @@
     "/api/staff/reservations/{id}": {
       "get": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "GetStaffReservation",
         "parameters": [
@@ -1226,7 +1226,7 @@
     "/api/staff/reservations/{id}/notes": {
       "patch": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "UpdateReservationNotes",
         "parameters": [
@@ -1303,7 +1303,7 @@
     "/api/staff/reservations/{id}/cancel": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "CancelStaffReservation",
         "parameters": [
@@ -1360,7 +1360,7 @@
     "/api/staff/reservations/{id}/issue": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "IssueCar",
         "parameters": [
@@ -1437,7 +1437,7 @@
     "/api/staff/reservations/{id}/return": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "ReturnCar",
         "parameters": [
@@ -1514,7 +1514,7 @@
     "/api/staff/reservations/{id}/mark-late": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "MarkReservationLate",
         "parameters": [
@@ -1571,7 +1571,7 @@
     "/api/staff/reservations/{id}/mark-no-show": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "MarkReservationNoShow",
         "parameters": [
@@ -1625,10 +1625,10 @@
         ]
       }
     },
-    "/api/staff/makes": {
+    "/api/staff/fleet/makes": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListMakes",
         "responses": {
@@ -1653,10 +1653,10 @@
         ]
       }
     },
-    "/api/staff/models": {
+    "/api/staff/fleet/models": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListModels",
         "parameters": [
@@ -1695,10 +1695,10 @@
         ]
       }
     },
-    "/api/staff/equipment": {
+    "/api/staff/fleet/equipment": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListEquipment",
         "responses": {
@@ -2394,10 +2394,10 @@
         ]
       }
     },
-    "/api/admin/makes": {
+    "/api/admin/fleet/makes": {
       "post": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "CreateMake",
         "requestBody": {
@@ -2449,10 +2449,10 @@
         ]
       }
     },
-    "/api/admin/makes/{id}": {
+    "/api/admin/fleet/makes/{id}": {
       "put": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "RenameMake",
         "parameters": [
@@ -2526,10 +2526,10 @@
         ]
       }
     },
-    "/api/admin/models": {
+    "/api/admin/fleet/models": {
       "post": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "CreateModel",
         "requestBody": {
@@ -2581,10 +2581,10 @@
         ]
       }
     },
-    "/api/admin/models/{id}": {
+    "/api/admin/fleet/models/{id}": {
       "put": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "RenameModel",
         "parameters": [
@@ -2658,10 +2658,10 @@
         ]
       }
     },
-    "/api/admin/equipment": {
+    "/api/admin/fleet/equipment": {
       "post": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "CreateEquipment",
         "requestBody": {
@@ -2713,10 +2713,10 @@
         ]
       }
     },
-    "/api/admin/equipment/{id}": {
+    "/api/admin/fleet/equipment/{id}": {
       "put": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "RenameEquipment",
         "parameters": [
@@ -4676,10 +4676,7 @@
       "name": "Categories"
     },
     {
-      "name": "Staff reservations"
-    },
-    {
-      "name": "Fleet lookups"
+      "name": "Fleet"
     },
     {
       "name": "Users"

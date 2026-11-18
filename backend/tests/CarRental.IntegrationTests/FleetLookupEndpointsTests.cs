@@ -11,8 +11,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// <c>/api/staff/makes</c>, <c>/api/staff/models</c> and <c>/api/staff/equipment</c>: the lookups of the car form.
-/// Other tests add their own rows to the shared database, so the seeded rows are checked as a subset in order.
+/// <c>/api/staff/fleet/makes</c>, <c>/api/staff/fleet/models</c> and <c>/api/staff/fleet/equipment</c>: the lookups
+/// of the car form. Other tests add their own rows to the shared database, so the seeded rows are checked as a
+/// subset in order.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
 public sealed class FleetLookupEndpointsTests(CarRentalApiFactory factory)
@@ -112,7 +113,8 @@ public sealed class FleetLookupEndpointsTests(CarRentalApiFactory factory)
         Assert.Contains("Podgrzewane fotele", names);
     }
 
-    private static Uri LookupUri(string lookup) => new($"{ApiEndpoints.StaffPrefix}/{lookup}", UriKind.Relative);
+    private static Uri LookupUri(string lookup) =>
+        new($"{ApiEndpoints.StaffPrefix}/fleet/{lookup}", UriKind.Relative);
 
     private static string[] Names(IEnumerable<JsonElement> items) =>
         [.. items.Select(item => item.GetProperty("name").GetString()!)];

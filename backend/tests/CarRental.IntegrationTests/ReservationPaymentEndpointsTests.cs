@@ -213,7 +213,7 @@ public sealed class ReservationPaymentEndpointsTests(CarRentalApiFactory factory
     }
 
     private static Uri PayUri(long id) =>
-        new($"{ApiEndpoints.ReservationsPrefix}/{id}/pay", UriKind.Relative);
+        new($"{ApiEndpoints.CustomerReservationsPrefix}/{id}/pay", UriKind.Relative);
 
     private async Task<HttpClient> SignInCustomerAsync()
     {

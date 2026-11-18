@@ -24,7 +24,7 @@ internal static class LookupEndpoints
     /// <summary>
     /// Create and rename of makes, models and equipment. Lists stay on the staff routes; the Admin role can call them.
     /// </summary>
-    public static RouteGroupBuilder MapFleetLookupAdminEndpoints(this RouteGroupBuilder group)
+    public static RouteGroupBuilder MapFleetAdminEndpoints(this RouteGroupBuilder group)
     {
         ArgumentNullException.ThrowIfNull(group);
 
