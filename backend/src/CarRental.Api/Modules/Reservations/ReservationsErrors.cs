@@ -101,7 +101,7 @@ internal static partial class Errors
 
         public static readonly Error CarStillRented = Error.Conflict(
             "Reservations.CarStillRented",
-            "The car cannot be issued while another rental of it is still active.");
+            "The car has an active rental that blocks it.");
 
         public static readonly Error InvalidReturnMileage = Error.Conflict(
             "Reservations.InvalidReturnMileage",
