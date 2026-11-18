@@ -58,7 +58,10 @@ internal static class ReservationTestData
         return (long)(await command.ExecuteScalarAsync())!;
     }
 
-    public static async Task<SeededCar> InsertAvailableCarAsync(CarRentalApiFactory factory, long? categoryId = null)
+    public static async Task<SeededCar> InsertAvailableCarAsync(
+        CarRentalApiFactory factory,
+        long? categoryId = null,
+        Transmission transmission = Transmission.Manual)
     {
         categoryId ??= await InsertCategoryAsync(factory, 129m);
 
@@ -81,13 +84,14 @@ internal static class ReservationTestData
             """
             INSERT INTO fleet.cars (registration_number, model_id, category_id, transmission, drivetrain,
                 fuel_type, seats, mileage, status)
-            VALUES (@registration, @model, @category, 'Manual', 'Fwd', 'Petrol', 5, 0, 'Available')
+            VALUES (@registration, @model, @category, @transmission, 'Fwd', 'Petrol', 5, 0, 'Available')
             RETURNING id
             """,
             connection);
         carCommand.Parameters.AddWithValue("registration", $"T{TestAccounts.NewToken()[..8]}");
         carCommand.Parameters.AddWithValue("model", modelId);
         carCommand.Parameters.AddWithValue("category", categoryId.Value);
+        carCommand.Parameters.AddWithValue("transmission", transmission.ToString());
         var carId = (long)(await carCommand.ExecuteScalarAsync())!;
 
         await using var scope = factory.Services.CreateAsyncScope();
@@ -96,7 +100,7 @@ internal static class ReservationTestData
             .Select(category => category.DailyRate)
             .SingleAsync();
 
-        return new SeededCar(carId, categoryId.Value, Transmission.Manual, rate);
+        return new SeededCar(carId, categoryId.Value, transmission, rate);
     }
 
     public static async Task SetCarStatusAsync(CarRentalApiFactory factory, long carId, CarStatus status)
