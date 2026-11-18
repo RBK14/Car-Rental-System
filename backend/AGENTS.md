@@ -210,7 +210,11 @@ Completed. Final states: Cancelled, No-show, Completed. "Paid" is not a status.
 - RB-17/28: before issue, staff may replace the car only with a free car of the same category and transmission (price
   unchanged). Term extension only in Late return, at the reservation's rate with an optional manual penalty and reason;
   it returns the reservation to Car issued (RB-31). Shortening the term and changing the stored rate are not allowed.
-- RB-26/27: issue is blocked while the car has an active rental; the system suggests a replacement car.
+  Repeated extensions accumulate `penalty_amount`; `penalty_reason` keeps the latest reason (earlier reasons stay in
+  history). The new end must also be later than now (`ExtendedEndInPast`).
+- RB-26/27: a car is blocked while it has a **blocking rental** — Late return, or Car issued with `end_at <= now`
+  (overdue, not yet marked late). Issue and replacement are refused for that car; `GET /api/staff/conflicts` lists
+  pending/confirmed reservations whose car is blocked, and replacement-car suggestions exclude blocked cars.
 - RB-30: a rental can be completed with a non-zero balance (the outstanding amount is visible in the API).
 - RB-19: every state change of a reservation and its car is transactional and records the initiator and time in history.
 - RB-18: an administrator has all staff rights plus the price list (rates per category), dictionaries, accounts and
