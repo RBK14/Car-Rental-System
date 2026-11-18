@@ -138,5 +138,41 @@ internal static partial class Errors
         public static readonly Error InvalidDateRange = Error.Validation(
             "Reservations.InvalidDateRange",
             "The filter end must be later than the filter start.");
+
+        public static readonly Error CannotReplaceCar = Error.Conflict(
+            "Reservations.CannotReplaceCar",
+            "The car can only be replaced before it is issued.");
+
+        public static readonly Error InvalidReplacementCar = Error.Conflict(
+            "Reservations.InvalidReplacementCar",
+            "The replacement car must be different and of the same category and transmission.");
+
+        public static readonly Error CannotExtendTerm = Error.Conflict(
+            "Reservations.CannotExtendTerm",
+            "The term can only be extended while the return is late.");
+
+        public static readonly Error TermShorteningNotAllowed = Error.Conflict(
+            "Reservations.TermShorteningNotAllowed",
+            "The rental end can only be extended, not shortened.");
+
+        public static readonly Error ExtendedEndInPast = Error.Conflict(
+            "Reservations.ExtendedEndInPast",
+            "The new rental end must be later than the current time.");
+
+        public static readonly Error InvalidPenaltyAmount = Error.Validation(
+            "Reservations.InvalidPenaltyAmount",
+            $"Penalty amount must be greater than 0, at most {Reservation.MaxPenaltyAmount:0} PLN, with at most 2 decimal places.");
+
+        public static readonly Error PenaltyReasonRequired = Error.Validation(
+            "Reservations.PenaltyReasonRequired",
+            "Penalty reason is required when a penalty amount is set.");
+
+        public static readonly Error PenaltyAmountRequired = Error.Validation(
+            "Reservations.PenaltyAmountRequired",
+            "Penalty amount is required when a penalty reason is set.");
+
+        public static readonly Error PenaltyReasonTooLong = Error.Validation(
+            "Reservations.PenaltyReasonTooLong",
+            "Penalty reason must be at most 500 characters long.");
     }
 }
