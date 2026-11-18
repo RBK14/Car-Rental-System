@@ -211,7 +211,8 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
     {
         using var admin = await SignInAdminAsync();
         var token = Guid.NewGuid().ToString("N")[..8];
-        var rates = new[] { 110m, 130m, 120m };
+        // Rates near Category.MaxDailyRate so they stay on page 1 despite other seeded categories.
+        var rates = new[] { 9_970m, 9_990m, 9_980m };
         foreach (var rate in rates)
         {
             (await admin.PostAsJsonAsync(
@@ -225,13 +226,18 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
             .Select(item => item.GetProperty("dailyRate").GetDecimal())
             .ToList();
 
-        Assert.Equal([130m, 120m, 110m], matching);
+        Assert.Equal([9_990m, 9_980m, 9_970m], matching);
 
         using var paged = await GetAsync(
             admin,
             $"{CategoriesUri}?sort=-dailyRate&pageSize=2&page=1");
         Assert.Equal(2, paged.RootElement.GetProperty("items").GetArrayLength());
         Assert.True(paged.RootElement.GetProperty("totalCount").GetInt32() >= 3);
+        Assert.Equal(
+            [9_990m, 9_980m],
+            paged.RootElement.GetProperty("items").EnumerateArray()
+                .Select(item => item.GetProperty("dailyRate").GetDecimal())
+                .ToArray());
     }
 
     [Fact]
