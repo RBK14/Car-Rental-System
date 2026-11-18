@@ -29,6 +29,7 @@ internal sealed class CarCatalog(AppDbContext dbContext) : ICarCatalog
             Seats = car.Seats,
             Mileage = car.Mileage,
             Status = car.Status,
+            UnavailableReason = car.UnavailableReason,
             PhotoPath = car.PhotoPath,
             Equipment = car.Equipment
                 .OrderBy(item => item.Name)

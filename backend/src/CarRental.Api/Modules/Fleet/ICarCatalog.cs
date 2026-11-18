@@ -74,6 +74,11 @@ internal sealed class CatalogCar
     /// </summary>
     public CarStatus Status { get; init; }
 
+    /// <summary>
+    /// Why the car is unavailable; set only when <see cref="Status"/> is <see cref="CarStatus.Unavailable"/>.
+    /// </summary>
+    public string? UnavailableReason { get; init; }
+
     /// <summary>Path of the photo relative to the media root, or <see langword="null"/> when the car has none.</summary>
     public string? PhotoPath { get; init; }
 
