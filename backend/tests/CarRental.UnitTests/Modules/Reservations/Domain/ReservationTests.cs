@@ -367,11 +367,187 @@ public class ReservationTests
         Assert.Null(reservation.Notes);
     }
 
+    [Theory]
+    [InlineData(nameof(ReservationStatus.PendingPayment))]
+    [InlineData(nameof(ReservationStatus.Confirmed))]
+    public void ReplaceCar_FromAllowedStatus_ChangesCarAndRecordsHistory(string statusName)
+    {
+        var reservation = Create().Value;
+        if (statusName == nameof(ReservationStatus.Confirmed))
+        {
+            SetProperty(reservation, nameof(Reservation.TotalPrice), 10m);
+            Assert.False(reservation.Pay(10m, actorId: 11, Now.AddMinutes(1)).IsError);
+        }
+
+        var result = reservation.ReplaceCar(
+            newCarId: 99,
+            newCategoryId: 33,
+            Transmission.Automatic,
+            actorId: 7,
+            Now.AddMinutes(2));
+
+        Assert.False(result.IsError);
+        Assert.Equal(99, reservation.CarId);
+        Assert.Equal(129m, reservation.DailyRate);
+        var replaced = Assert.Single(reservation.History, entry => entry.Event == ReservationEvent.CarReplaced);
+        Assert.Equal(22, replaced.OldCarId);
+        Assert.Equal(99, replaced.NewCarId);
+        Assert.Null(replaced.FromStatus);
+        Assert.Null(replaced.ToStatus);
+        Assert.Equal(7, replaced.ChangedBy);
+    }
+
+    [Theory]
+    [InlineData(nameof(ReservationStatus.CarIssued))]
+    [InlineData(nameof(ReservationStatus.LateReturn))]
+    [InlineData(nameof(ReservationStatus.Completed))]
+    [InlineData(nameof(ReservationStatus.Cancelled))]
+    [InlineData(nameof(ReservationStatus.NoShow))]
+    public void ReplaceCar_FromDisallowedStatus_ReturnsCannotReplaceCar(string statusName)
+    {
+        var reservation = Create().Value;
+        SetProperty(reservation, nameof(Reservation.Status), Enum.Parse<ReservationStatus>(statusName));
+
+        var result = reservation.ReplaceCar(99, 33, Transmission.Automatic, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.CannotReplaceCar, Assert.Single(result.Errors));
+        Assert.Equal(22, reservation.CarId);
+    }
+
+    [Fact]
+    public void ReplaceCar_WhenSameCar_ReturnsInvalidReplacementCar()
+    {
+        var reservation = Create().Value;
+
+        var result = reservation.ReplaceCar(22, 33, Transmission.Automatic, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.InvalidReplacementCar, Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public void ReplaceCar_WhenDifferentCategory_ReturnsInvalidReplacementCar()
+    {
+        var reservation = Create().Value;
+
+        var result = reservation.ReplaceCar(99, newCategoryId: 44, Transmission.Automatic, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.InvalidReplacementCar, Assert.Single(result.Errors));
+        Assert.Equal(22, reservation.CarId);
+    }
+
+    [Fact]
+    public void ReplaceCar_WhenDifferentTransmission_ReturnsInvalidReplacementCar()
+    {
+        var reservation = Create().Value;
+
+        var result = reservation.ReplaceCar(99, 33, Transmission.Manual, actorId: 7, Now);
+
+        Assert.Equal(Errors.Reservations.InvalidReplacementCar, Assert.Single(result.Errors));
+        Assert.Equal(22, reservation.CarId);
+    }
+
+    [Fact]
+    public void ExtendTerm_FromLateReturn_SetsCarIssuedAndRecordsHistory()
+    {
+        var reservation = LateReturn();
+        var newEnd = EndAt.AddDays(1);
+
+        var result = reservation.ExtendTerm(newEnd, penaltyAmount: null, penaltyReason: null, actorId: 7, EndAt.AddHours(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.CarIssued, reservation.Status);
+        Assert.Equal(newEnd, reservation.EndAt);
+        Assert.Equal(0m, reservation.PenaltyAmount);
+        var extended = Assert.Single(reservation.History, entry => entry.Event == ReservationEvent.TermExtended);
+        Assert.Equal(ReservationStatus.LateReturn, extended.FromStatus);
+        Assert.Equal(ReservationStatus.CarIssued, extended.ToStatus);
+        Assert.Equal(EndAt, extended.OldEndAt);
+        Assert.Equal(newEnd, extended.NewEndAt);
+        Assert.Null(extended.PenaltyAmount);
+        Assert.Null(extended.PenaltyReason);
+    }
+
+    [Fact]
+    public void ExtendTerm_WithPenalty_AccumulatesAmountAndKeepsLatestReason()
+    {
+        var reservation = LateReturn();
+        var firstEnd = EndAt.AddDays(1);
+        Assert.False(reservation.ExtendTerm(
+            firstEnd, 50m, "  Late return  ", actorId: 7, EndAt.AddHours(1)).IsError);
+        Assert.False(reservation.MarkLate(actorId: 7, firstEnd.AddTicks(1)).IsError);
+
+        var secondEnd = firstEnd.AddDays(1);
+        var result = reservation.ExtendTerm(
+            secondEnd, 25m, "Still late", actorId: 7, firstEnd.AddHours(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(75m, reservation.PenaltyAmount);
+        Assert.Equal("Still late", reservation.PenaltyReason);
+        Assert.Equal(ReservationStatus.CarIssued, reservation.Status);
+        var last = reservation.History.Last(entry => entry.Event == ReservationEvent.TermExtended);
+        Assert.Equal(25m, last.PenaltyAmount);
+        Assert.Equal("Still late", last.PenaltyReason);
+    }
+
+    [Fact]
+    public void ExtendTerm_FromConfirmed_ReturnsCannotExtendTerm()
+    {
+        var reservation = Confirmed();
+
+        var result = reservation.ExtendTerm(EndAt.AddDays(1), null, null, actorId: 7, EndAt.AddHours(1));
+
+        Assert.Equal(Errors.Reservations.CannotExtendTerm, Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public void ExtendTerm_WhenNotLonger_ReturnsTermShorteningNotAllowed()
+    {
+        var reservation = LateReturn();
+
+        var result = reservation.ExtendTerm(EndAt, null, null, actorId: 7, EndAt.AddHours(1));
+
+        Assert.Equal(Errors.Reservations.TermShorteningNotAllowed, Assert.Single(result.Errors));
+        Assert.Equal(ReservationStatus.LateReturn, reservation.Status);
+    }
+
+    [Fact]
+    public void ExtendTerm_WhenNewEndInPast_ReturnsExtendedEndInPast()
+    {
+        var reservation = LateReturn();
+        var now = EndAt.AddDays(2);
+
+        var result = reservation.ExtendTerm(EndAt.AddDays(1), null, null, actorId: 7, now);
+
+        Assert.Equal(Errors.Reservations.ExtendedEndInPast, Assert.Single(result.Errors));
+        Assert.Equal(ReservationStatus.LateReturn, reservation.Status);
+    }
+
+    [Fact]
+    public void ExtendTerm_ThenMarkLateAgain_SucceedsAfterNewEnd()
+    {
+        var reservation = LateReturn();
+        var newEnd = EndAt.AddDays(1);
+        Assert.False(reservation.ExtendTerm(newEnd, null, null, actorId: 7, EndAt.AddHours(1)).IsError);
+
+        var result = reservation.MarkLate(actorId: 7, newEnd.AddTicks(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(ReservationStatus.LateReturn, reservation.Status);
+    }
+
     private static Reservation Confirmed()
     {
         var reservation = Create().Value;
         SetProperty(reservation, nameof(Reservation.TotalPrice), 10m);
         Assert.False(reservation.Pay(10m, actorId: 11, Now.AddMinutes(1)).IsError);
+        return reservation;
+    }
+
+    private static Reservation LateReturn()
+    {
+        var reservation = Confirmed();
+        Assert.False(reservation.Issue(mileage: 1, energyLevel: 50, note: null, actorId: 7, Now).IsError);
+        Assert.False(reservation.MarkLate(actorId: 7, EndAt.AddTicks(1)).IsError);
         return reservation;
     }
 
