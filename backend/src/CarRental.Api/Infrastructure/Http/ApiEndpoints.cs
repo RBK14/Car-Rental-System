@@ -81,6 +81,10 @@ internal static class ApiEndpoints
             .WithTags("Categories")
             .MapCategoryEndpoints();
 
+        admin.MapGroup(string.Empty)
+            .WithTags("Fleet lookups")
+            .MapFleetLookupAdminEndpoints();
+
         return app;
     }
 }
