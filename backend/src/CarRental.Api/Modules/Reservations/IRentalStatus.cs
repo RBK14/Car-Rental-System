@@ -7,12 +7,11 @@ namespace CarRental.Api.Modules.Reservations;
 internal interface IRentalStatus
 {
     /// <summary>
-    /// Derived status of each of the given cars at the current time, for the day window
-    /// <paramref name="from"/>..<paramref name="to"/>. Cars without a derived status are omitted.
+    /// Derived status of each of the given cars at the current time. "Today" is the business day in the configured
+    /// business time zone (<c>BusinessCalendar</c>), the same for every caller. Cars without a derived status are
+    /// omitted.
     /// </summary>
     /// <param name="carIds">Car ids to resolve. An empty collection returns an empty dictionary.</param>
-    /// <param name="from">Start of the day window (inclusive), as provided by the caller (usually the staff UI).</param>
-    /// <param name="to">End of the day window (exclusive), as provided by the caller.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <remarks>
     /// Priority when a car matches more than one rule: Late return, then Rented, then Reserved.
@@ -20,7 +19,7 @@ internal interface IRentalStatus
     /// <item>
     /// <description>
     /// Late return: a blocking rental of the car (<c>LateReturn</c>, or <c>CarIssued</c> with
-    /// <c>end_at ≤ now</c>).
+    /// <c>end_at ≤ now</c>). Unlike the reservation status <c>LateReturn</c>, it does not need to be marked by staff.
     /// </description>
     /// </item>
     /// <item>
@@ -29,14 +28,12 @@ internal interface IRentalStatus
     /// <item>
     /// <description>
     /// Reserved: a <c>PendingPayment</c> or <c>Confirmed</c> reservation with
-    /// <c>start_at &lt; to</c> and <c>end_at &gt; now</c> (in progress or starting today).
+    /// <c>start_at &lt; end of today</c> and <c>end_at &gt; now</c> (in progress or starting today).
     /// </description>
     /// </item>
     /// </list>
     /// </remarks>
     Task<IReadOnlyDictionary<long, RentalStatus>> GetAsync(
         IReadOnlyCollection<long> carIds,
-        DateTimeOffset from,
-        DateTimeOffset to,
         CancellationToken cancellationToken);
 }

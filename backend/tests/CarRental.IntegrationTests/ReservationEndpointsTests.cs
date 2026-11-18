@@ -219,7 +219,30 @@ public sealed class ReservationEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task Create_CarWithLateReturn_Returns409CarUnavailable()
+    public async Task Create_CarWithOverdueIssuedRental_Returns409CarStillRented()
+    {
+        using var customer = await SignInCustomerAsync();
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var overdueStart = new DateTimeOffset(2020, 1, 1, 10, 0, 0, TimeSpan.Zero);
+        await ReservationTestData.InsertReservationAsync(
+            factory,
+            car.Id,
+            car.CategoryId,
+            car.Transmission.ToString(),
+            overdueStart,
+            overdueStart.AddDays(2),
+            ReservationStatus.CarIssued);
+
+        var response = await customer.PostAsJsonAsync(
+            ReservationTestData.ReservationsUri,
+            ReservationTestData.NewCreateBody(car.Id, startAt, endAt));
+
+        await ReservationTestData.AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Reservations.CarStillRented");
+    }
+
+    [Fact]
+    public async Task Create_CarWithLateReturn_Returns409CarStillRented()
     {
         using var customer = await SignInCustomerAsync();
         var car = await ReservationTestData.InsertAvailableCarAsync(factory);
@@ -237,7 +260,7 @@ public sealed class ReservationEndpointsTests(CarRentalApiFactory factory)
             ReservationTestData.ReservationsUri,
             ReservationTestData.NewCreateBody(car.Id, startAt, endAt));
 
-        await ReservationTestData.AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Reservations.CarUnavailable");
+        await ReservationTestData.AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Reservations.CarStillRented");
     }
 
     [Fact]

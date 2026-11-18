@@ -191,7 +191,7 @@ internal sealed class Reservation
     /// </summary>
     public ErrorOr<Success> Cancel(long actorId, DateTimeOffset now)
     {
-        if (Status is not (ReservationStatus.PendingPayment or ReservationStatus.Confirmed))
+        if (!ReservationStatuses.BeforeIssue.Contains(Status))
         {
             return Errors.Reservations.CannotCancel;
         }
@@ -240,7 +240,7 @@ internal sealed class Reservation
         long actorId,
         DateTimeOffset now)
     {
-        if (Status is not (ReservationStatus.CarIssued or ReservationStatus.LateReturn))
+        if (!ReservationStatuses.InRental.Contains(Status))
         {
             return Errors.Reservations.CannotReturn;
         }
@@ -319,7 +319,7 @@ internal sealed class Reservation
         long actorId,
         DateTimeOffset now)
     {
-        if (Status is not (ReservationStatus.PendingPayment or ReservationStatus.Confirmed))
+        if (!ReservationStatuses.BeforeIssue.Contains(Status))
         {
             return Errors.Reservations.CannotReplaceCar;
         }

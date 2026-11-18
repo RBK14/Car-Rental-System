@@ -97,9 +97,11 @@ Modules/<Module>/
   - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "Service" after a return when
     `requiresService` is set; record mileage after a return),
   - `ICarAvailability`: Reservations → Catalog (cars free in a period),
-  - `IRentalStatus`: Reservations → Fleet (`GetAsync(carIds, from, to)` — derived Reserved / Rented / Late return for the
-    day window supplied by the caller; no default window. Reserved = pending/confirmed with `start_at < to` and
-    `end_at > now`; Rented = Car issued with `end_at > now`; Late return = blocking rental),
+  - `IRentalStatus`: Reservations → Fleet (`GetAsync(carIds)` — derived Reserved / Rented / Late return. "Today" is the
+    business day computed by the server in the `BusinessCalendar:TimeZone` zone (default `Europe/Warsaw`), never sent
+    by the client. Reserved = pending/confirmed with `start_at <` end of today and `end_at > now`; Rented = Car issued
+    with `end_at > now`; Late return = blocking rental, which differs from the reservation status `LateReturn`: it also
+    covers an overdue Car issued that staff have not marked late),
   - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance),
   - `ICustomerDirectory`: Identity → Reservations (customer ids matching a search phrase; contact details for staff lists and details).
 - Boundary rules are to be enforced by architecture tests (NetArchTest/ArchUnitNET) — not added yet.
@@ -216,16 +218,26 @@ Completed. Final states: Cancelled, No-show, Completed. "Paid" is not a status.
   it returns the reservation to Car issued (RB-31). Shortening the term and changing the stored rate are not allowed.
   Repeated extensions accumulate `penalty_amount`; `penalty_reason` keeps the latest reason (earlier reasons stay in
   history). The new end must also be later than now (`ExtendedEndInPast`).
-- RB-26/27: a car is blocked while it has a **blocking rental** — Late return, or Car issued with `end_at <= now`
-  (overdue, not yet marked late). Issue and replacement are refused for that car; `GET /api/staff/conflicts` lists
-  pending/confirmed reservations whose car is blocked, and replacement-car suggestions exclude blocked cars.
+- RB-26/27: status sets live in `Domain/ReservationStatuses` (`Active` = the `EXCLUDE` set, `BeforeIssue`, `InRental`);
+  do not repeat status lists in queries. Two rules:
+  - **Rental in progress** (RB-26, `InRental`: Car issued or Late return, regardless of the term) refuses issue of
+    another reservation of the car (`Reservations.CarStillRented`).
+  - **Blocking rental** (RB-27, `BlockingRentals.BlocksCar`) — Late return, or Car issued with `end_at <= now` (overdue,
+    not yet marked late). It refuses creating a reservation and replacing the car (`Reservations.CarStillRented`) and
+    makes later reservations of the car conflicts; replacement-car suggestions exclude blocked cars.
+  - `Reservations.CarUnavailable` means only a car staff set Unavailable/Retired, or a category/transmission change
+    during booking.
+  - `GET /api/staff/conflicts` lists pending/confirmed reservations that cannot get their car, with `kind`:
+    `BlockingRental` (with `blockingRental`), `CarUnavailable` (with `unavailableReason`) or `CarRetired`. A reservation
+    matching several kinds appears once, as `BlockingRental`. Changing a car's status is allowed with reservations;
+    they show up as conflicts.
 - RB-30: a rental can be completed with a non-zero balance (the outstanding amount is visible in the API).
 - RB-19: every state change of a reservation and its car is transactional and records the initiator and time in history.
 - RB-18: an administrator has all staff rights plus the price list (rates per category), dictionaries, accounts and
   roles.
-- Staff dashboard (`GET /api/staff/dashboard`): required `from`/`to` day window from the frontend (max 48 h) and optional
-  `limit` (default 10) for short lists. Sections: today's pickups (pending/confirmed with `start_at` in the window),
-  today's returns (issued/late with `end_at` in the window), active rentals, fleet snapshot (non-retired cars; priority
+- Staff dashboard (`GET /api/staff/dashboard`): optional `limit` (default 10) for short lists; "today" is the server's
+  business day (`BusinessCalendar`, setting `BusinessCalendar:TimeZone`, validated at startup). Sections: today's
+  pickups (pending/confirmed with `start_at` today), today's returns (issued/late with `end_at` today), active rentals, fleet snapshot (non-retired cars; priority
   Late return → Rented → Unavailable → Reserved → Available; `inService` counts Unavailable with reason "Service"), and
   attention (late returns, conflicts, pending payments, outstanding balances). Counts:
   `GET /api/staff/reservations/counts` uses the same search/term filters as the list. Upcoming reservations of a car:

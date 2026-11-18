@@ -1,5 +1,6 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Fleet;
+using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Identity;
 using CarRental.Api.Modules.Reservations.Domain;
 using CarRental.Api.Modules.Reservations.Management;
@@ -9,20 +10,24 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Api.Modules.Reservations.Replacement;
 
 /// <summary>
-/// Shared reads for pending/confirmed reservations whose car is blocked by a late or overdue rental (RB-27).
+/// Shared reads for pending/confirmed reservations that cannot get their car (RB-27): the car is blocked by a late or
+/// overdue rental, or it is Unavailable or Retired.
 /// </summary>
 internal static class ReservationConflictQueries
 {
     /// <summary>
     /// All conflicts, ordered by start time.
     /// </summary>
-    public static Task<IReadOnlyList<ReservationConflictItem>> ListAsync(
+    public static async Task<IReadOnlyList<ReservationConflictItem>> ListAsync(
         AppDbContext dbContext,
         ICarCatalog cars,
         ICustomerDirectory customers,
         DateTimeOffset now,
-        CancellationToken cancellationToken) =>
-        ListAsync(dbContext, cars, customers, now, limit: null, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var (_, items) = await ListWithCountAsync(dbContext, cars, customers, now, limit: null, cancellationToken);
+        return items;
+    }
 
     /// <summary>
     /// Conflicts with an optional item limit, and the total count before the limit.
@@ -32,52 +37,19 @@ internal static class ReservationConflictQueries
         ICarCatalog cars,
         ICustomerDirectory customers,
         DateTimeOffset now,
-        int limit,
-        CancellationToken cancellationToken)
-    {
-        var items = await ListAsync(dbContext, cars, customers, now, limit, cancellationToken);
-        var count = await CountAsync(dbContext, now, cancellationToken);
-        return (count, items);
-    }
-
-    private static async Task<int> CountAsync(
-        AppDbContext dbContext,
-        DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        var blocksCar = BlockingRentals.BlocksCar(now);
-
-        return await (
-            from reservation in dbContext.Reservations.AsNoTracking()
-            where reservation.Status == ReservationStatus.PendingPayment
-                || reservation.Status == ReservationStatus.Confirmed
-            from blocking in dbContext.Reservations.AsNoTracking().Where(blocksCar)
-            where blocking.CarId == reservation.CarId
-                && blocking.Id != reservation.Id
-                && reservation.StartAt >= blocking.EndAt
-            select reservation.Id).CountAsync(cancellationToken);
-    }
-
-    private static async Task<IReadOnlyList<ReservationConflictItem>> ListAsync(
-        AppDbContext dbContext,
-        ICarCatalog cars,
-        ICustomerDirectory customers,
-        DateTimeOffset now,
         int? limit,
         CancellationToken cancellationToken)
     {
-        var blocksCar = BlockingRentals.BlocksCar(now);
+        var nowUtc = now.ToUniversalTime();
+        var blocksCar = BlockingRentals.BlocksCar(nowUtc);
 
-        var query =
-            from reservation in dbContext.Reservations.AsNoTracking()
-            where reservation.Status == ReservationStatus.PendingPayment
-                || reservation.Status == ReservationStatus.Confirmed
+        var blocked = await (
+            from reservation in dbContext.Reservations.AsNoTracking().Where(ReservationStatuses.IsBeforeIssue)
             from blocking in dbContext.Reservations.AsNoTracking().Where(blocksCar)
             where blocking.CarId == reservation.CarId
                 && blocking.Id != reservation.Id
                 && reservation.StartAt >= blocking.EndAt
             join car in cars.Cars on reservation.CarId equals car.Id
-            orderby reservation.StartAt
             select new ConflictRow
             {
                 Id = reservation.Id,
@@ -91,21 +63,40 @@ internal static class ReservationConflictQueries
                 BlockingNumber = blocking.Number,
                 BlockingStatus = blocking.Status,
                 BlockingEndAt = blocking.EndAt,
-            };
+            }).ToListAsync(cancellationToken);
 
-        if (limit is { } take)
-        {
-            query = query.Take(take);
-        }
+        var outOfService = await (
+            from reservation in dbContext.Reservations.AsNoTracking().Where(ReservationStatuses.IsBeforeIssue)
+            join car in cars.Cars on reservation.CarId equals car.Id
+            where reservation.EndAt > nowUtc && car.Status != CarStatus.Available
+            select new ConflictRow
+            {
+                Id = reservation.Id,
+                Number = reservation.Number,
+                Status = reservation.Status,
+                StartAt = reservation.StartAt,
+                EndAt = reservation.EndAt,
+                CustomerId = reservation.CustomerId,
+                Car = car,
+            }).ToListAsync(cancellationToken);
 
-        var rows = await query.ToListAsync(cancellationToken);
+        // A reservation matching both sources is reported once, as a blocking rental.
+        var merged = blocked
+            .GroupBy(row => row.Id)
+            .Select(group => group.OrderBy(row => row.BlockingEndAt).First())
+            .Concat(outOfService.Where(row => blocked.All(other => other.Id != row.Id)))
+            .OrderBy(row => row.StartAt)
+            .ThenBy(row => row.Id)
+            .ToList();
+
+        var page = limit is { } take ? merged.Take(take).ToList() : merged;
 
         var contacts = (await customers.ListAsync(
-                rows.Select(row => row.CustomerId).Distinct().ToArray(),
+                page.Select(row => row.CustomerId).Distinct().ToArray(),
                 cancellationToken))
             .ToDictionary(contact => contact.Id);
 
-        return rows.Select(row =>
+        IReadOnlyList<ReservationConflictItem> items = page.Select(row =>
         {
             var customer = contacts.TryGetValue(row.CustomerId, out var contact)
                 ? StaffReservationQueries.ToCustomer(contact)
@@ -119,12 +110,14 @@ internal static class ReservationConflictQueries
                 row.EndAt,
                 customer,
                 StaffReservationQueries.ToCar(row.Car),
-                new BlockingRental(
-                    row.BlockingId,
-                    row.BlockingNumber,
-                    row.BlockingStatus,
-                    row.BlockingEndAt));
+                row.Kind,
+                row.BlockingId is { } blockingId
+                    ? new BlockingRental(blockingId, row.BlockingNumber!, row.BlockingStatus!.Value, row.BlockingEndAt!.Value)
+                    : null,
+                row.Kind == ReservationConflictKind.CarUnavailable ? row.Car.UnavailableReason : null);
         }).ToList();
+
+        return (merged.Count, items);
     }
 
     private sealed class ConflictRow
@@ -143,12 +136,17 @@ internal static class ReservationConflictQueries
 
         public CatalogCar Car { get; init; } = null!;
 
-        public long BlockingId { get; init; }
+        public long? BlockingId { get; init; }
 
-        public string BlockingNumber { get; init; } = string.Empty;
+        public string? BlockingNumber { get; init; }
 
-        public ReservationStatus BlockingStatus { get; init; }
+        public ReservationStatus? BlockingStatus { get; init; }
 
-        public DateTimeOffset BlockingEndAt { get; init; }
+        public DateTimeOffset? BlockingEndAt { get; init; }
+
+        public ReservationConflictKind Kind =>
+            BlockingId is not null ? ReservationConflictKind.BlockingRental
+            : Car.Status == CarStatus.Retired ? ReservationConflictKind.CarRetired
+            : ReservationConflictKind.CarUnavailable;
     }
 }

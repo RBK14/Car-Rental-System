@@ -37,6 +37,7 @@ internal static class CreateReservation
             .ProducesErrors(
                 Errors.Reservations.CarNotFound,
                 Errors.Reservations.CarUnavailable,
+                Errors.Reservations.CarStillRented,
                 Errors.Reservations.StartInPast,
                 Errors.Reservations.Overlap);
 
@@ -60,16 +61,15 @@ internal static class CreateReservation
             return Errors.Reservations.CarUnavailable.ToProblem();
         }
 
-        var hasLateReturn = await dbContext.Reservations.AsNoTracking()
-            .AnyAsync(
-                reservation => reservation.CarId == carId && reservation.Status == ReservationStatus.LateReturn,
-                cancellationToken);
-        if (hasLateReturn)
+        var now = timeProvider.GetUtcNow();
+        var blocked = await dbContext.Reservations.AsNoTracking()
+            .Where(BlockingRentals.BlocksCar(now))
+            .AnyAsync(reservation => reservation.CarId == carId, cancellationToken);
+        if (blocked)
         {
-            return Errors.Reservations.CarUnavailable.ToProblem();
+            return Errors.Reservations.CarStillRented.ToProblem();
         }
 
-        var now = timeProvider.GetUtcNow();
         var customerId = principal.GetUserId();
         var sequence = await dbContext.Database.SqlQueryRaw<long>(
                 $"SELECT nextval('{ReservationsSchema.Name}.{ReservationsModelConfiguration.NumberSequence}') AS \"Value\"")

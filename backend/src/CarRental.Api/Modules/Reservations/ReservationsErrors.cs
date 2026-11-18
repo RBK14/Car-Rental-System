@@ -101,7 +101,7 @@ internal static partial class Errors
 
         public static readonly Error CarStillRented = Error.Conflict(
             "Reservations.CarStillRented",
-            "The car cannot be issued while another rental of it is still active.");
+            "The car has an active rental that blocks it.");
 
         public static readonly Error InvalidReturnMileage = Error.Conflict(
             "Reservations.InvalidReturnMileage",
@@ -138,14 +138,6 @@ internal static partial class Errors
         public static readonly Error InvalidDateRange = Error.Validation(
             "Reservations.InvalidDateRange",
             "The filter end must be later than the filter start.");
-
-        public static readonly Error DateRangeRequired = Error.Validation(
-            "Reservations.DateRangeRequired",
-            "Both from and to are required.");
-
-        public static readonly Error DateRangeTooLong = Error.Validation(
-            "Reservations.DateRangeTooLong",
-            "The date range must be at most 48 hours.");
 
         public static readonly Error InvalidLimit = Error.Validation(
             "Reservations.InvalidLimit",

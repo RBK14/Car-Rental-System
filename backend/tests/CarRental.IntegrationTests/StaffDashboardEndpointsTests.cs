@@ -25,9 +25,8 @@ public sealed class StaffDashboardEndpointsTests(CarRentalApiFactory factory)
     public async Task Dashboard_WithoutSession_Returns401()
     {
         using var client = CreateClient();
-        var day = new DateTimeOffset(2041, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        var response = await client.GetAsync(DashboardUri(day, day.AddDays(1)));
+        var response = await client.GetAsync(DashboardUri());
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -37,43 +36,18 @@ public sealed class StaffDashboardEndpointsTests(CarRentalApiFactory factory)
     {
         using var client = CreateClient();
         await TestUsers.SignInAsync(client, factory.Services, Roles.Customer);
-        var day = new DateTimeOffset(2041, 1, 2, 0, 0, 0, TimeSpan.Zero);
 
-        var response = await client.GetAsync(DashboardUri(day, day.AddDays(1)));
+        var response = await client.GetAsync(DashboardUri());
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Dashboard_MissingFrom_Returns400DateRangeRequired()
-    {
-        using var staff = await SignInStaffAsync();
-        var to = Uri.EscapeDataString(new DateTimeOffset(2041, 1, 3, 0, 0, 0, TimeSpan.Zero).ToString("O"));
-
-        var response = await staff.GetAsync(
-            new Uri($"{ApiEndpoints.StaffPrefix}/dashboard?to={to}", UriKind.Relative));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Dashboard_RangeOver48Hours_Returns400DateRangeTooLong()
-    {
-        using var staff = await SignInStaffAsync();
-        var from = new DateTimeOffset(2041, 1, 4, 0, 0, 0, TimeSpan.Zero);
-
-        var response = await staff.GetAsync(DashboardUri(from, from.AddHours(49)));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
     public async Task Dashboard_LimitOutOfRange_Returns400InvalidLimit()
     {
         using var staff = await SignInStaffAsync();
-        var day = new DateTimeOffset(2041, 1, 5, 0, 0, 0, TimeSpan.Zero);
 
-        var response = await staff.GetAsync(DashboardUri(day, day.AddDays(1), limit: 0));
+        var response = await staff.GetAsync(DashboardUri(0));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -101,7 +75,7 @@ public sealed class StaffDashboardEndpointsTests(CarRentalApiFactory factory)
             factory, lateCar.Id, lateCar.CategoryId, lateCar.Transmission.ToString(),
             day.AddDays(-5), day.AddHours(-2), ReservationStatus.LateReturn);
 
-        var response = await staff.GetAsync(DashboardUri(day, day.AddDays(1), limit: 5));
+        var response = await staff.GetAsync(DashboardUri(5));
 
         response.EnsureSuccessStatusCode();
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -136,7 +110,7 @@ public sealed class StaffDashboardEndpointsTests(CarRentalApiFactory factory)
                 day.AddHours(10 + index), day.AddHours(10 + index).AddDays(1), ReservationStatus.PendingPayment);
         }
 
-        var response = await staff.GetAsync(DashboardUri(day, day.AddDays(1), limit: 1));
+        var response = await staff.GetAsync(DashboardUri(1));
 
         response.EnsureSuccessStatusCode();
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -148,18 +122,8 @@ public sealed class StaffDashboardEndpointsTests(CarRentalApiFactory factory)
                 .GetArrayLength());
     }
 
-    private static Uri DashboardUri(DateTimeOffset from, DateTimeOffset to, int? limit = null)
-    {
-        var uri = $"{ApiEndpoints.StaffPrefix}/dashboard"
-            + $"?from={Uri.EscapeDataString(from.ToString("O"))}"
-            + $"&to={Uri.EscapeDataString(to.ToString("O"))}";
-        if (limit is { } value)
-        {
-            uri += $"&limit={value}";
-        }
-
-        return new Uri(uri, UriKind.Relative);
-    }
+    private static Uri DashboardUri(int? limit = null) =>
+        new($"{ApiEndpoints.StaffPrefix}/dashboard" + (limit is { } value ? $"?limit={value}" : string.Empty), UriKind.Relative);
 
     private async Task<HttpClient> SignInStaffAsync(WebApplicationFactory<Program>? timed = null)
     {

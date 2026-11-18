@@ -76,11 +76,9 @@ internal static class IssueCar
                     .ToListAsync(attemptCancellationToken);
 
                 var stillRented = await dbContext.Reservations.AsNoTracking()
+                    .Where(ReservationStatuses.IsInRental)
                     .AnyAsync(
-                        existing => existing.CarId == reservation.CarId
-                            && existing.Id != reservation.Id
-                            && (existing.Status == ReservationStatus.CarIssued
-                                || existing.Status == ReservationStatus.LateReturn),
+                        existing => existing.CarId == reservation.CarId && existing.Id != reservation.Id,
                         attemptCancellationToken);
                 if (stillRented)
                 {

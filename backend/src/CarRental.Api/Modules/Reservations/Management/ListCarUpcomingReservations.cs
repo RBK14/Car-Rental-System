@@ -33,12 +33,8 @@ internal static class ListCarUpcomingReservations
         }
 
         var rows = await dbContext.Reservations.AsNoTracking()
-            .Where(reservation =>
-                reservation.CarId == id
-                && (reservation.Status == ReservationStatus.PendingPayment
-                    || reservation.Status == ReservationStatus.Confirmed
-                    || reservation.Status == ReservationStatus.CarIssued
-                    || reservation.Status == ReservationStatus.LateReturn))
+            .Where(reservation => reservation.CarId == id)
+            .Where(ReservationStatuses.IsActive)
             .OrderBy(reservation => reservation.StartAt)
             .ThenBy(reservation => reservation.Id)
             .Select(reservation => new
