@@ -135,9 +135,34 @@ public sealed class StaffReservationEndpointsTests(CarRentalApiFactory factory)
         Assert.Equal("Piotr", body.RootElement.GetProperty("customer").GetProperty("firstName").GetString());
         Assert.Equal(customer.PhoneNumber, body.RootElement.GetProperty("customer").GetProperty("phoneNumber").GetString());
         Assert.Equal(car.Id, body.RootElement.GetProperty("car").GetProperty("id").GetInt64());
+        Assert.Equal(0, body.RootElement.GetProperty("car").GetProperty("mileage").GetInt32());
         Assert.True(body.RootElement.GetProperty("payments").GetArrayLength() >= 0);
         Assert.True(body.RootElement.GetProperty("history").GetArrayLength() >= 0);
         Assert.Equal(258m, body.RootElement.GetProperty("balance").GetDecimal());
+    }
+
+    [Fact]
+    public async Task Get_IncludesCurrentCarMileage()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var entity = await dbContext.Cars.SingleAsync(existing => existing.Id == car.Id);
+            entity.RecordMileage(42_000);
+            await dbContext.SaveChangesAsync();
+        }
+
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(), startAt, endAt, ReservationStatus.Confirmed);
+
+        using var staff = await SignInStaffAsync();
+        var response = await staff.GetAsync(DetailsUri(reservationId));
+
+        response.EnsureSuccessStatusCode();
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(42_000, body.RootElement.GetProperty("car").GetProperty("mileage").GetInt32());
     }
 
     [Fact]
