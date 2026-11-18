@@ -1048,6 +1048,56 @@
         ]
       }
     },
+    "/api/staff/cars/{id}/upcoming-reservations": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "ListCarUpcomingReservations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CarUpcomingReservationItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.CarNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/staff/categories": {
       "get": {
         "tags": [
@@ -1160,6 +1210,66 @@
           },
           "400": {
             "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort, Reservations.SearchTooLong, Reservations.InvalidStatus, Reservations.InvalidDateRange.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/staff/reservations/counts": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "CountStaffReservations",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffReservationCounts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Error codes: Reservations.SearchTooLong, Reservations.InvalidDateRange.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1456,7 +1566,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HandoverProtocolRequest"
+                "$ref": "#/components/schemas/ReturnCarRequest"
               }
             }
           },
@@ -1464,7 +1574,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Reservations.MileageRequired, Reservations.InvalidMileage, Reservations.EnergyLevelRequired, Reservations.InvalidEnergyLevel, Reservations.NoteTooLong.",
+            "description": "Bad Request. Error codes: Reservations.MileageRequired, Reservations.InvalidMileage, Reservations.EnergyLevelRequired, Reservations.InvalidEnergyLevel, Reservations.NoteTooLong, Fleet.UnavailableReasonRequired, Fleet.UnavailableReasonTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1855,6 +1965,72 @@
                   "items": {
                     "$ref": "#/components/schemas/ReservationConflictItem"
                   }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/staff/dashboard": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "GetStaffDashboard",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffDashboardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Error codes: Reservations.DateRangeRequired, Reservations.InvalidDateRange, Reservations.DateRangeTooLong, Reservations.InvalidLimit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -3205,6 +3381,44 @@
           "Retired"
         ]
       },
+      "CarUpcomingReservationItem": {
+        "required": [
+          "id",
+          "number",
+          "status",
+          "startAt",
+          "endAt",
+          "customer"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/StaffReservationCustomer"
+          }
+        }
+      },
       "CategoryLookupResponse": {
         "required": [
           "id",
@@ -4424,6 +4638,44 @@
           "NoShow"
         ]
       },
+      "ReturnCarRequest": {
+        "required": [
+          "mileage",
+          "energyLevel",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "mileage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "energyLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requiresService": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "SaveCarRequest": {
         "required": [
           "registrationNumber",
@@ -4519,6 +4771,172 @@
           }
         }
       },
+      "StaffDashboardAttention": {
+        "required": [
+          "lateReturns",
+          "conflicts",
+          "pendingPayments",
+          "outstandingBalances"
+        ],
+        "type": "object",
+        "properties": {
+          "lateReturns": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          },
+          "conflicts": {
+            "$ref": "#/components/schemas/StaffDashboardConflictSection"
+          },
+          "pendingPayments": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          },
+          "outstandingBalances": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          }
+        }
+      },
+      "StaffDashboardConflictSection": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationConflictItem"
+            }
+          }
+        }
+      },
+      "StaffDashboardFleet": {
+        "required": [
+          "total",
+          "available",
+          "reserved",
+          "rented",
+          "lateReturn",
+          "unavailable",
+          "inService"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "available": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reserved": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rented": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lateReturn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unavailable": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "inService": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "StaffDashboardResponse": {
+        "required": [
+          "pickups",
+          "returns",
+          "activeRentals",
+          "fleet",
+          "attention"
+        ],
+        "type": "object",
+        "properties": {
+          "pickups": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          },
+          "returns": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          },
+          "activeRentals": {
+            "$ref": "#/components/schemas/StaffDashboardSection"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/StaffDashboardFleet"
+          },
+          "attention": {
+            "$ref": "#/components/schemas/StaffDashboardAttention"
+          }
+        }
+      },
+      "StaffDashboardSection": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffReservationListItem"
+            }
+          }
+        }
+      },
       "StaffHandoverProtocolItem": {
         "required": [
           "id",
@@ -4608,6 +5026,60 @@
           }
         }
       },
+      "StaffReservationCarDetails": {
+        "required": [
+          "id",
+          "registrationNumber",
+          "make",
+          "model",
+          "categoryId",
+          "category",
+          "transmission",
+          "mileage"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "categoryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "category": {
+            "type": "string"
+          },
+          "transmission": {
+            "$ref": "#/components/schemas/Transmission"
+          },
+          "mileage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "StaffReservationCarSummary": {
         "required": [
           "id",
@@ -4650,6 +5122,103 @@
           },
           "transmission": {
             "$ref": "#/components/schemas/Transmission"
+          }
+        }
+      },
+      "StaffReservationCounts": {
+        "required": [
+          "all",
+          "pendingPayment",
+          "confirmed",
+          "carIssued",
+          "lateReturn",
+          "completed",
+          "cancelled",
+          "noShow",
+          "toIssue",
+          "toReturn"
+        ],
+        "type": "object",
+        "properties": {
+          "all": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pendingPayment": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "confirmed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "carIssued": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lateReturn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "completed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cancelled": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "noShow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "toIssue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "toReturn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4793,7 +5362,7 @@
             "$ref": "#/components/schemas/StaffReservationCustomer"
           },
           "car": {
-            "$ref": "#/components/schemas/StaffReservationCarSummary"
+            "$ref": "#/components/schemas/StaffReservationCarDetails"
           },
           "payments": {
             "type": "array",

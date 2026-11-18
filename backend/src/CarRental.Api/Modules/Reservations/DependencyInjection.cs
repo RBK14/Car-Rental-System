@@ -10,6 +10,7 @@ internal static class DependencyInjection
     public static IServiceCollection AddReservations(this IServiceCollection services)
     {
         services.AddScoped<ICustomerReservations, CustomerReservations>();
+        services.AddScoped<IRentalStatus, RentalStatuses>();
         services.AddSingleton<IPaymentGateway, SimulatedPaymentGateway>();
 
         return services;

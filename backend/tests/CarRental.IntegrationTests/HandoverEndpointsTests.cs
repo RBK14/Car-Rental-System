@@ -128,6 +128,60 @@ public sealed class HandoverEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Fact]
+    public async Task Return_WithRequiresService_MarksCarUnavailableForService()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(), startAt, endAt, ReservationStatus.Confirmed);
+
+        using var staff = await SignInStaffAsync();
+        (await staff.PostAsJsonAsync(IssueUri(reservationId), new { mileage = 100, energyLevel = 80 })).EnsureSuccessStatusCode();
+
+        var response = await staff.PostAsJsonAsync(
+            ReturnUri(reservationId),
+            new { mileage = 150, energyLevel = 40, requiresService = true, note = "Brake noise" });
+
+        response.EnsureSuccessStatusCode();
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var updated = await dbContext.Cars.AsNoTracking().SingleAsync(existing => existing.Id == car.Id);
+        Assert.Equal(CarStatus.Unavailable, updated.Status);
+        Assert.Equal("Service", updated.UnavailableReason);
+        var history = await dbContext.CarStatusHistory.AsNoTracking()
+            .Where(entry => entry.CarId == car.Id)
+            .OrderByDescending(entry => entry.ChangedAt)
+            .FirstAsync();
+        Assert.Equal(CarStatus.Unavailable, history.ToStatus);
+        Assert.Equal("Service", history.Reason);
+    }
+
+    [Fact]
+    public async Task Return_WithoutRequiresService_LeavesCarAvailable()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(), startAt, endAt, ReservationStatus.Confirmed);
+
+        using var staff = await SignInStaffAsync();
+        (await staff.PostAsJsonAsync(IssueUri(reservationId), new { mileage = 100, energyLevel = 80 })).EnsureSuccessStatusCode();
+
+        var response = await staff.PostAsJsonAsync(
+            ReturnUri(reservationId),
+            new { mileage = 120, energyLevel = 50, requiresService = false });
+
+        response.EnsureSuccessStatusCode();
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var updated = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Cars.AsNoTracking()
+            .SingleAsync(existing => existing.Id == car.Id);
+        Assert.Equal(CarStatus.Available, updated.Status);
+        Assert.Null(updated.UnavailableReason);
+    }
+
+    [Fact]
     public async Task MarkLate_AfterEndAt_SetsLateReturn()
     {
         var startAt = new DateTimeOffset(2030, 6, 1, 10, 0, 0, TimeSpan.Zero);

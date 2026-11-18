@@ -2,7 +2,6 @@ using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Fleet;
 using CarRental.Api.Modules.Identity;
 using CarRental.Api.SharedKernel.Paging;
-using CarRental.Api.SharedKernel.Persistence;
 using CarRental.Api.SharedKernel.Validation;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -40,32 +39,16 @@ internal static class ListStaffReservations
         ICustomerDirectory customers,
         CancellationToken cancellationToken)
     {
-        var reservations = dbContext.Reservations.AsNoTracking();
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var pattern = LikePattern.Contains(query.Search);
-            var matchingCustomers = customers.FindMatchingIds(query.Search);
-            reservations = reservations.Where(reservation =>
-                EF.Functions.ILike(reservation.Number, pattern, LikePattern.EscapeCharacter)
-                || matchingCustomers.Contains(reservation.CustomerId));
-        }
+        var reservations = StaffReservationFilters.Apply(
+            dbContext.Reservations.AsNoTracking(),
+            customers,
+            query.Search,
+            query.From,
+            query.To);
 
         if (query.Status is { } status)
         {
             reservations = reservations.Where(reservation => reservation.Status == status);
-        }
-
-        if (query.From is { } from)
-        {
-            var fromUtc = from.ToUniversalTime();
-            reservations = reservations.Where(reservation => reservation.EndAt > fromUtc);
-        }
-
-        if (query.To is { } to)
-        {
-            var toUtc = to.ToUniversalTime();
-            reservations = reservations.Where(reservation => reservation.StartAt < toUtc);
         }
 
         var page = await StaffReservationQueries.ToRows(reservations, cars.Cars)

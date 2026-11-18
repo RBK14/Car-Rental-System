@@ -92,10 +92,14 @@ Modules/<Module>/
 - Names describe the responsibility, without `Query`/`Command` suffixes. Reads start with `Get`/`Find`/`List`
   (e.g. `FindAvailableCars`), changes are verbs (e.g. `MarkUnavailable`).
 - Agreed interfaces (provider → consumer):
-  - `ICarCatalog`: Fleet → Catalog, Reservations (cars, makes, categories, rates, equipment; car counts per category; read only),
-  - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "service" after a return; record mileage after a return),
+  - `ICarCatalog`: Fleet → Catalog, Reservations (cars with mileage and unavailable reason, makes, categories, rates,
+    equipment; car counts per category; read only),
+  - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "Service" after a return when
+    `requiresService` is set; record mileage after a return),
   - `ICarAvailability`: Reservations → Catalog (cars free in a period),
-  - `IRentalStatus`: Reservations → Fleet (derived status: Reserved, Rented, Late return),
+  - `IRentalStatus`: Reservations → Fleet (`GetAsync(carIds, from, to)` — derived Reserved / Rented / Late return for the
+    day window supplied by the caller; no default window. Reserved = pending/confirmed with `start_at < to` and
+    `end_at > now`; Rented = Car issued with `end_at > now`; Late return = blocking rental),
   - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance),
   - `ICustomerDirectory`: Identity → Reservations (customer ids matching a search phrase; contact details for staff lists and details).
 - Boundary rules are to be enforced by architecture tests (NetArchTest/ArchUnitNET) — not added yet.
@@ -219,6 +223,14 @@ Completed. Final states: Cancelled, No-show, Completed. "Paid" is not a status.
 - RB-19: every state change of a reservation and its car is transactional and records the initiator and time in history.
 - RB-18: an administrator has all staff rights plus the price list (rates per category), dictionaries, accounts and
   roles.
+- Staff dashboard (`GET /api/staff/dashboard`): required `from`/`to` day window from the frontend (max 48 h) and optional
+  `limit` (default 10) for short lists. Sections: today's pickups (pending/confirmed with `start_at` in the window),
+  today's returns (issued/late with `end_at` in the window), active rentals, fleet snapshot (non-retired cars; priority
+  Late return → Rented → Unavailable → Reserved → Available; `inService` counts Unavailable with reason "Service"), and
+  attention (late returns, conflicts, pending payments, outstanding balances). Counts:
+  `GET /api/staff/reservations/counts` uses the same search/term filters as the list. Upcoming reservations of a car:
+  `GET /api/staff/cars/{id}/upcoming-reservations`. Staff reservation details expose `car.mileage`. Return accepts
+  `requiresService` and marks the car Unavailable with reason "Service" through `ICarUsage` (no new DB column).
 
 Out of MVP scope (do not implement without a decision): multiple locations, add-on services, category upgrades,
 deposits/mileage limits, e-mails and notifications, PDF/CSV, e-mail confirmation, reservations created by staff, rate

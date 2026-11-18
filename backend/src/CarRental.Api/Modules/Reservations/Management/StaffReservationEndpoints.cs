@@ -13,6 +13,7 @@ internal static class StaffReservationEndpoints
         ArgumentNullException.ThrowIfNull(group);
 
         ListStaffReservations.Map(group);
+        CountStaffReservations.Map(group);
         GetStaffReservation.Map(group);
         UpdateReservationNotes.Map(group);
         CancelStaffReservation.Map(group);
