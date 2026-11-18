@@ -20,7 +20,7 @@ namespace CarRental.IntegrationTests;
 [Collection(ApiTestGroup.Name)]
 public sealed class CustomerReservationEndpointsTests(CarRentalApiFactory factory)
 {
-    private static readonly Uri MineUri = new($"{ApiEndpoints.ReservationsPrefix}/mine", UriKind.Relative);
+    private static readonly Uri MineUri = new($"{ApiEndpoints.CustomerReservationsPrefix}/mine", UriKind.Relative);
 
     [Fact]
     public async Task ListMine_WithoutSession_Returns401()
@@ -289,13 +289,13 @@ public sealed class CustomerReservationEndpointsTests(CarRentalApiFactory factor
     }
 
     private static Uri DetailsUri(long id) =>
-        new($"{ApiEndpoints.ReservationsPrefix}/{id}", UriKind.Relative);
+        new($"{ApiEndpoints.CustomerReservationsPrefix}/{id}", UriKind.Relative);
 
     private static Uri PayUri(long id) =>
-        new($"{ApiEndpoints.ReservationsPrefix}/{id}/pay", UriKind.Relative);
+        new($"{ApiEndpoints.CustomerReservationsPrefix}/{id}/pay", UriKind.Relative);
 
     private static Uri CancelUri(long id) =>
-        new($"{ApiEndpoints.ReservationsPrefix}/{id}/cancel", UriKind.Relative);
+        new($"{ApiEndpoints.CustomerReservationsPrefix}/{id}/cancel", UriKind.Relative);
 
     private async Task<HttpClient> SignInCustomerAsync()
     {

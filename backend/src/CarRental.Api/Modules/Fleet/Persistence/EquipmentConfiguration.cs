@@ -11,7 +11,8 @@ internal sealed class EquipmentConfiguration : IEntityTypeConfiguration<Equipmen
     {
         builder.ToTable("equipment", FleetSchema.Name);
 
-        builder.Property(e => e.Name).HasMaxLength(100);
-        builder.HasIndex(e => e.Name).IsUnique();
+        builder.Property(e => e.Name).HasMaxLength(Equipment.NameMaxLength);
+        // Unique case-insensitive index on lower(name) is created in SQL in the migration
+        // (EF cannot express an expression index without a computed column).
     }
 }

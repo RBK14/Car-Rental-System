@@ -38,4 +38,20 @@ internal sealed class CarCatalog(AppDbContext dbContext) : ICarCatalog
 
     public Task<CatalogCar?> FindAsync(long carId, CancellationToken cancellationToken) =>
         Cars.FirstOrDefaultAsync(car => car.Id == carId, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<long, int>> GetCarCountsByCategoryAsync(
+        IReadOnlyCollection<long> categoryIds,
+        CancellationToken cancellationToken)
+    {
+        if (categoryIds.Count == 0)
+        {
+            return new Dictionary<long, int>();
+        }
+
+        return await dbContext.Cars.AsNoTracking()
+            .Where(car => categoryIds.Contains(car.CategoryId))
+            .GroupBy(car => car.CategoryId)
+            .Select(group => new { CategoryId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(row => row.CategoryId, row => row.Count, cancellationToken);
+    }
 }

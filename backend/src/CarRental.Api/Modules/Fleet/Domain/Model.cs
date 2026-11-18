@@ -5,6 +5,8 @@ namespace CarRental.Api.Modules.Fleet.Domain;
 /// </summary>
 internal sealed class Model
 {
+    public const int NameMaxLength = 100;
+
     public Model(long makeId, string name)
     {
         MakeId = makeId;
@@ -22,4 +24,10 @@ internal sealed class Model
     public Make Make { get; private set; } = null!;
 
     public string Name { get; private set; } = null!;
+
+    /// <summary>
+    /// Changes the display name. The make stays as set at creation. Uniqueness within the make is enforced by the
+    /// database (case-insensitive).
+    /// </summary>
+    public void Rename(string name) => Name = name;
 }

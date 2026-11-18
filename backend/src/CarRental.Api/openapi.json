@@ -1048,10 +1048,38 @@
         ]
       }
     },
+    "/api/staff/categories": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "operationId": "ListCategoryLookup",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryLookupResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/staff/reservations": {
       "get": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "ListStaffReservations",
         "parameters": [
@@ -1151,7 +1179,7 @@
     "/api/staff/reservations/{id}": {
       "get": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "GetStaffReservation",
         "parameters": [
@@ -1198,7 +1226,7 @@
     "/api/staff/reservations/{id}/notes": {
       "patch": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "UpdateReservationNotes",
         "parameters": [
@@ -1275,7 +1303,7 @@
     "/api/staff/reservations/{id}/cancel": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "CancelStaffReservation",
         "parameters": [
@@ -1332,7 +1360,7 @@
     "/api/staff/reservations/{id}/issue": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "IssueCar",
         "parameters": [
@@ -1409,7 +1437,7 @@
     "/api/staff/reservations/{id}/return": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "ReturnCar",
         "parameters": [
@@ -1486,7 +1514,7 @@
     "/api/staff/reservations/{id}/mark-late": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "MarkReservationLate",
         "parameters": [
@@ -1543,7 +1571,7 @@
     "/api/staff/reservations/{id}/mark-no-show": {
       "post": {
         "tags": [
-          "Staff reservations"
+          "Reservations"
         ],
         "operationId": "MarkReservationNoShow",
         "parameters": [
@@ -1597,10 +1625,10 @@
         ]
       }
     },
-    "/api/staff/makes": {
+    "/api/staff/fleet/makes": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListMakes",
         "responses": {
@@ -1625,10 +1653,10 @@
         ]
       }
     },
-    "/api/staff/models": {
+    "/api/staff/fleet/models": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListModels",
         "parameters": [
@@ -1667,10 +1695,10 @@
         ]
       }
     },
-    "/api/staff/equipment": {
+    "/api/staff/fleet/equipment": {
       "get": {
         "tags": [
-          "Fleet lookups"
+          "Fleet"
         ],
         "operationId": "ListEquipment",
         "responses": {
@@ -2365,6 +2393,402 @@
           }
         ]
       }
+    },
+    "/api/admin/fleet/makes": {
+      "post": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "CreateMake",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakeResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.MakeNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/admin/fleet/makes/{id}": {
+      "put": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "RenameMake",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.MakeNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.MakeNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/admin/fleet/models": {
+      "post": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "CreateModel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateModelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.MakeRequired, Fleet.LookupNameRequired, Fleet.LookupNameTooLong, Fleet.UnknownMake.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.ModelNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/admin/fleet/models/{id}": {
+      "put": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "RenameModel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.ModelNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.ModelNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/admin/fleet/equipment": {
+      "post": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "CreateEquipment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.EquipmentNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/admin/fleet/equipment/{id}": {
+      "put": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "RenameEquipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.EquipmentNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.EquipmentNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2510,11 +2934,32 @@
           "Retired"
         ]
       },
+      "CategoryLookupResponse": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "CategoryResponse": {
         "required": [
           "id",
           "name",
-          "dailyRate"
+          "dailyRate",
+          "carCount"
         ],
         "type": "object",
         "properties": {
@@ -2536,6 +2981,14 @@
               "string"
             ],
             "format": "double"
+          },
+          "carCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -2610,6 +3063,27 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "CreateModelRequest": {
+        "required": [
+          "makeId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "makeId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -2990,6 +3464,17 @@
             "type": "string"
           },
           "password": {
+            "type": "string"
+          }
+        }
+      },
+      "LookupNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
             "type": "string"
           }
         }
@@ -4188,16 +4673,13 @@
       "name": "Cars"
     },
     {
-      "name": "Staff reservations"
+      "name": "Categories"
     },
     {
-      "name": "Fleet lookups"
+      "name": "Fleet"
     },
     {
       "name": "Users"
-    },
-    {
-      "name": "Categories"
     }
   ]
 }

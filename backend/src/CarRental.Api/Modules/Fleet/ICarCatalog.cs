@@ -20,6 +20,14 @@ internal interface ICarCatalog
 
     /// <summary>The car with the id, or <see langword="null"/> when there is none.</summary>
     Task<CatalogCar?> FindAsync(long carId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Number of cars in each of the given categories, of every status (including retired). Categories with no cars
+    /// are omitted from the result.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, int>> GetCarCountsByCategoryAsync(
+        IReadOnlyCollection<long> categoryIds,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>

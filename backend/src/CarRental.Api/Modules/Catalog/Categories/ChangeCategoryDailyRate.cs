@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Fleet;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.Api.SharedKernel.Validation;
@@ -21,6 +22,7 @@ internal static class ChangeCategoryDailyRate
         long id,
         ChangeDailyRateRequest request,
         AppDbContext dbContext,
+        ICarCatalog carCatalog,
         CancellationToken cancellationToken)
     {
         var found = await CategoryQueries.FindTrackedAsync(dbContext, id, cancellationToken);
@@ -32,6 +34,7 @@ internal static class ChangeCategoryDailyRate
         found.Value.ChangeDailyRate(request.DailyRate!.Value);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return TypedResults.Ok(CategoryQueries.ToResponse(found.Value));
+        var carCount = await CategoryQueries.CarCountAsync(carCatalog, id, cancellationToken);
+        return TypedResults.Ok(CategoryQueries.ToResponse(found.Value, carCount));
     }
 }

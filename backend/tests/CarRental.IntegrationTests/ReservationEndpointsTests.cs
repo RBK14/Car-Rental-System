@@ -69,7 +69,7 @@ public sealed class ReservationEndpointsTests(CarRentalApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var id = body.RootElement.GetProperty("id").GetInt64();
-        Assert.Equal($"{ApiEndpoints.ReservationsPrefix}/{id}", response.Headers.Location?.OriginalString);
+        Assert.Equal($"{ApiEndpoints.CustomerReservationsPrefix}/{id}", response.Headers.Location?.OriginalString);
         Assert.Matches(@"^R-\d{4}-\d{6}$", body.RootElement.GetProperty("number").GetString()!);
         Assert.Equal("PendingPayment", body.RootElement.GetProperty("status").GetString());
         Assert.Equal(car.Id, body.RootElement.GetProperty("carId").GetInt64());

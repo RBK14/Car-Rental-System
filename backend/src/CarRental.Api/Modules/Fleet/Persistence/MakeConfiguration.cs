@@ -11,7 +11,8 @@ internal sealed class MakeConfiguration : IEntityTypeConfiguration<Make>
     {
         builder.ToTable("makes", FleetSchema.Name);
 
-        builder.Property(m => m.Name).HasMaxLength(100);
-        builder.HasIndex(m => m.Name).IsUnique();
+        builder.Property(m => m.Name).HasMaxLength(Make.NameMaxLength);
+        // Unique case-insensitive index on lower(name) is created in SQL in the migration
+        // (EF cannot express an expression index without a computed column).
     }
 }

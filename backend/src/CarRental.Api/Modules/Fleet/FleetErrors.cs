@@ -41,6 +41,46 @@ internal static partial class Errors
             "Fleet.RegistrationNumberTooLong",
             $"Registration number must be at most {CarConfiguration.RegistrationNumberMaxLength} characters long.");
 
+        public static readonly Error MakeNotFound = Error.NotFound(
+            "Fleet.MakeNotFound",
+            "Make not found.");
+
+        public static readonly Error ModelNotFound = Error.NotFound(
+            "Fleet.ModelNotFound",
+            "Model not found.");
+
+        public static readonly Error EquipmentNotFound = Error.NotFound(
+            "Fleet.EquipmentNotFound",
+            "Equipment not found.");
+
+        public static readonly Error MakeNameTaken = Error.Conflict(
+            "Fleet.MakeNameTaken",
+            "A make with this name already exists.");
+
+        public static readonly Error ModelNameTaken = Error.Conflict(
+            "Fleet.ModelNameTaken",
+            "A model with this name already exists for this make.");
+
+        public static readonly Error EquipmentNameTaken = Error.Conflict(
+            "Fleet.EquipmentNameTaken",
+            "An equipment item with this name already exists.");
+
+        public static readonly Error UnknownMake = Error.Validation(
+            "Fleet.UnknownMake",
+            "The make does not exist.");
+
+        public static readonly Error MakeRequired = Error.Validation(
+            "Fleet.MakeRequired",
+            "Make is required.");
+
+        public static readonly Error LookupNameRequired = Error.Validation(
+            "Fleet.LookupNameRequired",
+            "Name is required.");
+
+        public static readonly Error LookupNameTooLong = Error.Validation(
+            "Fleet.LookupNameTooLong",
+            $"Name must be at most {Make.NameMaxLength} characters long.");
+
         public static readonly Error UnknownModel = Error.Validation(
             "Fleet.UnknownModel",
             "The model does not exist.");

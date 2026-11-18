@@ -20,7 +20,7 @@ namespace CarRental.IntegrationTests.Infrastructure;
 /// </summary>
 internal static class ReservationTestData
 {
-    public static readonly Uri ReservationsUri = new(ApiEndpoints.ReservationsPrefix, UriKind.Relative);
+    public static readonly Uri ReservationsUri = new(ApiEndpoints.CustomerReservationsPrefix, UriKind.Relative);
 
     /// <summary>Unique future term per call, so tests sharing the seeded database do not overlap.</summary>
     public static (DateTimeOffset StartAt, DateTimeOffset EndAt) NewTerm()

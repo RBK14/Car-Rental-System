@@ -20,7 +20,7 @@ internal static class ApiEndpoints
     /// <summary>
     /// Customer reservation endpoints, available to customers only (<see cref="AuthPolicy.Customer"/>).
     /// </summary>
-    public const string ReservationsPrefix = "/api/reservations";
+    public const string CustomerReservationsPrefix = "/api/reservations";
 
     /// <summary>
     /// Staff panel endpoints, available to staff members and administrators (<see cref="AuthPolicy.Staff"/>).
@@ -44,7 +44,7 @@ internal static class ApiEndpoints
             .WithTags("Auth")
             .MapAuthEndpoints();
 
-        app.MapGroup(ReservationsPrefix)
+        app.MapGroup(CustomerReservationsPrefix)
             .RequireAuthorization(AuthPolicy.Customer)
             .WithTags("Reservations")
             .MapReservationEndpoints();
@@ -61,12 +61,16 @@ internal static class ApiEndpoints
             .WithTags("Cars")
             .MapCarEndpoints();
 
+        staff.MapGroup("/categories")
+            .WithTags("Categories")
+            .MapStaffCategoryEndpoints();
+
         staff.MapGroup("/reservations")
-            .WithTags("Staff reservations")
+            .WithTags("Reservations")
             .MapStaffReservationEndpoints();
 
-        staff.MapGroup(string.Empty)
-            .WithTags("Fleet lookups")
+        staff.MapGroup("/fleet")
+            .WithTags("Fleet")
             .MapFleetLookupEndpoints();
 
         // Modules map their administration endpoints into sub-groups of this group, so they inherit its policy.
@@ -81,6 +85,9 @@ internal static class ApiEndpoints
             .WithTags("Categories")
             .MapCategoryEndpoints();
 
+        admin.MapGroup("/fleet")
+            .WithTags("Fleet")
+            .MapFleetAdminEndpoints();
         return app;
     }
 }

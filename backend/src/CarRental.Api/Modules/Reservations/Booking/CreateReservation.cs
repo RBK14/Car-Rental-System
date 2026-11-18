@@ -105,7 +105,7 @@ internal static class CreateReservation
         }
 
         return TypedResults.Created(
-            $"{ApiEndpoints.ReservationsPrefix}/{reservation.Id}",
+            $"{ApiEndpoints.CustomerReservationsPrefix}/{reservation.Id}",
             ReservationQueries.ToResponse(reservation));
     }
 
