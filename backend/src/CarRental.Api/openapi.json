@@ -201,7 +201,7 @@
             }
           },
           "409": {
-            "description": "Conflict. Error codes: Reservations.CarUnavailable, Reservations.Overlap.",
+            "description": "Conflict. Error codes: Reservations.CarUnavailable, Reservations.CarStillRented, Reservations.Overlap.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1985,22 +1985,6 @@
         "operationId": "GetStaffDashboard",
         "parameters": [
           {
-            "name": "from",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
             "name": "limit",
             "in": "query",
             "schema": {
@@ -2026,7 +2010,7 @@
             }
           },
           "400": {
-            "description": "Bad Request. Error codes: Reservations.DateRangeRequired, Reservations.InvalidDateRange, Reservations.DateRangeTooLong, Reservations.InvalidLimit.",
+            "description": "Bad Request. Error codes: Reservations.InvalidLimit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4471,7 +4455,9 @@
           "endAt",
           "customer",
           "car",
-          "blockingRental"
+          "kind",
+          "blockingRental",
+          "unavailableReason"
         ],
         "type": "object",
         "properties": {
@@ -4503,10 +4489,33 @@
           "car": {
             "$ref": "#/components/schemas/StaffReservationCarSummary"
           },
+          "kind": {
+            "$ref": "#/components/schemas/ReservationConflictKind"
+          },
           "blockingRental": {
-            "$ref": "#/components/schemas/BlockingRental"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BlockingRental"
+              }
+            ]
+          },
+          "unavailableReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
+      },
+      "ReservationConflictKind": {
+        "enum": [
+          "BlockingRental",
+          "CarUnavailable",
+          "CarRetired"
+        ]
       },
       "ReservationEvent": {
         "enum": [
