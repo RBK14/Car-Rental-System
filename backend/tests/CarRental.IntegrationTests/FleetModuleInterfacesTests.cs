@@ -88,6 +88,24 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     [Fact]
+    public async Task Catalog_GetCarCountsByCategory_CountsEveryStatusAndOmitsEmptyCategories()
+    {
+        var available = await InsertCarAsync();
+        var retired = await InsertCarAsync(status: CarStatus.Retired);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<ICarCatalog>();
+        var emptyCategoryId = long.MaxValue;
+
+        var counts = await catalog.GetCarCountsByCategoryAsync(
+            [available.CategoryId, retired.CategoryId, emptyCategoryId],
+            CancellationToken.None);
+
+        Assert.Equal(1, counts[available.CategoryId]);
+        Assert.Equal(1, counts[retired.CategoryId]);
+        Assert.False(counts.ContainsKey(emptyCategoryId));
+    }
+
+    [Fact]
     public async Task Usage_MarkUnavailable_SetsTheStatusAndRecordsHistory()
     {
         var seeded = await InsertCarAsync();
@@ -231,10 +249,11 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
     }
 
     /// <summary>Inserts a car with its own make, model, category and equipment, all named after a unique token.</summary>
-    private async Task<(long CarId, string RegistrationNumber, string Token)> InsertCarAsync(
+    private async Task<(long CarId, long CategoryId, string RegistrationNumber, string Token)> InsertCarAsync(
         decimal dailyRate = 150m,
         string[]? equipment = null,
-        string? photoPath = null)
+        string? photoPath = null,
+        CarStatus status = CarStatus.Available)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -262,7 +281,15 @@ public sealed class FleetModuleInterfacesTests(CarRentalApiFactory factory)
         dbContext.Add(car);
         await dbContext.SaveChangesAsync();
 
-        return (car.Id, car.RegistrationNumber, token);
+        if (status != CarStatus.Available)
+        {
+            var changedBy = await dbContext.Users.Select(user => user.Id).FirstAsync();
+            dbContext.CarStatusHistory.Add(
+                car.ChangeStatus(status, reason: null, changedBy, DateTimeOffset.UtcNow));
+            await dbContext.SaveChangesAsync();
+        }
+
+        return (car.Id, category.Id, car.RegistrationNumber, token);
     }
 
     private async Task<long> CreateUserIdAsync()

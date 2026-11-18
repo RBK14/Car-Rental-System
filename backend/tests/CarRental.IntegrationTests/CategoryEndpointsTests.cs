@@ -27,6 +27,8 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
 {
     private static readonly Uri CategoriesUri = new($"{ApiEndpoints.AdminPrefix}/categories", UriKind.Relative);
 
+    private static readonly Uri StaffCategoriesUri = new($"{ApiEndpoints.StaffPrefix}/categories", UriKind.Relative);
+
     [Fact]
     public async Task List_WithoutSession_Returns401()
     {
@@ -77,6 +79,7 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
         Assert.Equal($"{CategoriesUri.OriginalString}/{id}", response.Headers.Location?.OriginalString);
         Assert.Equal(name.Trim(), created.RootElement.GetProperty("name").GetString());
         Assert.Equal(175.50m, created.RootElement.GetProperty("dailyRate").GetDecimal());
+        Assert.Equal(0, created.RootElement.GetProperty("carCount").GetInt32());
 
         var fetched = await admin.GetAsync(response.Headers.Location);
 
@@ -85,6 +88,93 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
         Assert.Equal(id, category.RootElement.GetProperty("id").GetInt64());
         Assert.Equal(name.Trim(), category.RootElement.GetProperty("name").GetString());
         Assert.Equal(175.50m, category.RootElement.GetProperty("dailyRate").GetDecimal());
+        Assert.Equal(0, category.RootElement.GetProperty("carCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Get_CategoryWithCars_ReturnsCarCountIncludingRetired()
+    {
+        using var admin = await SignInAdminAsync();
+        var category = await CreateCategoryAsync(admin, NewName(), 100m);
+        await SeedCarAndCustomerAsync(category.Id);
+        await SeedCarAndCustomerAsync(category.Id, CarStatus.Retired);
+
+        var response = await admin.GetAsync(CategoryUri(category.Id));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(2, body.RootElement.GetProperty("carCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task List_IncludesCarCount()
+    {
+        using var admin = await SignInAdminAsync();
+        var unused = await CreateCategoryAsync(admin, NewName(), 100m);
+        var used = await CreateCategoryAsync(admin, NewName(), 110m);
+        await SeedCarAndCustomerAsync(used.Id);
+
+        using var page = await GetAsync(admin, $"{CategoriesUri}?pageSize=100");
+        var unusedItem = page.RootElement.GetProperty("items").EnumerateArray()
+            .Single(item => item.GetProperty("id").GetInt64() == unused.Id);
+        var usedItem = page.RootElement.GetProperty("items").EnumerateArray()
+            .Single(item => item.GetProperty("id").GetInt64() == used.Id);
+
+        Assert.Equal(0, unusedItem.GetProperty("carCount").GetInt32());
+        Assert.Equal(1, usedItem.GetProperty("carCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task StaffCategories_WithoutSession_Returns401()
+    {
+        using var client = CreateClient();
+
+        var response = await client.GetAsync(StaffCategoriesUri);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task StaffCategories_ForCustomer_Returns403()
+    {
+        using var client = CreateClient();
+        await TestUsers.SignInAsync(client, factory.Services, Roles.Customer);
+
+        var response = await client.GetAsync(StaffCategoriesUri);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task StaffCategories_ReturnsNamesInAlphabeticalOrder()
+    {
+        using var admin = await SignInAdminAsync();
+        var token = Guid.NewGuid().ToString("N")[..8];
+        var names = new[] { $"Z-Cat-{token}", $"A-Cat-{token}", $"M-Cat-{token}" };
+        foreach (var name in names)
+        {
+            (await admin.PostAsJsonAsync(CategoriesUri, new { name, dailyRate = 100m })).EnsureSuccessStatusCode();
+        }
+
+        using var staff = CreateClient();
+        await TestUsers.SignInAsync(staff, factory.Services, Roles.Staff);
+        var categories = await staff.GetFromJsonAsync<JsonElement[]>(StaffCategoriesUri);
+
+        var matching = categories!
+            .Where(item => item.GetProperty("name").GetString()!.EndsWith(token, StringComparison.Ordinal))
+            .Select(item => item.GetProperty("name").GetString()!)
+            .ToList();
+
+        Assert.Equal([$"A-Cat-{token}", $"M-Cat-{token}", $"Z-Cat-{token}"], matching);
+        Assert.All(
+            categories!.Where(item => item.GetProperty("name").GetString()!.EndsWith(token, StringComparison.Ordinal)),
+            item =>
+            {
+                Assert.True(item.TryGetProperty("id", out _));
+                Assert.True(item.TryGetProperty("name", out _));
+                Assert.False(item.TryGetProperty("dailyRate", out _));
+                Assert.False(item.TryGetProperty("carCount", out _));
+            });
     }
 
     [Fact]
@@ -244,7 +334,9 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
         await AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Catalog.CategoryInUse");
     }
 
-    private async Task<(long CarId, long CustomerId)> SeedCarAndCustomerAsync(long categoryId)
+    private async Task<(long CarId, long CustomerId)> SeedCarAndCustomerAsync(
+        long categoryId,
+        CarStatus status = CarStatus.Available)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -268,6 +360,14 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
             mileage: 1_000);
         dbContext.Cars.Add(car);
         await dbContext.SaveChangesAsync();
+
+        if (status != CarStatus.Available)
+        {
+            var changedBy = await dbContext.Users.Select(user => user.Id).FirstAsync();
+            dbContext.CarStatusHistory.Add(
+                car.ChangeStatus(status, reason: null, changedBy, DateTimeOffset.UtcNow));
+            await dbContext.SaveChangesAsync();
+        }
 
         var customer = await TestUsers.CreateAsync(
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
