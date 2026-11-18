@@ -105,7 +105,7 @@ internal static class StaffReservationQueries
             reservation.Notes,
             reservation.CreatedAt,
             ToCustomer(customer),
-            ToCar(car),
+            ToCarDetails(car),
             reservation.Payments
                 .OrderBy(payment => payment.PaidAt)
                 .Select(payment => new StaffPaymentItem(payment.Id, payment.Amount, payment.PaidAt))
@@ -151,6 +151,17 @@ internal static class StaffReservationQueries
             car.CategoryId,
             car.Category,
             car.Transmission);
+
+    public static StaffReservationCarDetails ToCarDetails(CatalogCar car) =>
+        new(
+            car.Id,
+            car.RegistrationNumber,
+            car.Make,
+            car.Model,
+            car.CategoryId,
+            car.Category,
+            car.Transmission,
+            car.Mileage);
 
     /// <summary>
     /// Database projection of a staff reservation list row.

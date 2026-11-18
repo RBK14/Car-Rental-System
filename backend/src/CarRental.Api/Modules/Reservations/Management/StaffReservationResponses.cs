@@ -39,7 +39,7 @@ internal sealed record StaffReservationDetails(
     string? Notes,
     DateTimeOffset CreatedAt,
     StaffReservationCustomer Customer,
-    StaffReservationCarSummary Car,
+    StaffReservationCarDetails Car,
     IReadOnlyList<StaffPaymentItem> Payments,
     IReadOnlyList<StaffHandoverProtocolItem> HandoverProtocols,
     IReadOnlyList<StaffReservationHistoryItem> History);
@@ -55,7 +55,7 @@ internal sealed record StaffReservationCustomer(
     string? PhoneNumber);
 
 /// <summary>
-/// Assigned car as staff see it on a reservation.
+/// Assigned car as staff see it on a reservation list or conflict row.
 /// </summary>
 internal sealed record StaffReservationCarSummary(
     long Id,
@@ -65,6 +65,19 @@ internal sealed record StaffReservationCarSummary(
     long CategoryId,
     string Category,
     Transmission Transmission);
+
+/// <summary>
+/// Assigned car on staff reservation details, including the current odometer reading.
+/// </summary>
+internal sealed record StaffReservationCarDetails(
+    long Id,
+    string RegistrationNumber,
+    string Make,
+    string Model,
+    long CategoryId,
+    string Category,
+    Transmission Transmission,
+    int Mileage);
 
 /// <summary>
 /// A payment towards the reservation.
