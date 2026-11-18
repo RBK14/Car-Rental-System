@@ -219,10 +219,6 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_equipment");
 
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_equipment_name");
-
                     b.ToTable("equipment", "fleet");
                 });
 
@@ -243,10 +239,6 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_makes");
-
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_makes_name");
 
                     b.ToTable("makes", "fleet");
                 });
@@ -273,9 +265,8 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_models");
 
-                    b.HasIndex("MakeId", "Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_models_make_id_name");
+                    b.HasIndex("MakeId")
+                        .HasDatabaseName("ix_models_make_id");
 
                     b.ToTable("models", "fleet");
                 });
