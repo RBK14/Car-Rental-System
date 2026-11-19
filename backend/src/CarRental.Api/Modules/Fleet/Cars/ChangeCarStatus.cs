@@ -1,6 +1,7 @@
 using System.Security.Claims;
 
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
@@ -26,6 +27,7 @@ internal static class ChangeCarStatus
         ChangeCarStatusRequest request,
         ClaimsPrincipal principal,
         AppDbContext dbContext,
+        IPriceList priceList,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
@@ -42,7 +44,7 @@ internal static class ChangeCarStatus
             return changed.Errors.ToProblem();
         }
 
-        var car = await CarQueries.FindAsync(dbContext, id, cancellationToken);
+        var car = await CarQueries.FindAsync(dbContext, priceList, id, cancellationToken);
 
         return car.ToResult(response => TypedResults.Ok(response));
     }

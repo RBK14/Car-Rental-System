@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.SharedKernel.Paging;
 using CarRental.Api.SharedKernel.Persistence;
@@ -38,11 +39,12 @@ internal static class ListCars
     private static async Task<Ok<PagedResult<CarResponse>>> HandleAsync(
         [AsParameters] ListCarsQuery query,
         AppDbContext dbContext,
+        IPriceList priceList,
         CancellationToken cancellationToken)
     {
         var cars = Filter(dbContext.Cars.AsNoTracking(), query);
 
-        var page = await CarQueries.ToRows(cars, dbContext).ToPagedAsync(query, CarSorts, cancellationToken);
+        var page = await CarQueries.ToRows(cars, priceList).ToPagedAsync(query, CarSorts, cancellationToken);
 
         return TypedResults.Ok(page.Map(row => row.ToResponse()));
     }

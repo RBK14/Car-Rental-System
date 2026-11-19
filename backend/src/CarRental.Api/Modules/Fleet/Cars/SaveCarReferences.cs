@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
@@ -19,6 +20,7 @@ internal static class SaveCarReferences
     /// </summary>
     public static async Task<ErrorOr<List<Equipment>>> FindEquipmentAsync(
         AppDbContext dbContext,
+        IPriceList priceList,
         SaveCarRequest request,
         CancellationToken cancellationToken)
     {
@@ -29,7 +31,7 @@ internal static class SaveCarReferences
             errors.Add(Errors.Fleet.UnknownModel.AtField(CarSaveErrors.ModelIdField));
         }
 
-        if (!await dbContext.Categories.AnyAsync(category => category.Id == request.CategoryId, cancellationToken))
+        if (!await priceList.Categories.AnyAsync(category => category.Id == request.CategoryId, cancellationToken))
         {
             errors.Add(Errors.Fleet.UnknownCategory.AtField(CarSaveErrors.CategoryIdField));
         }

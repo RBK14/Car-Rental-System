@@ -1,17 +1,19 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Api.Modules.Fleet;
 
 /// <summary>
-/// <see cref="ICarCatalog"/> backed by the fleet tables, joined with the categories of the Catalog module by id.
+/// <see cref="ICarCatalog"/> backed by the fleet tables, joined with the categories of the Catalog module through
+/// <see cref="IPriceList"/>.
 /// </summary>
-internal sealed class CarCatalog(AppDbContext dbContext) : ICarCatalog
+internal sealed class CarCatalog(AppDbContext dbContext, IPriceList priceList) : ICarCatalog
 {
     public IQueryable<CatalogCar> Cars =>
         from car in dbContext.Cars.AsNoTracking()
-        join category in dbContext.Categories on car.CategoryId equals category.Id
+        join category in priceList.Categories on car.CategoryId equals category.Id
         select new CatalogCar
         {
             Id = car.Id,

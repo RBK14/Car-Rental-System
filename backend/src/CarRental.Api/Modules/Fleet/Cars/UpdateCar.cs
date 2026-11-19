@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
@@ -32,6 +33,7 @@ internal static class UpdateCar
         long id,
         SaveCarRequest request,
         AppDbContext dbContext,
+        IPriceList priceList,
         CancellationToken cancellationToken)
     {
         var car = await dbContext.Cars
@@ -42,7 +44,7 @@ internal static class UpdateCar
             return Errors.Fleet.CarNotFound.ToProblem();
         }
 
-        var equipment = await SaveCarReferences.FindEquipmentAsync(dbContext, request, cancellationToken);
+        var equipment = await SaveCarReferences.FindEquipmentAsync(dbContext, priceList, request, cancellationToken);
         if (equipment.IsError)
         {
             return equipment.Errors.ToProblem();
@@ -65,7 +67,7 @@ internal static class UpdateCar
             return saved.Errors.ToProblem();
         }
 
-        var updated = await CarQueries.FindAsync(dbContext, id, cancellationToken);
+        var updated = await CarQueries.FindAsync(dbContext, priceList, id, cancellationToken);
 
         return updated.ToResult(response => TypedResults.Ok(response));
     }
