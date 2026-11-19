@@ -110,11 +110,12 @@ public sealed class CategoryEndpointsTests(CarRentalApiFactory factory)
     public async Task List_IncludesCarCount()
     {
         using var admin = await SignInAdminAsync();
-        var unused = await CreateCategoryAsync(admin, NewName(), 100m);
-        var used = await CreateCategoryAsync(admin, NewName(), 110m);
+        // Rates near Category.MaxDailyRate so they stay on page 1 despite other seeded categories.
+        var unused = await CreateCategoryAsync(admin, NewName(), 9_950m);
+        var used = await CreateCategoryAsync(admin, NewName(), 9_940m);
         await SeedCarAndCustomerAsync(used.Id);
 
-        using var page = await GetAsync(admin, $"{CategoriesUri}?pageSize=100");
+        using var page = await GetAsync(admin, $"{CategoriesUri}?sort=-dailyRate&pageSize=100");
         var unusedItem = page.RootElement.GetProperty("items").EnumerateArray()
             .Single(item => item.GetProperty("id").GetInt64() == unused.Id);
         var usedItem = page.RootElement.GetProperty("items").EnumerateArray()
