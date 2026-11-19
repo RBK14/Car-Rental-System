@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Fleet.Photos;
 using CarRental.Api.SharedKernel;
@@ -16,12 +17,12 @@ namespace CarRental.Api.Modules.Fleet.Cars;
 internal static class CarQueries
 {
     /// <summary>
-    /// Projects cars to the columns of the response, with the make and model names and the name of the category,
-    /// which belongs to the Catalog module and is joined by its id.
+    /// Projects cars to the columns of the response, with the make and model names and the name of the category from
+    /// <paramref name="priceList"/>.
     /// </summary>
-    public static IQueryable<CarRow> ToRows(IQueryable<Car> cars, AppDbContext dbContext) =>
+    public static IQueryable<CarRow> ToRows(IQueryable<Car> cars, IPriceList priceList) =>
         from car in cars
-        join category in dbContext.Categories on car.CategoryId equals category.Id
+        join category in priceList.Categories on car.CategoryId equals category.Id
         select new CarRow
         {
             Id = car.Id,
@@ -48,10 +49,11 @@ internal static class CarQueries
 
     public static async Task<ErrorOr<CarResponse>> FindAsync(
         AppDbContext dbContext,
+        IPriceList priceList,
         long id,
         CancellationToken cancellationToken)
     {
-        var row = await ToRows(dbContext.Cars.AsNoTracking().Where(car => car.Id == id), dbContext)
+        var row = await ToRows(dbContext.Cars.AsNoTracking().Where(car => car.Id == id), priceList)
             .FirstOrDefaultAsync(cancellationToken);
 
         return row is null ? Errors.Fleet.CarNotFound : row.ToResponse();

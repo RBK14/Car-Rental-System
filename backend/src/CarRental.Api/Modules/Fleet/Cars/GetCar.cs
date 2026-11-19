@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Catalog;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 
@@ -14,9 +15,13 @@ internal static class GetCar
             .Produces<CarResponse>()
             .ProducesErrors(Errors.Fleet.CarNotFound);
 
-    private static async Task<IResult> HandleAsync(long id, AppDbContext dbContext, CancellationToken cancellationToken)
+    private static async Task<IResult> HandleAsync(
+        long id,
+        AppDbContext dbContext,
+        IPriceList priceList,
+        CancellationToken cancellationToken)
     {
-        var car = await CarQueries.FindAsync(dbContext, id, cancellationToken);
+        var car = await CarQueries.FindAsync(dbContext, priceList, id, cancellationToken);
 
         return car.ToResult(response => TypedResults.Ok(response));
     }

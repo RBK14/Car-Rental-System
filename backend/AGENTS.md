@@ -92,6 +92,7 @@ Modules/<Module>/
 - Names describe the responsibility, without `Query`/`Command` suffixes. Reads start with `Get`/`Find`/`List`
   (e.g. `FindAvailableCars`), changes are verbs (e.g. `MarkUnavailable`).
 - Agreed interfaces (provider → consumer):
+  - `IPriceList`: Catalog → Fleet (categories with daily rates; untracked `IQueryable` for joins, filters and sorts),
   - `ICarCatalog`: Fleet → Catalog, Reservations (cars with mileage and unavailable reason, makes, categories, rates,
     equipment; car counts per category; read only),
   - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "Service" after a return when
@@ -104,7 +105,12 @@ Modules/<Module>/
     covers an overdue Car issued that staff have not marked late),
   - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance),
   - `ICustomerDirectory`: Identity → Reservations (customer ids matching a search phrase; contact details for staff lists and details).
-- Boundary rules are to be enforced by architecture tests (NetArchTest/ArchUnitNET) — not added yet.
+- Boundary rules are enforced by ArchUnitNET tests in `tests/CarRental.UnitTests/Architecture/`:
+  - a type in module X may use from module Y only types in Y's root namespace (ports and DTOs) and enums from
+    `Y.Domain`; types in `X.Persistence` may also reference `Y.Domain` entities for foreign-key mappings,
+  - `Modules.Reservations.Domain` does not depend on Infrastructure or ASP.NET Core,
+  - `SharedKernel` does not depend on Modules or Infrastructure,
+  - a guard test keeps the hardcoded module list in sync with namespaces in the assembly.
 
 ## API
 
@@ -250,13 +256,14 @@ change history.
 
 ## Tests
 
-- **Unit** (`CarRental.UnitTests`): Reservations domain, validators, SharedKernel helpers. The folder structure mirrors
-  `src` (`Modules/<Module>/...`, `SharedKernel/...`).
+- **Unit** (`CarRental.UnitTests`): Reservations domain, validators, SharedKernel helpers, architecture rules
+  (`Architecture/`). The folder structure mirrors `src` (`Modules/<Module>/...`, `SharedKernel/...`).
 - **Integration** (`CarRental.IntegrationTests`): endpoints through `WebApplicationFactory` (`CarRentalApiFactory`) on
   a real PostgreSQL from Testcontainers; database constraints, error mapping, authorization. Sign test users in through
   the login endpoint (`TestUsers`, `TestAccounts`).
 - Every new endpoint: a happy-path test, an authorization test (401/403) and a test for each error in `ProducesErrors`.
-- Architecture tests (module boundaries) — to be added.
+- Architecture tests (ArchUnitNET): module boundaries, Reservations.Domain independence, SharedKernel independence —
+  see Module boundaries above.
 
 ## Code style
 
@@ -270,8 +277,8 @@ change history.
 ## Workflow
 
 - One branch per parent Scrum task: `feature/CRS-<id>-<slug>`.
-- Commits: `CRS-<subtask id>: <description in English, imperative mood, lowercase>`,
-  e.g. `CRS-96: add staff customer search and details`.
+- Commits: `<description in English, imperative mood, lowercase>`,
+  e.g. `add staff customer search and details`.
 - PRs target `main`; merging requires green CI (`backend`, `web`). Direct pushes to `main` are blocked. There is no code
   review — CI is the only gate, so tests are mandatory.
-- Open decisions (Notion, section 10): full architecture-test strategy, index list.
+- Open decisions (Notion, section 10): index list.
