@@ -58,7 +58,8 @@ internal sealed class CarConfiguration : IEntityTypeConfiguration<Car>
             .WithMany()
             .UsingEntity(
                 "car_equipment",
-                equipment => equipment.HasOne(typeof(Equipment)).WithMany().HasForeignKey("EquipmentId"),
+                equipment => equipment.HasOne(typeof(Equipment)).WithMany().HasForeignKey("EquipmentId")
+                    .OnDelete(DeleteBehavior.Restrict),
                 car => car.HasOne(typeof(Car)).WithMany().HasForeignKey("CarId"),
                 join =>
                 {

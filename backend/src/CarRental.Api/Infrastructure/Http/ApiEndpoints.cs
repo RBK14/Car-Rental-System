@@ -1,7 +1,7 @@
 using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Catalog.Categories;
 using CarRental.Api.Modules.Fleet.Cars;
-using CarRental.Api.Modules.Fleet.Lookups;
+using CarRental.Api.Modules.Fleet.Dictionaries;
 using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Customers;
 using CarRental.Api.Modules.Identity.Users;
@@ -85,7 +85,7 @@ internal static class ApiEndpoints
 
         staff.MapGroup("/fleet")
             .WithTags("Fleet")
-            .MapFleetLookupEndpoints();
+            .MapFleetDictionaryEndpoints();
 
         // Modules map their administration endpoints into sub-groups of this group, so they inherit its policy.
         var admin = app.MapGroup(AdminPrefix)
@@ -101,7 +101,7 @@ internal static class ApiEndpoints
 
         admin.MapGroup("/fleet")
             .WithTags("Fleet")
-            .MapFleetAdminEndpoints();
+            .MapFleetDictionaryAdminEndpoints();
         return app;
     }
 }

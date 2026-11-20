@@ -3,7 +3,7 @@ using CarRental.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 internal static class ListModels
 {
@@ -28,7 +28,11 @@ internal static class ListModels
         return TypedResults.Ok(await models
             .OrderBy(model => model.Name)
             .ThenBy(model => model.Id)
-            .Select(model => new ModelResponse(model.Id, model.MakeId, model.Name))
+            .Select(model => new ModelResponse(
+                model.Id,
+                model.MakeId,
+                model.Name,
+                dbContext.Cars.Count(car => car.ModelId == model.Id)))
             .ToListAsync(cancellationToken));
     }
 }

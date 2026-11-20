@@ -2806,7 +2806,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LookupNameRequest"
+                "$ref": "#/components/schemas/DictionaryNameRequest"
               }
             }
           },
@@ -2814,7 +2814,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "description": "Bad Request. Error codes: Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2873,7 +2873,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LookupNameRequest"
+                "$ref": "#/components/schemas/DictionaryNameRequest"
               }
             }
           },
@@ -2881,7 +2881,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "description": "Bad Request. Error codes: Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2926,6 +2926,54 @@
             "cookie": [ ]
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "DeleteMake",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.MakeNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.DictionaryItemInUse.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
       }
     },
     "/api/admin/fleet/models": {
@@ -2946,7 +2994,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.MakeRequired, Fleet.LookupNameRequired, Fleet.LookupNameTooLong, Fleet.UnknownMake.",
+            "description": "Bad Request. Error codes: Fleet.MakeRequired, Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong, Fleet.UnknownMake.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3005,7 +3053,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LookupNameRequest"
+                "$ref": "#/components/schemas/DictionaryNameRequest"
               }
             }
           },
@@ -3013,7 +3061,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "description": "Bad Request. Error codes: Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3058,6 +3106,54 @@
             "cookie": [ ]
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "DeleteModel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.ModelNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.DictionaryItemInUse.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
       }
     },
     "/api/admin/fleet/equipment": {
@@ -3070,7 +3166,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LookupNameRequest"
+                "$ref": "#/components/schemas/DictionaryNameRequest"
               }
             }
           },
@@ -3078,7 +3174,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "description": "Bad Request. Error codes: Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3137,7 +3233,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LookupNameRequest"
+                "$ref": "#/components/schemas/DictionaryNameRequest"
               }
             }
           },
@@ -3145,7 +3241,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Error codes: Fleet.LookupNameRequired, Fleet.LookupNameTooLong.",
+            "description": "Bad Request. Error codes: Fleet.DictionaryNameRequired, Fleet.DictionaryNameTooLong.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3176,6 +3272,54 @@
           },
           "409": {
             "description": "Conflict. Error codes: Fleet.EquipmentNameTaken.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Fleet"
+        ],
+        "operationId": "DeleteEquipment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found. Error codes: Fleet.EquipmentNotFound.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: Fleet.DictionaryItemInUse.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3782,6 +3926,17 @@
           }
         }
       },
+      "DictionaryNameRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "Drivetrain": {
         "enum": [
           "Fwd",
@@ -3792,7 +3947,8 @@
       "EquipmentResponse": {
         "required": [
           "id",
-          "name"
+          "name",
+          "carCount"
         ],
         "type": "object",
         "properties": {
@@ -3806,6 +3962,14 @@
           },
           "name": {
             "type": "string"
+          },
+          "carCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -3969,21 +4133,11 @@
           }
         }
       },
-      "LookupNameRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          }
-        }
-      },
       "MakeResponse": {
         "required": [
           "id",
-          "name"
+          "name",
+          "modelCount"
         ],
         "type": "object",
         "properties": {
@@ -3997,6 +4151,14 @@
           },
           "name": {
             "type": "string"
+          },
+          "modelCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -4004,7 +4166,8 @@
         "required": [
           "id",
           "makeId",
-          "name"
+          "name",
+          "carCount"
         ],
         "type": "object",
         "properties": {
@@ -4026,6 +4189,14 @@
           },
           "name": {
             "type": "string"
+          },
+          "carCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

@@ -3,7 +3,7 @@ using CarRental.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 internal static class ListEquipment
 {
@@ -17,6 +17,9 @@ internal static class ListEquipment
         TypedResults.Ok(await dbContext.Equipment
             .AsNoTracking()
             .OrderBy(item => item.Name)
-            .Select(item => new EquipmentResponse(item.Id, item.Name))
+            .Select(item => new EquipmentResponse(
+                item.Id,
+                item.Name,
+                dbContext.Cars.Count(car => car.Equipment.Any(equipment => equipment.Id == item.Id))))
             .ToListAsync(cancellationToken));
 }
