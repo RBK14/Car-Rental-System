@@ -4,7 +4,7 @@ using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.Api.SharedKernel.Validation;
 
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 /// <summary>Creates a car model of an existing make.</summary>
 internal static class CreateModel
@@ -25,12 +25,12 @@ internal static class CreateModel
         var model = new Model(request.MakeId!.Value, request.Name.Trim());
         dbContext.Models.Add(model);
 
-        var saved = await dbContext.TrySaveChangesAsync(LookupSaveErrors.ModelSave, cancellationToken);
+        var saved = await dbContext.TrySaveChangesAsync(DictionarySaveErrors.ModelSave, cancellationToken);
         if (saved.IsError)
         {
             return saved.Errors.ToProblem();
         }
 
-        return TypedResults.Created((string?)null, LookupQueries.ToResponse(model));
+        return TypedResults.Created((string?)null, DictionaryQueries.ToResponse(model, carCount: 0));
     }
 }

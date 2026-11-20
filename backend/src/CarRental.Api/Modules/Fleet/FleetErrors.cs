@@ -7,7 +7,7 @@ using ErrorOr;
 namespace CarRental.Api.SharedKernel;
 
 /// <summary>
-/// Error catalogue of the Fleet module: car management (registration numbers, lookups, status changes, photos)
+/// Error catalogue of the Fleet module: car management (registration numbers, dictionaries, status changes, photos)
 /// and request validation errors.
 /// </summary>
 internal static partial class Errors
@@ -65,6 +65,10 @@ internal static partial class Errors
             "Fleet.EquipmentNameTaken",
             "An equipment item with this name already exists.");
 
+        public static readonly Error DictionaryItemInUse = Error.Conflict(
+            "Fleet.DictionaryItemInUse",
+            "The item cannot be deleted because it is in use.");
+
         public static readonly Error UnknownMake = Error.Validation(
             "Fleet.UnknownMake",
             "The make does not exist.");
@@ -73,12 +77,12 @@ internal static partial class Errors
             "Fleet.MakeRequired",
             "Make is required.");
 
-        public static readonly Error LookupNameRequired = Error.Validation(
-            "Fleet.LookupNameRequired",
+        public static readonly Error DictionaryNameRequired = Error.Validation(
+            "Fleet.DictionaryNameRequired",
             "Name is required.");
 
-        public static readonly Error LookupNameTooLong = Error.Validation(
-            "Fleet.LookupNameTooLong",
+        public static readonly Error DictionaryNameTooLong = Error.Validation(
+            "Fleet.DictionaryNameTooLong",
             $"Name must be at most {Make.NameMaxLength} characters long.");
 
         public static readonly Error UnknownModel = Error.Validation(

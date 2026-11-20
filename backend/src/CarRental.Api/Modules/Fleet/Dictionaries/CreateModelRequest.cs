@@ -1,4 +1,4 @@
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 /// <summary>
 /// Body of <c>POST /api/admin/fleet/models</c>: make and display name.

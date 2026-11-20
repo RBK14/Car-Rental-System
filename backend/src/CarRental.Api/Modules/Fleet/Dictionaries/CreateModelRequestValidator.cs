@@ -3,7 +3,7 @@ using CarRental.Api.SharedKernel.Validation;
 
 using FluentValidation;
 
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 /// <summary>
 /// Validates <see cref="CreateModelRequest"/>. Each property reports at most one error, the first rule it breaks.
@@ -17,6 +17,6 @@ internal sealed class CreateModelRequestValidator : AbstractValidator<CreateMode
             .Cascade(CascadeMode.Stop)
             .NotNull().WithError(Errors.Fleet.MakeRequired);
 
-        RuleFor(request => request.Name).LookupName();
+        RuleFor(request => request.Name).DictionaryName();
     }
 }

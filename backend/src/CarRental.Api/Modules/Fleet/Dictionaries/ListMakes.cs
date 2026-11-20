@@ -3,7 +3,7 @@ using CarRental.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace CarRental.Api.Modules.Fleet.Lookups;
+namespace CarRental.Api.Modules.Fleet.Dictionaries;
 
 internal static class ListMakes
 {
@@ -17,6 +17,9 @@ internal static class ListMakes
         TypedResults.Ok(await dbContext.Makes
             .AsNoTracking()
             .OrderBy(make => make.Name)
-            .Select(make => new MakeResponse(make.Id, make.Name))
+            .Select(make => new MakeResponse(
+                make.Id,
+                make.Name,
+                dbContext.Models.Count(model => model.MakeId == make.Id)))
             .ToListAsync(cancellationToken));
 }

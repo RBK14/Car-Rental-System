@@ -1066,7 +1066,7 @@ namespace CarRental.Api.Infrastructure.Persistence.Migrations
                     b.HasOne("CarRental.Api.Modules.Fleet.Domain.Equipment", null)
                         .WithMany()
                         .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_car_equipment_equipment_equipment_id");
                 });

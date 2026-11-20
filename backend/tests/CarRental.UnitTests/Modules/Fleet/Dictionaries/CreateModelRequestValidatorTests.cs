@@ -1,9 +1,9 @@
+using CarRental.Api.Modules.Fleet.Dictionaries;
 using CarRental.Api.Modules.Fleet.Domain;
-using CarRental.Api.Modules.Fleet.Lookups;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.Api.SharedKernel.Validation;
 
-namespace CarRental.UnitTests.Modules.Fleet.Lookups;
+namespace CarRental.UnitTests.Modules.Fleet.Dictionaries;
 
 public class CreateModelRequestValidatorTests
 {
@@ -25,9 +25,9 @@ public class CreateModelRequestValidatorTests
     }
 
     [Theory]
-    [InlineData("", "Fleet.LookupNameRequired")]
-    [InlineData("   ", "Fleet.LookupNameRequired")]
-    public void Validate_EmptyName_ReturnsLookupNameRequired(string name, string code)
+    [InlineData("", "Fleet.DictionaryNameRequired")]
+    [InlineData("   ", "Fleet.DictionaryNameRequired")]
+    public void Validate_EmptyName_ReturnsDictionaryNameRequired(string name, string code)
     {
         var error = Assert.Single(_validator.Validate(new CreateModelRequest(1, name)).ToErrors());
 
@@ -36,12 +36,12 @@ public class CreateModelRequestValidatorTests
     }
 
     [Fact]
-    public void Validate_NameTooLong_ReturnsLookupNameTooLong()
+    public void Validate_NameTooLong_ReturnsDictionaryNameTooLong()
     {
         var error = Assert.Single(
             _validator.Validate(new CreateModelRequest(1, new string('a', Model.NameMaxLength + 1))).ToErrors());
 
-        Assert.Equal("Fleet.LookupNameTooLong", error.Code);
+        Assert.Equal("Fleet.DictionaryNameTooLong", error.Code);
         Assert.Equal("name", error.Metadata![ErrorOrResultExtensions.FieldMetadataKey]);
     }
 }

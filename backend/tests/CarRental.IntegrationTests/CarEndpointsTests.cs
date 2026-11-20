@@ -63,26 +63,26 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Create_ValidCar_Returns201WithTheNormalizedCarAndItsLocation()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var prefix = NewPrefix();
 
         var response = await staff.PostAsJsonAsync(CarsUri, new CarBody(
             $"  {prefix.ToLowerInvariant()}   1 ",
-            lookups.YarisId,
-            lookups.EconomyId,
+            dictionaries.YarisId,
+            dictionaries.EconomyId,
             Transmission: "Automatic",
             Drivetrain: "Awd",
             FuelType: "Hybrid",
             Seats: 7,
             Mileage: 12_345,
-            EquipmentIds: [lookups.TempomatId, lookups.KlimatyzacjaId, lookups.TempomatId]));
+            EquipmentIds: [dictionaries.TempomatId, dictionaries.KlimatyzacjaId, dictionaries.TempomatId]));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var car = await response.Content.ReadFromJsonAsync<JsonElement>();
         var id = car.GetProperty("id").GetInt64();
         Assert.Equal($"{CarsUri}/{id}", response.Headers.Location?.OriginalString);
         Assert.Equal($"{prefix} 1", car.GetProperty("registrationNumber").GetString());
-        Assert.Equal(lookups.ToyotaId, car.GetProperty("makeId").GetInt64());
+        Assert.Equal(dictionaries.ToyotaId, car.GetProperty("makeId").GetInt64());
         Assert.Equal("Toyota", car.GetProperty("make").GetString());
         Assert.Equal("Yaris", car.GetProperty("model").GetString());
         Assert.Equal("Ekonomiczna", car.GetProperty("category").GetString());
@@ -104,13 +104,13 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Create_RegistrationTakenInAnotherSpelling_Returns409DuplicateRegistration()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var prefix = NewPrefix();
-        await CreateCarAsync(staff, new CarBody($"{prefix} 1", lookups.YarisId, lookups.EconomyId));
+        await CreateCarAsync(staff, new CarBody($"{prefix} 1", dictionaries.YarisId, dictionaries.EconomyId));
 
         var response = await staff.PostAsJsonAsync(
             CarsUri,
-            new CarBody($"{prefix.ToLowerInvariant()}  1", lookups.GolfId, lookups.CompactId));
+            new CarBody($"{prefix.ToLowerInvariant()}  1", dictionaries.GolfId, dictionaries.CompactId));
 
         await AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Fleet.DuplicateRegistration");
     }
@@ -134,12 +134,12 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Create_InvalidData_Returns400WithCodePerField()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
 
         var response = await staff.PostAsJsonAsync(CarsUri, new CarBody(
             string.Empty,
-            lookups.YarisId,
-            lookups.EconomyId,
+            dictionaries.YarisId,
+            dictionaries.EconomyId,
             Transmission: null,
             Drivetrain: null,
             FuelType: null,
@@ -169,22 +169,22 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Update_ReplacesDataAndEquipmentAndKeepsTheStatus()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var id = await CreateCarAsync(staff, new CarBody(
-            NewRegistration(), lookups.YarisId, lookups.EconomyId, EquipmentIds: [lookups.KlimatyzacjaId]));
+            NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId, EquipmentIds: [dictionaries.KlimatyzacjaId]));
         await ChangeStatusAsync(staff, id, "Unavailable", "Service");
         var registration = NewRegistration();
 
         var response = await staff.PutAsJsonAsync(CarUri(id), new CarBody(
             registration,
-            lookups.GolfId,
-            lookups.CompactId,
+            dictionaries.GolfId,
+            dictionaries.CompactId,
             Transmission: "Automatic",
             Drivetrain: "Rwd",
             FuelType: "Diesel",
             Seats: 4,
             Mileage: 50_000,
-            EquipmentIds: [lookups.TempomatId]));
+            EquipmentIds: [dictionaries.TempomatId]));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var car = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -206,11 +206,11 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Update_UnknownId_Returns404CarNotFound()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
 
         var response = await staff.PutAsJsonAsync(
             CarUri(long.MaxValue),
-            new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+            new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         await AssertProblemCodeAsync(response, HttpStatusCode.NotFound, "Fleet.CarNotFound");
     }
@@ -219,12 +219,12 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Update_ToTheRegistrationOfAnotherCar_Returns409DuplicateRegistration()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var taken = NewRegistration();
-        await CreateCarAsync(staff, new CarBody(taken, lookups.YarisId, lookups.EconomyId));
-        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        await CreateCarAsync(staff, new CarBody(taken, dictionaries.YarisId, dictionaries.EconomyId));
+        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
-        var response = await staff.PutAsJsonAsync(CarUri(id), new CarBody(taken, lookups.YarisId, lookups.EconomyId));
+        var response = await staff.PutAsJsonAsync(CarUri(id), new CarBody(taken, dictionaries.YarisId, dictionaries.EconomyId));
 
         await AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Fleet.DuplicateRegistration");
     }
@@ -233,20 +233,20 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task Update_CarWithReservation_KeepsCategoryAndTransmissionButAllowsOtherChanges()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var registration = NewRegistration();
-        var id = await CreateCarAsync(staff, new CarBody(registration, lookups.YarisId, lookups.EconomyId));
-        await InsertReservationAsync(id, lookups.EconomyId, "Manual");
+        var id = await CreateCarAsync(staff, new CarBody(registration, dictionaries.YarisId, dictionaries.EconomyId));
+        await InsertReservationAsync(id, dictionaries.EconomyId, "Manual");
 
         var categoryChange = await staff.PutAsJsonAsync(
             CarUri(id),
-            new CarBody(registration, lookups.YarisId, lookups.CompactId));
+            new CarBody(registration, dictionaries.YarisId, dictionaries.CompactId));
         var transmissionChange = await staff.PutAsJsonAsync(
             CarUri(id),
-            new CarBody(registration, lookups.YarisId, lookups.EconomyId, Transmission: "Automatic"));
+            new CarBody(registration, dictionaries.YarisId, dictionaries.EconomyId, Transmission: "Automatic"));
         var mileageChange = await staff.PutAsJsonAsync(
             CarUri(id),
-            new CarBody(registration, lookups.YarisId, lookups.EconomyId, Mileage: 99_000));
+            new CarBody(registration, dictionaries.YarisId, dictionaries.EconomyId, Mileage: 99_000));
 
         await AssertProblemCodeAsync(categoryChange, HttpStatusCode.Conflict, "Fleet.CarHasReservations");
         await AssertProblemCodeAsync(transmissionChange, HttpStatusCode.Conflict, "Fleet.CarHasReservations");
@@ -261,8 +261,8 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     {
         using var client = CreateClient();
         var user = await TestUsers.SignInAsync(client, factory.Services, Roles.Staff);
-        var lookups = await LookupsAsync();
-        var id = await CreateCarAsync(client, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        var dictionaries = await DictionariesAsync();
+        var id = await CreateCarAsync(client, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         var unavailable = await ChangeStatusAsync(client, id, "Unavailable", "  Broken mirror  ");
         var available = await ChangeStatusAsync(client, id, "Available", "Ignored for this status");
@@ -293,8 +293,8 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task ChangeStatus_Retired_IsStoredWithoutAReason()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
-        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        var dictionaries = await DictionariesAsync();
+        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         var car = await ChangeStatusAsync(staff, id, "Retired", reason: null);
 
@@ -306,8 +306,8 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task ChangeStatus_SameStatusAndReasonAgain_RecordsNothingMore()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
-        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        var dictionaries = await DictionariesAsync();
+        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         await ChangeStatusAsync(staff, id, "Available", reason: null);
         await ChangeStatusAsync(staff, id, "Unavailable", "Service");
@@ -324,8 +324,8 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task ChangeStatus_UnavailableWithoutReason_Returns400UnavailableReasonRequired(string? reason)
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
-        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        var dictionaries = await DictionariesAsync();
+        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         var response = await staff.PutAsJsonAsync(StatusUri(id), new { status = "Unavailable", reason });
 
@@ -338,8 +338,8 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task ChangeStatus_WithoutStatus_Returns400InvalidStatus()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
-        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), lookups.YarisId, lookups.EconomyId));
+        var dictionaries = await DictionariesAsync();
+        var id = await CreateCarAsync(staff, new CarBody(NewRegistration(), dictionaries.YarisId, dictionaries.EconomyId));
 
         var response = await staff.PutAsJsonAsync(StatusUri(id), new { reason = "Service" });
 
@@ -361,38 +361,38 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task List_FiltersCombineWithTheSearch()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var prefix = NewPrefix();
         var yaris = await CreateCarAsync(staff, new CarBody(
-            $"{prefix} 1", lookups.YarisId, lookups.EconomyId, Transmission: "Manual", FuelType: "Petrol"));
+            $"{prefix} 1", dictionaries.YarisId, dictionaries.EconomyId, Transmission: "Manual", FuelType: "Petrol"));
         var golf = await CreateCarAsync(staff, new CarBody(
-            $"{prefix} 2", lookups.GolfId, lookups.CompactId, Transmission: "Automatic", FuelType: "Diesel"));
+            $"{prefix} 2", dictionaries.GolfId, dictionaries.CompactId, Transmission: "Automatic", FuelType: "Diesel"));
         var retiredYaris = await CreateCarAsync(staff, new CarBody(
-            $"{prefix} 3", lookups.YarisId, lookups.CompactId, Transmission: "Manual", FuelType: "Hybrid"));
+            $"{prefix} 3", dictionaries.YarisId, dictionaries.CompactId, Transmission: "Manual", FuelType: "Hybrid"));
         await ChangeStatusAsync(staff, retiredYaris, "Retired", reason: null);
 
         var search = $"search={Uri.EscapeDataString(prefix.ToLowerInvariant())}";
 
         Assert.Equal([yaris, golf, retiredYaris], await IdsAsync(staff, search));
-        Assert.Equal([yaris, retiredYaris], await IdsAsync(staff, $"{search}&makeId={lookups.ToyotaId}"));
-        Assert.Equal([golf], await IdsAsync(staff, $"{search}&modelId={lookups.GolfId}"));
-        Assert.Equal([golf, retiredYaris], await IdsAsync(staff, $"{search}&categoryId={lookups.CompactId}"));
+        Assert.Equal([yaris, retiredYaris], await IdsAsync(staff, $"{search}&makeId={dictionaries.ToyotaId}"));
+        Assert.Equal([golf], await IdsAsync(staff, $"{search}&modelId={dictionaries.GolfId}"));
+        Assert.Equal([golf, retiredYaris], await IdsAsync(staff, $"{search}&categoryId={dictionaries.CompactId}"));
         Assert.Equal([golf], await IdsAsync(staff, $"{search}&transmission=Automatic"));
         Assert.Equal([retiredYaris], await IdsAsync(staff, $"{search}&fuelType=Hybrid"));
         Assert.Equal([retiredYaris], await IdsAsync(staff, $"{search}&status=Retired"));
-        Assert.Equal([yaris], await IdsAsync(staff, $"{search}&status=Available&makeId={lookups.ToyotaId}"));
+        Assert.Equal([yaris], await IdsAsync(staff, $"{search}&status=Available&makeId={dictionaries.ToyotaId}"));
     }
 
     [Fact]
     public async Task List_SearchMatchesMakeAndModelNames()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var prefix = NewPrefix();
-        var golf = await CreateCarAsync(staff, new CarBody($"{prefix} 1", lookups.GolfId, lookups.CompactId));
+        var golf = await CreateCarAsync(staff, new CarBody($"{prefix} 1", dictionaries.GolfId, dictionaries.CompactId));
 
-        var byModel = await IdsAsync(staff, $"search=golf&pageSize=100&modelId={lookups.GolfId}");
-        var byMake = await IdsAsync(staff, $"search=VOLKSWAGEN&pageSize=100&modelId={lookups.GolfId}");
+        var byModel = await IdsAsync(staff, $"search=golf&pageSize=100&modelId={dictionaries.GolfId}");
+        var byMake = await IdsAsync(staff, $"search=VOLKSWAGEN&pageSize=100&modelId={dictionaries.GolfId}");
 
         Assert.Contains(golf, byModel);
         Assert.Contains(golf, byMake);
@@ -402,11 +402,11 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     public async Task List_SortsAndPages()
     {
         using var staff = await SignInStaffAsync();
-        var lookups = await LookupsAsync();
+        var dictionaries = await DictionariesAsync();
         var prefix = NewPrefix();
-        var low = await CreateCarAsync(staff, new CarBody($"{prefix} 1", lookups.YarisId, lookups.EconomyId, Mileage: 100));
-        var high = await CreateCarAsync(staff, new CarBody($"{prefix} 2", lookups.YarisId, lookups.EconomyId, Mileage: 300));
-        var middle = await CreateCarAsync(staff, new CarBody($"{prefix} 3", lookups.YarisId, lookups.EconomyId, Mileage: 200));
+        var low = await CreateCarAsync(staff, new CarBody($"{prefix} 1", dictionaries.YarisId, dictionaries.EconomyId, Mileage: 100));
+        var high = await CreateCarAsync(staff, new CarBody($"{prefix} 2", dictionaries.YarisId, dictionaries.EconomyId, Mileage: 300));
+        var middle = await CreateCarAsync(staff, new CarBody($"{prefix} 3", dictionaries.YarisId, dictionaries.EconomyId, Mileage: 200));
         var query = $"search={Uri.EscapeDataString(prefix)}&sort=-mileage&pageSize=2";
 
         using var firstPage = await GetPageAsync(staff, $"{query}&page=1");
@@ -514,7 +514,7 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
     }
 
     /// <summary>Ids of seeded makes, models, categories and equipment the tests build their cars from.</summary>
-    private async Task<SeededLookups> LookupsAsync()
+    private async Task<SeededDictionaries> DictionariesAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -528,7 +528,7 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
             .Where(item => item.Name == "Klimatyzacja" || item.Name == "Tempomat")
             .ToDictionaryAsync(item => item.Name, item => item.Id);
 
-        return new SeededLookups(
+        return new SeededDictionaries(
             models["Yaris"].MakeId,
             models["Yaris"].Id,
             models["Golf"].Id,
@@ -589,7 +589,7 @@ public sealed class CarEndpointsTests(CarRentalApiFactory factory)
         int Mileage = 1000,
         long[]? EquipmentIds = null);
 
-    private sealed record SeededLookups(
+    private sealed record SeededDictionaries(
         long ToyotaId,
         long YarisId,
         long GolfId,
