@@ -282,7 +282,7 @@ public sealed class CatalogCarEndpointsTests(CarRentalApiFactory factory)
         var response = await _client.GetAsync(new Uri($"{CarsUri}?{Period()}&{filters}", UriKind.Relative));
         response.EnsureSuccessStatusCode();
 
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<JsonElement> GetDetailsAsync(long carId)
@@ -290,7 +290,7 @@ public sealed class CatalogCarEndpointsTests(CarRentalApiFactory factory)
         var response = await _client.GetAsync(new Uri($"{CarsUri}/{carId}?{Period()}", UriKind.Relative));
         response.EnsureSuccessStatusCode();
 
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static long[] Ids(JsonElement page) =>
