@@ -19,3 +19,25 @@ export const DEFAULT_PAGE_SIZE = 20;
 export function pageCount(result: Pick<PageResult<unknown>, 'pageSize' | 'totalCount'>): number {
   return Math.max(1, Math.ceil(result.totalCount / result.pageSize));
 }
+
+/** Sorting of a list by one field. */
+export interface SortState {
+  readonly field: string;
+  readonly direction: 'asc' | 'desc';
+}
+
+/** The API's `sort` parameter (`field` or `-field`) for a sort state. */
+export function toSortParam(sort: SortState | null): string | undefined {
+  return sort ? `${sort.direction === 'desc' ? '-' : ''}${sort.field}` : undefined;
+}
+
+/** Sort state from the API's `sort` parameter (the first field only). */
+export function parseSortParam(sort: string | null | undefined): SortState | null {
+  const first = sort?.split(',')[0]?.trim();
+  if (!first) {
+    return null;
+  }
+  return first.startsWith('-')
+    ? { field: first.slice(1), direction: 'desc' }
+    : { field: first, direction: 'asc' };
+}

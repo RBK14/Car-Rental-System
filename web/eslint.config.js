@@ -12,12 +12,13 @@ const noMocks = {
   group: ['@mocks/*', '**/mocks/*'],
   message: 'Application code must not depend on mocks; only main.ts (dev) and tests may use them.',
 };
+// Relative fallbacks start with '../', so third-party paths such as '@angular/core/rxjs-interop' are not matched.
 const noCoreOrFeatures = {
-  group: ['@core/*', '@features/*', '**/core/*', '**/features/*'],
+  group: ['@core/*', '@features/*', '../**/core/*', '../**/features/*'],
   message: 'shared/ is the lowest layer: it must not depend on core/ or features/.',
 };
 const noFeatures = {
-  group: ['@features/*', '**/features/*'],
+  group: ['@features/*', '../**/features/*'],
   message:
     'A feature must not import another feature; move the shared code to shared/. Inside a feature use relative imports.',
 };
@@ -55,10 +56,11 @@ module.exports = defineConfig([
           style: 'camelCase',
         },
       ],
+      // Components on native elements use attribute selectors like Angular Material: `button[app-button]`.
       '@angular-eslint/component-selector': [
         'error',
         {
-          type: 'element',
+          type: ['element', 'attribute'],
           prefix: 'app',
           style: 'kebab-case',
         },

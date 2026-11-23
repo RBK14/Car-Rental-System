@@ -2,6 +2,364 @@
   "app": {
     "name": "Wypożyczalnia samochodów"
   },
+  "common": {
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "confirm": "Zatwierdź"
+  },
+  "enums": {
+    "ReservationStatus": {
+      "PendingPayment": "Oczekuje na płatność",
+      "Confirmed": "Potwierdzona",
+      "CarIssued": "Samochód wydany",
+      "LateReturn": "Opóźniony zwrot",
+      "Completed": "Zakończona",
+      "Cancelled": "Anulowana",
+      "NoShow": "Nieodebrana"
+    },
+    "CarStatus": {
+      "Available": "Dostępny",
+      "Reserved": "Zarezerwowany",
+      "Rented": "Wynajęty",
+      "LateReturn": "Opóźniony zwrot",
+      "Unavailable": "Niedostępny",
+      "Retired": "Wycofany"
+    },
+    "Role": {
+      "Customer": "Klient",
+      "Staff": "Pracownik",
+      "Admin": "Administrator"
+    }
+  },
+  "ui": {
+    "logo": {
+      "text": "AUTO"
+    },
+    "formField": {
+      "errors": {
+        "required": "To pole jest wymagane.",
+        "email": "Podaj poprawny adres e-mail.",
+        "minlength": "Wpisz co najmniej {{ requiredLength }} znaków.",
+        "maxlength": "Wpisz najwyżej {{ requiredLength }} znaków.",
+        "min": "Wartość nie może być mniejsza niż {{ min }}.",
+        "max": "Wartość nie może być większa niż {{ max }}.",
+        "pattern": "Wartość ma niepoprawny format.",
+        "invalid": "Popraw wartość tego pola."
+      }
+    },
+    "rangeSlider": {
+      "from": "od",
+      "to": "do"
+    },
+    "filtersPanel": {
+      "title": "Filtry",
+      "clear": "Wyczyść",
+      "apply": "Zastosuj filtry"
+    },
+    "userMenu": {
+      "open": "Menu użytkownika {{ name }}"
+    },
+    "sidebar": {
+      "tag": "Panel"
+    },
+    "pageHeader": {
+      "breadcrumb": "Ścieżka nawigacji"
+    },
+    "stepper": {
+      "step": "Krok {{ number }}",
+      "state": {
+        "done": "ukończony",
+        "current": "bieżący krok",
+        "upcoming": "następny"
+      }
+    },
+    "pagination": {
+      "label": "Strony wyników",
+      "summary": "Pokazano {{ from }}–{{ to }} z {{ total }} wyników",
+      "previous": "Poprzednia strona",
+      "next": "Następna strona",
+      "page": "Strona {{ page }} z {{ count }}"
+    },
+    "carPhoto": {
+      "missing": "Brak zdjęcia"
+    },
+    "carCard": {
+      "perDay": "/ doba",
+      "details": "Szczegóły",
+      "detailsOf": "Szczegóły samochodu {{ name }}"
+    },
+    "reservationCard": {
+      "details": "Szczegóły",
+      "detailsOf": "Szczegóły rezerwacji {{ number }}"
+    },
+    "bookingSummary": {
+      "heading": "Twoja rezerwacja",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "place": "Odbiór i zwrot",
+      "guarantee": "Gwarantujemy kategorię i skrzynię biegów. Konkretny egzemplarz może zostać zamieniony na podobny."
+    },
+    "timeline": {
+      "state": {
+        "done": "zakończono",
+        "current": "bieżący etap",
+        "upcoming": "oczekuje"
+      }
+    },
+    "dataTable": {
+      "empty": "Brak danych do wyświetlenia."
+    },
+    "errorState": {
+      "title": "Nie udało się wczytać danych",
+      "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie"
+    }
+  },
+  "layout": {
+    "skipLink": "Przejdź do treści",
+    "backHome": "Wróć na stronę główną",
+    "placeholder": {
+      "description": "Ten ekran powstaje w ramach zadania {{ task }}."
+    },
+    "notFound": {
+      "title": "Nie znaleziono strony",
+      "description": "Strona o tym adresie nie istnieje albo została przeniesiona."
+    },
+    "forbidden": {
+      "title": "Brak dostępu",
+      "description": "Twoje konto nie ma uprawnień do tej strony."
+    },
+    "public": {
+      "navLabel": "Nawigacja główna",
+      "cars": "Samochody",
+      "howItWorks": "Jak to działa",
+      "myReservations": "Moje rezerwacje",
+      "login": "Zaloguj się"
+    },
+    "userMenu": {
+      "panel": "Panel pracownika",
+      "myReservations": "Moje rezerwacje",
+      "account": "Moje konto",
+      "logout": "Wyloguj się"
+    },
+    "footer": {
+      "description": "Wynajem samochodów online: rezerwujesz w kilka minut, płacisz za rozpoczęte doby, odbierasz w jednym punkcie we Wrocławiu.",
+      "rental": "Wypożyczalnia",
+      "account": "Konto",
+      "contact": "Kontakt",
+      "terms": "Regulamin",
+      "register": "Rejestracja",
+      "street": "ul. Żmigrodzka 75A",
+      "city": "51-130 Wrocław",
+      "email": "rent@micar.pl",
+      "copyright": "© 2026 AUTO. Wypożyczalnia samochodów",
+      "termsFull": "Regulamin wypożyczalni"
+    },
+    "auth": {
+      "headline": "Twoja podróż zaczyna się tutaj",
+      "body": "Rezerwuj online, płać za rozpoczęte doby i śledź swoje rezerwacje w jednym miejscu.",
+      "stats": {
+        "categories": {
+          "value": "5",
+          "label": "kategorii aut"
+        },
+        "locations": {
+          "value": "1",
+          "label": "punkt we Wrocławiu"
+        },
+        "cancellation": {
+          "value": "0 zł",
+          "label": "opłat za anulowanie"
+        }
+      }
+    },
+    "panel": {
+      "navLabel": "Menu panelu",
+      "operations": "Operacje",
+      "dashboard": "Dashboard",
+      "reservations": "Rezerwacje",
+      "issues": "Wydania",
+      "returns": "Zwroty",
+      "fleet": "Flota",
+      "cars": "Samochody",
+      "fleetManagement": "Zarządzanie flotą",
+      "customers": "Klienci",
+      "administration": "Administracja",
+      "categories": "Kategorie i stawki",
+      "dictionaries": "Słowniki",
+      "users": "Użytkownicy i role"
+    }
+  },
+  "public": {
+    "home": {
+      "title": "Strona główna"
+    },
+    "cars": {
+      "title": "Samochody"
+    },
+    "carDetails": {
+      "title": "Szczegóły samochodu"
+    },
+    "terms": {
+      "title": "Regulamin"
+    }
+  },
+  "booking": {
+    "summary": {
+      "title": "Rezerwacja"
+    },
+    "payment": {
+      "title": "Płatność"
+    }
+  },
+  "account": {
+    "login": {
+      "title": "Logowanie"
+    },
+    "register": {
+      "title": "Rejestracja"
+    },
+    "profile": {
+      "title": "Moje konto"
+    },
+    "reservations": {
+      "title": "Moje rezerwacje"
+    },
+    "reservationDetails": {
+      "title": "Szczegóły rezerwacji"
+    }
+  },
+  "staff": {
+    "dashboard": {
+      "title": "Dashboard"
+    },
+    "reservations": {
+      "title": "Rezerwacje"
+    },
+    "reservationDetails": {
+      "title": "Szczegóły rezerwacji"
+    },
+    "issues": {
+      "title": "Wydania"
+    },
+    "returns": {
+      "title": "Zwroty"
+    },
+    "cars": {
+      "title": "Samochody"
+    },
+    "carDetails": {
+      "title": "Szczegóły samochodu"
+    },
+    "fleet": {
+      "title": "Zarządzanie flotą"
+    },
+    "customers": {
+      "title": "Klienci"
+    },
+    "customerDetails": {
+      "title": "Szczegóły klienta"
+    }
+  },
+  "admin": {
+    "categories": {
+      "title": "Kategorie i stawki"
+    },
+    "dictionaries": {
+      "title": "Słowniki"
+    },
+    "users": {
+      "title": "Użytkownicy i role"
+    }
+  },
+  "designSystem": {
+    "title": "Design System",
+    "subtitle": "Podgląd komponentów do porównania z Figmą (tylko w trybie deweloperskim).",
+    "breadcrumb": "Narzędzia deweloperskie",
+    "showToast": "Pokaż powiadomienie",
+    "openDialog": "Otwórz okno",
+    "toast": "Zapisano zmiany.",
+    "dialog": {
+      "title": "Anulować rezerwację?",
+      "message": "Tej operacji nie można cofnąć.",
+      "confirmed": "Potwierdzono.",
+      "cancelled": "Anulowano."
+    },
+    "sections": {
+      "icons": "Ikony",
+      "basics": "Podstawowe",
+      "forms": "Formularze",
+      "navigation": "Nawigacja",
+      "cards": "Karty i treść",
+      "table": "Tabela",
+      "states": "Stany"
+    },
+    "button": "Przycisk",
+    "disabled": "Zablokowany",
+    "pay": "Zapłać",
+    "link": "Zobacz wszystkie",
+    "more": "Więcej akcji",
+    "edit": "Edytuj",
+    "show": "Pokaż",
+    "category": "Kompaktowa",
+    "seats": "5 miejsc",
+    "seatsLabel": "Liczba miejsc",
+    "frontWheels": "na przednie koła",
+    "automatic": "Automat",
+    "equipment": "Klimatyzacja automatyczna",
+    "tabsLabel": "Grupy rezerwacji",
+    "tabs": {
+      "active": "Aktywne",
+      "history": "Historia",
+      "cancelled": "Anulowane"
+    },
+    "email": "Adres e-mail",
+    "emailHint": "Na ten adres wyślemy potwierdzenie.",
+    "categoryField": "Kategoria",
+    "allCategories": "Wszystkie kategorie",
+    "pickupDate": "Data odbioru",
+    "note": "Notatka",
+    "notePlaceholder": "Opisz stan pojazdu, uszkodzenia lub uwagi…",
+    "price": "Cena za dobę",
+    "level": "Poziom paliwa / baterii",
+    "terms": "Akceptuję regulamin wypożyczalni",
+    "available": "Dostępny do wynajmu",
+    "validate": "Sprawdź walidację",
+    "pickup": "Odbiór",
+    "time": "Godzina",
+    "place": "Odbiór i zwrot (jedna lokalizacja)",
+    "address": "Wrocław, ul. Żmigrodzka 75A",
+    "search": "Szukaj samochodów",
+    "stepperLabel": "Postęp rezerwacji",
+    "steps": {
+      "car": "Pojazd",
+      "details": "Dane kierowcy",
+      "summary": "Podsumowanie",
+      "payment": "Płatność"
+    },
+    "rate": "Stawka dobowa (Kompaktowa)",
+    "days": "Liczba rozpoczętych dób (24 h)",
+    "toPay": "Do zapłaty",
+    "pickupsToday": "Dzisiejsze odbiory",
+    "vsYesterday": "vs. wczoraj",
+    "reservationNumber": "Numer rezerwacji",
+    "featureTitle": "Wybierz termin i auto",
+    "featureBody": "Podaj datę odbioru i zwrotu, a pokażemy tylko samochody dostępne w tym terminie.",
+    "timelineLabel": "Historia rezerwacji",
+    "alertTitle": "Tytuł komunikatu",
+    "alertBody": "Treść komunikatu z dodatkowym wyjaśnieniem dla użytkownika.",
+    "toggleLoading": "Przełącz ładowanie",
+    "emptyTitle": "Brak rezerwacji",
+    "emptyBody": "Gdy zarezerwujesz samochód, zobaczysz go tutaj.",
+    "table": {
+      "number": "Numer",
+      "customer": "Klient",
+      "car": "Samochód",
+      "status": "Status",
+      "total": "Kwota",
+      "actions": "Akcje"
+    }
+  },
   "errors": {
     "Validation": {
       "Failed": "Popraw zaznaczone pola formularza.",

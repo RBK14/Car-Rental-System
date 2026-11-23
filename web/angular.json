@@ -94,7 +94,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "setupFiles": ["src/testing/msw-setup.ts"]
+            "setupFiles": ["src/testing/dom-setup.ts", "src/testing/msw-setup.ts"]
           }
         },
         "lint": {

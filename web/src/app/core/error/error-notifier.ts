@@ -1,16 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { ToastService } from '@shared/ui/toast/toast';
 
-/**
- * Shows error messages to the user. Until the toasts of the design system exist (stage 2 of the plan) the messages
- * only go to the console; the toast service will be provided in its place.
- */
-@Injectable({ providedIn: 'root', useFactory: () => new ConsoleErrorNotifier() })
+/** Shows error messages to the user: as toasts of the design system (also announced to screen readers). */
+@Injectable({ providedIn: 'root', useFactory: () => new ToastErrorNotifier() })
 export abstract class ErrorNotifier {
   abstract error(message: string): void;
 }
 
-export class ConsoleErrorNotifier extends ErrorNotifier {
+export class ToastErrorNotifier extends ErrorNotifier {
+  private readonly toasts = inject(ToastService);
+
   override error(message: string): void {
-    console.error(message);
+    this.toasts.error(message);
   }
 }
