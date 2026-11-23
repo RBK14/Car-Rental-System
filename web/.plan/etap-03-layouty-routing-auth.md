@@ -2,6 +2,9 @@
 
 **Zadanie:** CRS-25 (3.1–3.3, 3.5) · gałąź `feature/CRS-25-angular-app-skeleton`; CRS-27 (3.4 logowanie i rejestracja) · gałąź `feature/CRS-27-public-search-account`
 
+**Status:** zrealizowany w CRS-25 poza sekcją 3.4 (logowanie i rejestracja – CRS-27). Odstępstwa: sekcja
+„Realizacja” na końcu.
+
 **Cel:** szkielet nawigacji całej aplikacji i pierwszy przepływ na prawdziwym API (logowanie i rejestracja). Etap
 weryfikuje cookie, proxy, interceptory i obsługę błędów.
 **Zależności:** etapy 1 i 2. **API:** gotowe (`/api/auth/*`).
@@ -27,30 +30,30 @@ weryfikuje cookie, proxy, interceptory i obsługę błędów.
 /brak-dostepu, **         PublicLayout   → strony błędów 403 i 404
 ```
 
-- [ ] Każdy feature ma `*.routes.ts` ładowany przez `loadChildren`, strony przez `loadComponent`.
-- [ ] Parametry tras i query params trafiają do komponentów przez `input()` (`withComponentInputBinding`).
-- [ ] Rola Admin dziedziczy uprawnienia Staff (WN-05, RB-18). `roleGuard('Staff')` przepuszcza Admina.
-- [ ] Trasy panelu pod `/panel`, a sidebar pokazuje pozycje admina tylko dla roli Admin.
+- [x] Każdy feature ma `*.routes.ts` ładowany przez `loadChildren`, strony przez `loadComponent`.
+- [x] Parametry tras i query params trafiają do komponentów przez `input()` (`withComponentInputBinding`).
+- [x] Rola Admin dziedziczy uprawnienia Staff (WN-05, RB-18). `roleGuard('Staff')` przepuszcza Admina.
+- [x] Trasy panelu pod `/panel`, a sidebar pokazuje pozycje admina tylko dla roli Admin.
 
 ### 3.2 Layouty (`core/layout/`)
 
-- [ ] `PublicLayout`: `app-navbar` (Guest/User, linki „Samochody”, „Moje rezerwacje”, menu z wylogowaniem i linkiem do
+- [x] `PublicLayout`: `app-navbar` (Guest/User, linki „Samochody”, „Moje rezerwacje”, menu z wylogowaniem i linkiem do
       panelu dla Staff/Admin) + `<router-outlet>` + `app-footer`.
-- [ ] `AuthLayout`: panel marki (lewa kolumna z makiety) + formularz.
-- [ ] `PanelLayout`: `app-sidebar` (pozycje zależne od roli) + `app-topbar` (użytkownik, wylogowanie) + treść.
-- [ ] Link „Przejdź do treści” (skip link) w każdym layoucie, `main` z `id` i focusem po nawigacji.
+- [x] `AuthLayout`: panel marki (lewa kolumna z makiety) + formularz.
+- [x] `PanelLayout`: `app-sidebar` (pozycje zależne od roli) + `app-topbar` (użytkownik, wylogowanie) + treść.
+- [x] Link „Przejdź do treści” (skip link) w każdym layoucie, `main` z `id` i focusem po nawigacji.
 
 ### 3.3 Sesja (`core/auth/`)
 
-- [ ] `AuthApi`: fasada na wygenerowanym serwisie Auth (`register`, `login`, `logout`, `me`).
-- [ ] `AuthStore` (`providedIn: 'root'`):
+- [x] `AuthApi`: fasada na wygenerowanym serwisie Auth (`register`, `login`, `logout`, `me`).
+- [x] `AuthStore` (`providedIn: 'root'`):
   - `user = signal<CurrentUser | null>`, `status: 'unknown' | 'authenticated' | 'anonymous'`,
   - `isAuthenticated`, `roles`, `hasRole(role)` jako `computed`,
   - `login()`, `register()`, `logout()`, `refresh()`.
-- [ ] `provideAppInitializer(() => inject(AuthStore).refresh())`: `GET /api/auth/me` przy starcie. 401 oznacza stan
+- [x] `provideAppInitializer(() => inject(AuthStore).refresh())`: `GET /api/auth/me` przy starcie. 401 oznacza stan
       anonimowy, nie błąd.
-- [ ] Guardy funkcyjne: `authGuard` (przekierowanie na `/logowanie?returnUrl=`), `guestOnlyGuard`, `roleGuard(role)`.
-- [ ] Interceptor 401 z etapu 0 współpracuje z `AuthStore` (czyści sesję) i nie zapętla się na `/api/auth/me`.
+- [x] Guardy funkcyjne: `authGuard` (przekierowanie na `/logowanie?returnUrl=`), `guestOnlyGuard`, `roleGuard(role)`.
+- [x] Interceptor 401 z etapu 0 współpracuje z `AuthStore` (czyści sesję) i nie zapętla się na `/api/auth/me`.
 
 ### 3.4 Logowanie i rejestracja (CRS-27)
 
@@ -67,7 +70,7 @@ weryfikuje cookie, proxy, interceptory i obsługę błędów.
 
 ### 3.5 Strony błędów
 
-- [ ] 404 (`**`), 403 (`/brak-dostepu`), ogólny błąd sieci (komponent z ponowieniem).
+- [x] 404 (`**`), 403 (`/brak-dostepu`), ogólny błąd sieci (komponent z ponowieniem).
 
 ## Do zweryfikowania na prawdziwym API
 
@@ -79,11 +82,31 @@ weryfikuje cookie, proxy, interceptory i obsługę błędów.
 
 ## Testy
 
-- [ ] `AuthStore`: refresh (200 i 401), login, logout (`HttpTestingController`).
-- [ ] Guardy: dostęp anonimowy, Customer, Staff i Admin.
+- [x] `AuthStore`: refresh (200 i 401), login, logout (`HttpTestingController`).
+- [x] Guardy: dostęp anonimowy, Customer, Staff i Admin.
 - [ ] Strona logowania: walidacja, błąd z serwera, przekierowanie (Testing Library + MSW).
 
 ## Definition of Done
 
 - Rejestracja, logowanie, wylogowanie i odświeżenie strony z zachowaną sesją działają na prawdziwym backendzie.
 - Nawigacja między layoutami, guardy ról i strony 403 i 404 działają.
+
+## Realizacja: zmiany względem pierwotnego planu
+
+- **Mapa tras:** `app.routes.ts` trzyma layouty i guardy, ekrany są w `*.routes.ts` feature'ów. Ekrany innych zadań to
+  na razie `PlaceholderPage` z tytułem trasy i numerem zadania (`data.task`), więc każdą trasę z guardem i layoutem
+  da się otworzyć. Layouty i strony błędów ładują się leniwie (bundle początkowy 391 kB zamiast 499 kB).
+- **Panel:** trasy pod `/panel` według sidebaru z Figmy (`PanelPaths`): dashboard, rezerwacje, wydania, zwroty,
+  samochody, zarządzanie flotą, klienci, a dla administratora `/panel/admin/kategorie|slowniki|uzytkownicy`. Liczniki
+  przy pozycjach sidebaru doda CRS-22 (z `GET /api/staff/reservations/counts`).
+- **Rejestracja:** backend nie loguje po rejestracji, więc `AuthStore.register` po utworzeniu konta woła `login`.
+- **401:** interceptor czyści sesję w `AuthStore`. `me` i `login` wyłączają przekierowanie
+  (`REDIRECT_ON_UNAUTHORIZED`, przeniesiony do `core/http/http-context.ts`, żeby nie było cyklu importów).
+- **Guardy:** `authGuard` i `roleGuard` jako `canMatch` (lazy chunk nie pobiera się bez uprawnień), `guestOnlyGuard`
+  jako `canActivate` na `/logowanie` i `/rejestracja`.
+- **Skip link i focus:** `app-skip-link` w każdym layoucie, `main[appMainContent]` dostaje focus po każdej nawigacji.
+- **Testy:** `AuthStore` (`HttpTestingController`), guardy dla gościa, klienta, pracownika i administratora,
+  `app.routes.spec.ts` (layouty, sekcja Administracja tylko dla administratora, 404). Test strony logowania należy do
+  CRS-27.
+- **Uwaga dla dev:** w panelu podglądu, który nie renderuje klatek (ukryta karta), `withViewTransitions` wstrzymuje
+  nawigację. W zwykłej przeglądarce problem nie występuje.

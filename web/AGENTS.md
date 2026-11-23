@@ -139,7 +139,10 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 
 ## UI i dostępność
 
-- Ekrany składaj z komponentów Design Systemu. Nowy wariant wizualny dodaj do komponentu zamiast stylować go lokalnie.
+- Ekrany składaj z komponentów Design Systemu (`shared/ui`, podgląd wszystkich wariantów pod `/_ds` w dev). Nowy
+  wariant wizualny dodaj do komponentu zamiast stylować go lokalnie.
+- Komponent na natywnym elemencie (`button`, `a`) ma selektor atrybutowy w kebab-case, np. `button[app-button]`, żeby
+  element zachował swoją semantykę.
 - Style tylko przez tokeny (CSS custom properties). Bez wartości „z ręki” i bez `::ng-deep`.
 - Zgodność z WCAG:
   - każda kontrolka ma etykietę,
@@ -164,7 +167,8 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 
 - Vitest:
   - serwisy i store'y przez `provideHttpClientTesting()` i `HttpTestingController`,
-  - komponenty przez zachowanie widoczne dla użytkownika (role, etykiety), nie szczegóły implementacji.
+  - komponenty przez zachowanie widoczne dla użytkownika (role, etykiety), nie szczegóły implementacji: Testing
+    Library (`@testing-library/angular`, `user-event`) z matcherami `jest-dom`.
 - Testy z tekstami używają prawdziwego pliku tłumaczeń (helpery w `src/testing`).
 - Każda zmiana zachowania ma test. Krytyczne ścieżki użytkownika mają testy e2e.
 
