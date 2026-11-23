@@ -1,18 +1,16 @@
-import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ErrorMessages } from '@shared/util/errors/error-messages';
 import { ApiError } from '@shared/util/http/api-error';
 import { catchError, throwError } from 'rxjs';
+import { AuthStore } from '../auth/auth-store';
 import { AppPaths } from '../config/app-paths';
 import { ErrorNotifier } from '../error/error-notifier';
 import { isApiRequest } from './api-request';
+import { REDIRECT_ON_UNAUTHORIZED } from './http-context';
 
-/**
- * Set to `false` for requests whose 401 is an expected answer rather than an expired session (e.g. reading the
- * current user at startup), so the interceptor does not redirect to the sign-in page.
- */
-export const REDIRECT_ON_UNAUTHORIZED = new HttpContextToken<boolean>(() => true);
+export { REDIRECT_ON_UNAUTHORIZED } from './http-context';
 
 /**
  * Whether the error interceptor already reacted to an error with this status (redirect or notification), so the
@@ -24,7 +22,8 @@ export function isHandledByErrorInterceptor(status: number): boolean {
 
 /**
  * Turns failed API responses into {@link ApiError} and handles the errors no screen can handle better:
- * 401 → sign-in page with a return URL, 403 → forbidden page, no connection or 5xx → notification.
+ * 401 → the session is over (the store forgets the user) and the sign-in page opens with a return URL, 403 →
+ * forbidden page, no connection or 5xx → notification.
  * Other errors (400, 404, 409) are rethrown for the caller, which knows what they mean on its screen.
  */
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
@@ -35,6 +34,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const notifier = inject(ErrorNotifier);
   const messages = inject(ErrorMessages);
+  const auth = inject(AuthStore);
 
   return next(request).pipe(
     catchError((response: unknown) => {
@@ -45,6 +45,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
       const error = ApiError.fromHttpError(response);
 
       if (error.status === 401) {
+        auth.clear();
         if (request.context.get(REDIRECT_ON_UNAUTHORIZED)) {
           redirectToLogin(router);
         }
