@@ -18,6 +18,16 @@ public class PricePolicyTests
     }
 
     [Theory]
+    [InlineData(1, 1)]
+    [InlineData(24 * 60, 1)]
+    [InlineData((24 * 60) + 1, 2)]
+    [InlineData((48 * 60) + 1, 3)]
+    public void Days_AMinutePastAFullDay_StartsTheNextDay(int minutes, int expectedDays)
+    {
+        Assert.Equal(expectedDays, PricePolicy.Days(StartAt, StartAt.AddMinutes(minutes)));
+    }
+
+    [Theory]
     [InlineData(1, 150.00)]
     [InlineData(24, 150.00)]
     [InlineData(25, 300.00)]

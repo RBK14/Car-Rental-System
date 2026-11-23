@@ -16,9 +16,11 @@ internal sealed class CarAvailability(AppDbContext dbContext, ICarCatalog cars, 
     private static readonly string ActiveStatusesSql =
         string.Join(", ", ReservationStatuses.Active.Select(status => $"'{status}'"));
 
-    // Cars with an active reservation whose period overlaps [{0}, {1}). Uses the generated period column, which EF does
-    // not map, and the && operator, which the GiST index supports.
-    private static readonly string OverlappingCarIdsSql = $$"""
+    /// <summary>
+    /// Cars with an active reservation whose period overlaps [{0}, {1}). Uses the generated period column, which EF does
+    /// not map, and the &amp;&amp; operator, which the GiST index supports. Internal for the test that checks the index is used.
+    /// </summary>
+    internal static readonly string OverlappingCarIdsSql = $$"""
         SELECT car_id AS "Value"
         FROM {{ReservationsSchema.Name}}.reservations
         WHERE status IN ({{ActiveStatusesSql}})
