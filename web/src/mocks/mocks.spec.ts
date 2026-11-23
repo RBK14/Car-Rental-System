@@ -1,10 +1,8 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { CatalogService } from '@api/draft/catalog/catalog.service';
-import { CategoriesService } from '@api/draft/categories/categories.service';
-import { ReservationsService } from '@api/draft/reservations/reservations.service';
-import { StaffDashboardService } from '@api/draft/staff-dashboard/staff-dashboard.service';
-import { StaffReservationsService } from '@api/draft/staff-reservations/staff-reservations.service';
+import { CategoriesService } from '@api/generated/categories/categories.service';
+import { ReservationsService } from '@api/generated/reservations/reservations.service';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { mockDb } from './db/mock-db';
 
@@ -36,17 +34,15 @@ function carId(registrationNumber: string): number {
   return mockDb().cars.find((car) => car.registrationNumber === registrationNumber)!.id;
 }
 
-/** The mocks behave like the backend tasks describe, through the same generated clients the app uses. */
+/** The mocks behave like the backend, through the same generated clients the app uses. */
 describe('API mocks', () => {
   let catalog: CatalogService;
   let reservations: ReservationsService;
-  let staff: StaffReservationsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     catalog = TestBed.inject(CatalogService);
     reservations = TestBed.inject(ReservationsService);
-    staff = TestBed.inject(StaffReservationsService);
   });
 
   it('lists only cars free in [from, to), with the price (RB-01, RB-03, RB-06)', async () => {
@@ -64,7 +60,7 @@ describe('API mocks', () => {
       carId: carId('WA 103AA'),
       startAt: inDays(10),
       endAt: inDays(12),
-      termsAccepted: true,
+      acceptTerms: true,
     };
 
     const created = await call(reservations.createReservation(request));
@@ -74,15 +70,28 @@ describe('API mocks', () => {
         ...request,
         startAt: inDays(20),
         endAt: inDays(21),
-        termsAccepted: false,
+        acceptTerms: false,
       }),
     );
 
     expect(created.status).toBe('PendingPayment');
     expect(created.number).toMatch(/^R-\d{4}-\d{6}$/);
-    expect(created.allowedActions).toEqual(['Pay', 'Cancel']);
+    expect(created.days).toBe(2);
     expect(overlap).toEqual({ status: 409, code: 'Reservations.Overlap' });
     expect(noTerms).toEqual({ status: 400, code: 'Reservations.TermsNotAccepted' });
+  });
+
+  it('does not book a car blocked by a late return (RB-27)', async () => {
+    const result = await errorOf(
+      reservations.createReservation({
+        carId: carId('WA 114AA'),
+        startAt: inDays(30),
+        endAt: inDays(31),
+        acceptTerms: true,
+      }),
+    );
+
+    expect(result).toEqual({ status: 409, code: 'Reservations.CarStillRented' });
   });
 
   it('pays the balance once, however often "Pay" is clicked (RB-20, RB-29)', async () => {
@@ -93,7 +102,7 @@ describe('API mocks', () => {
 
     expect(again.status).toBe('Confirmed');
     expect(again.balance).toBe(0);
-    expect(again.payments).toHaveLength(1);
+    expect(pending.payments).toHaveLength(1);
   });
 
   it('does not issue a car that is still out on another rental (RB-26)', async () => {
@@ -102,41 +111,47 @@ describe('API mocks', () => {
     )!;
 
     const result = await errorOf(
-      staff.issueCar(waiting.id, { mileage: 99_000, energyLevel: 100, version: waiting.version }),
+      reservations.issueCar(waiting.id, { mileage: 99_000, energyLevel: 100, note: null }),
     );
 
     expect(result).toEqual({ status: 409, code: 'Reservations.CarStillRented' });
   });
 
-  it('issues a car only with the current version', async () => {
+  it('issues a confirmed reservation and records the protocol', async () => {
     const confirmed = mockDb().reservations.find(
       (r) => r.status === 'Confirmed' && r.carId === carId('WA 108AA'),
     )!;
-    const details = await call(staff.getStaffReservation(confirmed.id));
-    const handover = { mileage: details.carMileage + 10, energyLevel: 90 };
+    const details = await call(reservations.getStaffReservation(confirmed.id));
 
-    const stale = await errorOf(
-      staff.issueCar(confirmed.id, { ...handover, version: details.version - 1 }),
-    );
     const issued = await call(
-      staff.issueCar(confirmed.id, { ...handover, version: details.version }),
+      reservations.issueCar(confirmed.id, {
+        mileage: details.car.mileage + 10,
+        energyLevel: 90,
+        note: null,
+      }),
+    );
+    const again = await errorOf(
+      reservations.issueCar(confirmed.id, {
+        mileage: details.car.mileage + 10,
+        energyLevel: 90,
+        note: null,
+      }),
     );
 
-    expect(stale).toEqual({ status: 409, code: 'Reservations.ConcurrentModification' });
     expect(issued.status).toBe('CarIssued');
-    expect(issued.allowedActions).toContain('Return');
+    expect(issued.handoverProtocols.at(-1)?.kind).toBe('Issue');
+    expect(again).toEqual({ status: 409, code: 'Reservations.CannotIssue' });
   });
 
   it('extends a late return with a penalty and restores "car issued" (RB-17, RB-31)', async () => {
     const late = mockDb().reservations.find((r) => r.status === 'LateReturn')!;
-    const before = await call(staff.getStaffReservation(late.id));
+    const before = await call(reservations.getStaffReservation(late.id));
 
     const extended = await call(
-      staff.extendReservation(late.id, {
+      reservations.extendReservationTerm(late.id, {
         endAt: inDays(0.15),
         penaltyAmount: 150,
         penaltyReason: 'Brak kontaktu',
-        version: before.version,
       }),
     );
 
@@ -152,32 +167,33 @@ describe('API mocks', () => {
       (r) => r.status === 'Confirmed' && r.carId === carId('WA 114AA'),
     )!;
 
-    const candidates = await call(staff.listReplacementCars(waiting.id));
+    const candidates = await call(reservations.listReplacementCars(waiting.id));
     const replaced = await call(
-      staff.replaceCar(waiting.id, { carId: candidates[0]!.id, version: waiting.version }),
+      reservations.replaceReservationCar(waiting.id, { carId: candidates[0]!.id }),
     );
 
     expect(candidates.length).toBeGreaterThan(0);
     expect(
-      candidates.every((car) => car.categoryName === 'Premium' && car.transmission === 'Automatic'),
+      candidates.every((car) => car.category === 'Premium' && car.transmission === 'Automatic'),
     ).toBe(true);
     expect(replaced.car.id).toBe(candidates[0]!.id);
     expect(replaced.history.at(-1)?.event).toBe('CarReplaced');
   });
 
-  it('shows conflicts and outstanding balances on the dashboard (RB-27, RB-30)', async () => {
-    const dashboard = await call(TestBed.inject(StaffDashboardService).getStaffDashboard());
+  it('lists conflicts by kind and shows them on the dashboard (RB-27, RB-30)', async () => {
+    const conflicts = await call(reservations.listReservationConflicts());
+    const dashboard = await call(reservations.getStaffDashboard());
 
-    const reasons = dashboard.attention.map((item) => item.reason);
-    expect(reasons).toContain('Conflict');
-    expect(reasons).toContain('LateReturn');
-    expect(reasons).toContain('OutstandingBalance');
+    expect(conflicts.map((conflict) => conflict.kind)).toContain('BlockingRental');
+    expect(dashboard.attention.conflicts.count).toBe(conflicts.length);
+    expect(dashboard.attention.lateReturns.count).toBeGreaterThan(0);
+    expect(dashboard.attention.outstandingBalances.count).toBeGreaterThan(0);
   });
 
   it('answers 404 for reservations of other customers', async () => {
     const othersReservation = mockDb().reservations.find((r) => r.customerId === 1002)!;
 
-    const result = await errorOf(reservations.getMyReservation(othersReservation.id));
+    const result = await errorOf(reservations.getReservation(othersReservation.id));
 
     expect(result).toEqual({ status: 404, code: 'Reservations.NotFound' });
   });
@@ -191,14 +207,13 @@ describe('API mocks', () => {
     )!;
     const rateBefore = existing.dailyRate;
 
-    await call(categories.updateCategoryRate(suv.id, { dailyRate: 300 }));
+    const updated = await call(categories.changeCategoryDailyRate(suv.id, { dailyRate: 300 }));
     const preview = await call(
       catalog.getPricePreview({ categoryId: suv.id, from: inDays(1), to: inDays(3) }),
     );
-    const staffList = await call(categories.listStaffCategories());
 
+    expect(updated.dailyRate).toBe(300);
     expect(preview).toEqual({ days: 2, dailyRate: 300, totalPrice: 600 });
-    expect(staffList.find((category) => category.id === suv.id)?.dailyRate).toBe(300);
     expect(existing.dailyRate).toBe(rateBefore);
   });
 });

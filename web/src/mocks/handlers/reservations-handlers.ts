@@ -1,15 +1,18 @@
-import type {
-  CreateReservationRequest,
-  ReservationGroup,
-  ReservationGroupCounts,
-} from '@api/draft/model';
+import type { ReservationGroupCounts } from '@api/draft/model';
+import type { CreateReservationRequest } from '@api/generated/model';
 import { HttpResponse } from 'msw';
-import { toReservationDetails, toReservationListItem } from '../db/mappers';
+import { toReservationResponse } from '../db/mappers';
 import { mockDb } from '../db/mock-db';
 import { historyEntry, type ReservationRecord } from '../db/records';
 import { mock, paginate, parseDate, problem, sortBy, validationProblem } from '../http/mock-http';
 import { requestUser } from '../http/session';
-import { balanceOf, customerActions, GROUP_STATUSES, hasOverlap } from '../rules/reservation-rules';
+import {
+  balanceOf,
+  BEFORE_ISSUE_STATUSES,
+  blockingRentalOf,
+  GROUP_STATUSES,
+  hasOverlap,
+} from '../rules/reservation-rules';
 
 const unauthorized = () => problem(401, 'Identity.Unauthorized');
 
@@ -26,7 +29,7 @@ function ownReservation(id: unknown): ReservationRecord | 'unauthorized' | null 
   );
 }
 
-/** Customer side of reservations (CRS-11, CRS-105, CRS-112). */
+/** Customer side of reservations, as in the backend (CRS-11, CRS-105). */
 export const reservationsHandlers = [
   mock('post', '/api/reservations', async ({ request }) => {
     const user = requestUser();
@@ -35,15 +38,26 @@ export const reservationsHandlers = [
     }
     const db = mockDb();
     const body = (await request.json()) as Partial<CreateReservationRequest>;
+    const now = new Date();
 
     const startAt = parseDate(body.startAt ?? null);
     const endAt = parseDate(body.endAt ?? null);
     const errors: Record<string, string> = {};
-    if (!startAt || !endAt || endAt <= startAt) {
+    if (!body.carId) {
+      errors['carId'] = 'Reservations.CarIdRequired';
+    }
+    if (!startAt) {
+      errors['startAt'] = 'Reservations.StartAtRequired';
+    } else if (startAt < now) {
+      errors['startAt'] = 'Reservations.StartInPast';
+    }
+    if (!endAt) {
+      errors['endAt'] = 'Reservations.EndAtRequired';
+    } else if (startAt && endAt <= startAt) {
       errors['endAt'] = 'Reservations.InvalidEndAt';
     }
-    if (body.termsAccepted !== true) {
-      errors['termsAccepted'] = 'Reservations.TermsNotAccepted';
+    if (body.acceptTerms !== true) {
+      errors['acceptTerms'] = 'Reservations.TermsNotAccepted';
     }
     if (Object.keys(errors).length > 0) {
       return validationProblem(errors);
@@ -51,14 +65,16 @@ export const reservationsHandlers = [
 
     const car = db.cars.find((item) => item.id === body.carId);
     if (!car) {
-      return problem(404, 'Fleet.CarNotFound');
+      return problem(404, 'Reservations.CarNotFound');
     }
     if (car.status !== 'Available') {
       return problem(409, 'Reservations.CarUnavailable');
     }
-    const now = new Date();
+    if (blockingRentalOf(car.id, db.reservations, now)) {
+      return problem(409, 'Reservations.CarStillRented');
+    }
     // Checked again when creating, so a period taken in the meantime is rejected (RB-04).
-    if (hasOverlap(car.id, db.reservations, startAt!, endAt!, now)) {
+    if (hasOverlap(car.id, db.reservations, startAt!, endAt!)) {
       return problem(409, 'Reservations.Overlap');
     }
 
@@ -86,27 +102,10 @@ export const reservationsHandlers = [
           changedBy: user.id,
         }),
       ],
-      version: 1,
     };
     db.reservations.push(reservation);
 
-    return HttpResponse.json(toReservationDetails(db, reservation), { status: 201 });
-  }),
-
-  mock('get', '/api/reservations/mine/counts', () => {
-    const user = requestUser();
-    if (!user) {
-      return unauthorized();
-    }
-    const own = mockDb().reservations.filter((reservation) => reservation.customerId === user.id);
-    const count = (group: ReservationGroup) =>
-      own.filter((reservation) => GROUP_STATUSES[group].includes(reservation.status)).length;
-    const body: ReservationGroupCounts = {
-      active: count('Active'),
-      history: count('History'),
-      cancelled: count('Cancelled'),
-    };
-    return HttpResponse.json(body);
+    return HttpResponse.json(toReservationResponse(db, reservation), { status: 201 });
   }),
 
   mock('get', '/api/reservations/mine', ({ request }) => {
@@ -116,23 +115,26 @@ export const reservationsHandlers = [
     }
     const db = mockDb();
     const url = new URL(request.url);
-    const group = url.searchParams.get('group') as ReservationGroup | null;
-    const statuses = url.searchParams.getAll('status');
+    const status = url.searchParams.get('status');
 
     const items = db.reservations
       .filter((reservation) => reservation.customerId === user.id)
-      .filter((reservation) => !group || GROUP_STATUSES[group]?.includes(reservation.status))
-      .filter((reservation) => statuses.length === 0 || statuses.includes(reservation.status));
+      .filter((reservation) => !status || reservation.status === status);
 
     const sorted = sortBy(
       items,
       url.searchParams.get('sort'),
-      { startAt: (r) => r.startAt, createdAt: (r) => r.createdAt },
+      {
+        startAt: (r) => r.startAt,
+        endAt: (r) => r.endAt,
+        createdAt: (r) => r.createdAt,
+        number: (r) => r.number,
+      },
       '-startAt',
     );
     return HttpResponse.json(
       paginate(
-        sorted.map((reservation) => toReservationListItem(db, reservation)),
+        sorted.map((reservation) => toReservationResponse(db, reservation)),
         url,
       ),
     );
@@ -144,7 +146,7 @@ export const reservationsHandlers = [
       return unauthorized();
     }
     return reservation
-      ? HttpResponse.json(toReservationDetails(mockDb(), reservation))
+      ? HttpResponse.json(toReservationResponse(mockDb(), reservation))
       : problem(404, 'Reservations.NotFound');
   }),
 
@@ -158,17 +160,17 @@ export const reservationsHandlers = [
     }
 
     const db = mockDb();
+    if (['Cancelled', 'NoShow'].includes(reservation.status)) {
+      return problem(409, 'Reservations.CannotPay');
+    }
     const balance = balanceOf(reservation);
     // Balance 0: nothing to pay, the same response again (RB-20, WN-10).
     if (balance <= 0) {
-      return HttpResponse.json(toReservationDetails(db, reservation));
-    }
-    if (!customerActions(reservation).includes('Pay')) {
-      return problem(409, 'Reservations.InvalidTransition');
+      return HttpResponse.json(toReservationResponse(db, reservation));
     }
 
     const now = new Date();
-    reservation.payments.push({ amount: balance, paidAt: now });
+    reservation.payments.push({ id: db.nextId(), amount: balance, paidAt: now });
     const confirms = reservation.status === 'PendingPayment';
     reservation.history.push(
       historyEntry({
@@ -182,9 +184,8 @@ export const reservationsHandlers = [
     if (confirms) {
       reservation.status = 'Confirmed';
     }
-    reservation.version++;
 
-    return HttpResponse.json(toReservationDetails(db, reservation));
+    return HttpResponse.json(toReservationResponse(db, reservation));
   }),
 
   mock('post', '/api/reservations/:id/cancel', ({ params }) => {
@@ -195,8 +196,8 @@ export const reservationsHandlers = [
     if (!reservation) {
       return problem(404, 'Reservations.NotFound');
     }
-    if (!customerActions(reservation).includes('Cancel')) {
-      return problem(409, 'Reservations.InvalidTransition');
+    if (!BEFORE_ISSUE_STATUSES.includes(reservation.status)) {
+      return problem(409, 'Reservations.CannotCancel');
     }
 
     reservation.history.push(
@@ -209,8 +210,28 @@ export const reservationsHandlers = [
       }),
     );
     reservation.status = 'Cancelled';
-    reservation.version++;
 
-    return HttpResponse.json(toReservationDetails(mockDb(), reservation));
+    return HttpResponse.json(toReservationResponse(mockDb(), reservation));
+  }),
+];
+
+/** What CRS-112 adds next to the customer's reservations: the numbers for the tabs. */
+export const reservationExtrasHandlers = [
+  mock('get', '/api/reservations/mine/counts', () => {
+    const user = requestUser();
+    if (!user) {
+      return unauthorized();
+    }
+    const own = mockDb().reservations.filter((reservation) => reservation.customerId === user.id);
+    const count = (group: keyof typeof GROUP_STATUSES) =>
+      own.filter((reservation) =>
+        (GROUP_STATUSES[group] as readonly string[]).includes(reservation.status),
+      ).length;
+    const body: ReservationGroupCounts = {
+      active: count('active'),
+      history: count('history'),
+      cancelled: count('cancelled'),
+    };
+    return HttpResponse.json(body);
   }),
 ];

@@ -1,32 +1,22 @@
+import type { CatalogCarItem } from '@api/draft/model';
 import type {
-  CatalogCarItem,
-  CustomerSummary,
-  FleetCarDetails,
-  FleetCarItem,
-  ReservationCar,
-  ReservationDetails,
-  ReservationHistoryEntry,
-  ReservationListItem,
-  StaffReservationCar,
+  CarResponse,
+  CarUpcomingReservationItem,
+  CategoryResponse,
+  ReplacementCarItem,
+  ReservationConflictItem,
+  ReservationResponse,
+  StaffReservationCarSummary,
+  StaffReservationCustomer,
   StaffReservationDetails,
   StaffReservationListItem,
-} from '@api/draft/model';
+} from '@api/generated/model';
 import { quote } from '../rules/pricing';
-import {
-  balanceOf,
-  customerActions,
-  operationalStatus,
-  priceOf,
-  staffActions,
-} from '../rules/reservation-rules';
+import { balanceOf, priceOf } from '../rules/reservation-rules';
 import type { MockDb } from './mock-db';
-import type { CarRecord, HistoryRecord, ReservationRecord, UserRecord } from './records';
+import type { CarRecord, CategoryRecord, ReservationRecord, UserRecord } from './records';
 
-/** Converts database rows into API responses of the draft contract. */
-
-export function fullName(user: UserRecord | undefined): string {
-  return user ? `${user.firstName} ${user.lastName}` : 'System';
-}
+/** Converts database rows into API responses: the backend's contract, or the draft one where it has none yet. */
 
 function carNames(db: MockDb, car: CarRecord) {
   const model = db.models.find((item) => item.id === car.modelId)!;
@@ -35,13 +25,16 @@ function carNames(db: MockDb, car: CarRecord) {
   return { model, make, category };
 }
 
-function carLabel(db: MockDb, carId: number | null): string | null {
-  const car = db.cars.find((item) => item.id === carId);
-  if (!car) {
-    return null;
-  }
-  const { make, model } = carNames(db, car);
-  return `${make.name} ${model.name} (${car.registrationNumber})`;
+function carOf(db: MockDb, reservation: ReservationRecord): CarRecord {
+  return db.cars.find((car) => car.id === reservation.carId)!;
+}
+
+function customerOf(db: MockDb, reservation: ReservationRecord): UserRecord {
+  return db.users.find((user) => user.id === reservation.customerId)!;
+}
+
+function iso(date: Date | null): string | null {
+  return date?.toISOString() ?? null;
 }
 
 export function toCatalogCarItem(
@@ -66,26 +59,7 @@ export function toCatalogCarItem(
   };
 }
 
-function toReservationCar(db: MockDb, car: CarRecord): ReservationCar {
-  const { make, model, category } = carNames(db, car);
-  return {
-    id: car.id,
-    make: make.name,
-    model: model.name,
-    categoryName: category.name,
-    transmission: car.transmission,
-    drivetrain: car.drivetrain,
-    fuelType: car.fuelType,
-    seats: car.seats,
-    photoUrl: car.photoUrl,
-  };
-}
-
-function toStaffReservationCar(db: MockDb, car: CarRecord): StaffReservationCar {
-  return { ...toReservationCar(db, car), registrationNumber: car.registrationNumber };
-}
-
-export function toCustomerSummary(user: UserRecord): CustomerSummary {
+export function toCustomer(user: UserRecord): StaffReservationCustomer {
   return {
     id: user.id,
     firstName: user.firstName,
@@ -95,77 +69,47 @@ export function toCustomerSummary(user: UserRecord): CustomerSummary {
   };
 }
 
-function toHistoryEntry(
-  db: MockDb,
-  entry: HistoryRecord,
-  forStaff: boolean,
-): ReservationHistoryEntry {
+function toCarSummary(db: MockDb, car: CarRecord): StaffReservationCarSummary {
+  const { make, model, category } = carNames(db, car);
   return {
-    event: entry.event,
-    fromStatus: entry.fromStatus,
-    toStatus: entry.toStatus,
-    changedAt: entry.changedAt.toISOString(),
-    changedBy: forStaff ? fullName(db.users.find((user) => user.id === entry.changedBy)) : null,
-    oldCar: carLabel(db, entry.oldCarId),
-    newCar: carLabel(db, entry.newCarId),
-    oldEndAt: entry.oldEndAt?.toISOString() ?? null,
-    newEndAt: entry.newEndAt?.toISOString() ?? null,
-    penaltyAmount: entry.penaltyAmount,
-    penaltyReason: entry.penaltyReason,
-    note: entry.note,
+    id: car.id,
+    registrationNumber: car.registrationNumber,
+    make: make.name,
+    model: model.name,
+    categoryId: category.id,
+    category: category.name,
+    transmission: car.transmission,
   };
 }
 
-function carOf(db: MockDb, reservation: ReservationRecord): CarRecord {
-  return db.cars.find((car) => car.id === reservation.carId)!;
-}
-
-function customerOf(db: MockDb, reservation: ReservationRecord): UserRecord {
-  return db.users.find((user) => user.id === reservation.customerId)!;
-}
-
-export function toReservationListItem(
-  db: MockDb,
-  reservation: ReservationRecord,
-): ReservationListItem {
-  return {
-    id: reservation.id,
-    number: reservation.number,
-    status: reservation.status,
-    car: toReservationCar(db, carOf(db, reservation)),
-    startAt: reservation.startAt.toISOString(),
-    endAt: reservation.endAt.toISOString(),
-    totalPrice: priceOf(reservation).totalPrice,
-    balance: balanceOf(reservation),
-    allowedActions: customerActions(reservation),
-  };
-}
-
-export function toReservationDetails(
-  db: MockDb,
-  reservation: ReservationRecord,
-): ReservationDetails {
+/** Fields every reservation response shares. */
+function reservationFields(reservation: ReservationRecord) {
   const price = priceOf(reservation);
   return {
     id: reservation.id,
     number: reservation.number,
     status: reservation.status,
-    createdAt: reservation.createdAt.toISOString(),
-    car: toReservationCar(db, carOf(db, reservation)),
     startAt: reservation.startAt.toISOString(),
     endAt: reservation.endAt.toISOString(),
-    days: price.days,
     dailyRate: reservation.dailyRate,
+    days: price.days,
     totalPrice: price.totalPrice,
     penaltyAmount: reservation.penaltyAmount,
-    penaltyReason: reservation.penaltyReason,
     balance: balanceOf(reservation),
-    payments: reservation.payments.map((payment) => ({
-      amount: payment.amount,
-      paidAt: payment.paidAt.toISOString(),
-    })),
-    history: reservation.history.map((entry) => toHistoryEntry(db, entry, false)),
-    allowedActions: customerActions(reservation),
+    createdAt: reservation.createdAt.toISOString(),
+  };
+}
+
+export function toReservationResponse(
+  db: MockDb,
+  reservation: ReservationRecord,
+): ReservationResponse {
+  const car = carOf(db, reservation);
+  return {
+    ...reservationFields(reservation),
+    carId: car.id,
+    categoryId: car.categoryId,
+    transmission: car.transmission,
   };
 }
 
@@ -174,63 +118,83 @@ export function toStaffReservationListItem(
   reservation: ReservationRecord,
 ): StaffReservationListItem {
   return {
-    id: reservation.id,
-    number: reservation.number,
-    status: reservation.status,
-    customer: toCustomerSummary(customerOf(db, reservation)),
-    car: toStaffReservationCar(db, carOf(db, reservation)),
-    startAt: reservation.startAt.toISOString(),
-    endAt: reservation.endAt.toISOString(),
-    totalPrice: priceOf(reservation).totalPrice,
-    balance: balanceOf(reservation),
+    ...reservationFields(reservation),
+    customer: toCustomer(customerOf(db, reservation)),
+    car: toCarSummary(db, carOf(db, reservation)),
   };
 }
 
 export function toStaffReservationDetails(
   db: MockDb,
   reservation: ReservationRecord,
-  now: Date,
 ): StaffReservationDetails {
   const car = carOf(db, reservation);
   return {
-    ...toReservationDetails(db, reservation),
-    customer: toCustomerSummary(customerOf(db, reservation)),
-    car: toStaffReservationCar(db, car),
-    carMileage: car.mileage,
+    ...reservationFields(reservation),
+    penaltyReason: reservation.penaltyReason,
     notes: reservation.notes,
-    handovers: reservation.handovers.map((handover) => ({
+    customer: toCustomer(customerOf(db, reservation)),
+    car: { ...toCarSummary(db, car), mileage: car.mileage },
+    payments: reservation.payments.map((payment) => ({
+      id: payment.id,
+      amount: payment.amount,
+      paidAt: payment.paidAt.toISOString(),
+    })),
+    handoverProtocols: reservation.handovers.map((handover) => ({
+      id: handover.id,
       kind: handover.kind,
       occurredAt: handover.occurredAt.toISOString(),
       mileage: handover.mileage,
       energyLevel: handover.energyLevel,
       note: handover.note,
-      performedBy: fullName(db.users.find((user) => user.id === handover.performedBy)),
+      performedBy: handover.performedBy,
     })),
-    history: reservation.history.map((entry) => toHistoryEntry(db, entry, true)),
-    allowedActions: staffActions(reservation, now),
-    version: reservation.version,
+    history: reservation.history.map((entry) => ({
+      id: entry.id,
+      event: entry.event,
+      fromStatus: entry.fromStatus,
+      toStatus: entry.toStatus,
+      oldCarId: entry.oldCarId,
+      newCarId: entry.newCarId,
+      oldEndAt: iso(entry.oldEndAt),
+      newEndAt: iso(entry.newEndAt),
+      penaltyAmount: entry.penaltyAmount,
+      penaltyReason: entry.penaltyReason,
+      changedBy: entry.changedBy,
+      changedAt: entry.changedAt.toISOString(),
+      note: entry.note,
+    })),
   };
 }
 
-export function toFleetCarItem(db: MockDb, car: CarRecord, now: Date): FleetCarItem {
-  const { make, model, category } = carNames(db, car);
+export function toConflictItem(
+  db: MockDb,
+  reservation: ReservationRecord,
+  blocking: ReservationRecord | undefined,
+): ReservationConflictItem {
+  const car = carOf(db, reservation);
   return {
-    id: car.id,
-    registrationNumber: car.registrationNumber,
-    make: make.name,
-    model: model.name,
-    categoryId: category.id,
-    categoryName: category.name,
-    transmission: car.transmission,
-    fuelType: car.fuelType,
-    seats: car.seats,
-    mileage: car.mileage,
-    status: operationalStatus(car, db.reservations, now),
-    photoUrl: car.photoUrl,
+    id: reservation.id,
+    number: reservation.number,
+    status: reservation.status,
+    startAt: reservation.startAt.toISOString(),
+    endAt: reservation.endAt.toISOString(),
+    customer: toCustomer(customerOf(db, reservation)),
+    car: toCarSummary(db, car),
+    kind: blocking ? 'BlockingRental' : car.status === 'Retired' ? 'CarRetired' : 'CarUnavailable',
+    blockingRental: blocking
+      ? {
+          id: blocking.id,
+          number: blocking.number,
+          status: blocking.status,
+          endAt: blocking.endAt.toISOString(),
+        }
+      : null,
+    unavailableReason: blocking ? null : car.unavailableReason,
   };
 }
 
-export function toFleetCarDetails(db: MockDb, car: CarRecord, now: Date): FleetCarDetails {
+export function toCarResponse(db: MockDb, car: CarRecord): CarResponse {
   const { make, model, category } = carNames(db, car);
   return {
     id: car.id,
@@ -240,26 +204,56 @@ export function toFleetCarDetails(db: MockDb, car: CarRecord, now: Date): FleetC
     modelId: model.id,
     model: model.name,
     categoryId: category.id,
-    categoryName: category.name,
+    category: category.name,
     transmission: car.transmission,
     drivetrain: car.drivetrain,
     fuelType: car.fuelType,
     seats: car.seats,
     mileage: car.mileage,
-    equipmentIds: [...car.equipmentIds],
-    carStatus: car.status,
+    status: car.status,
     unavailableReason: car.unavailableReason,
-    status: operationalStatus(car, db.reservations, now),
     photoUrl: car.photoUrl,
-    statusHistory: db.carStatusHistory
-      .filter((entry) => entry.carId === car.id)
-      .map((entry) => ({
-        fromStatus: entry.fromStatus,
-        toStatus: entry.toStatus,
-        reason: entry.reason,
-        changedBy: fullName(db.users.find((user) => user.id === entry.changedBy)),
-        changedAt: entry.changedAt.toISOString(),
-      })),
-    version: car.version,
+    equipment: car.equipmentIds.map((id) => ({
+      id,
+      name: db.equipment.find((item) => item.id === id)!.name,
+    })),
+  };
+}
+
+export function toReplacementCarItem(db: MockDb, car: CarRecord): ReplacementCarItem {
+  const { make, model, category } = carNames(db, car);
+  return {
+    id: car.id,
+    registrationNumber: car.registrationNumber,
+    make: make.name,
+    model: model.name,
+    categoryId: category.id,
+    category: category.name,
+    transmission: car.transmission,
+    fuelType: car.fuelType,
+    seats: car.seats,
+    mileage: car.mileage,
+    photoUrl: car.photoUrl,
+  };
+}
+
+export function toUpcomingReservationItem(
+  db: MockDb,
+  reservation: ReservationRecord,
+): CarUpcomingReservationItem {
+  return {
+    id: reservation.id,
+    number: reservation.number,
+    status: reservation.status,
+    startAt: reservation.startAt.toISOString(),
+    endAt: reservation.endAt.toISOString(),
+    customer: toCustomer(customerOf(db, reservation)),
+  };
+}
+
+export function toCategoryResponse(db: MockDb, category: CategoryRecord): CategoryResponse {
+  return {
+    ...category,
+    carCount: db.cars.filter((car) => car.categoryId === category.id).length,
   };
 }

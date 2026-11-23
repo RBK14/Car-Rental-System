@@ -1,28 +1,36 @@
 import type { RequestHandler } from 'msw';
 import { accountExtrasHandlers, authHandlers } from './handlers/auth-handlers';
 import { catalogHandlers } from './handlers/catalog-handlers';
-import { fleetHandlers } from './handlers/fleet-handlers';
 import { categoriesHandlers } from './handlers/categories-handlers';
 import { dictionariesHandlers } from './handlers/dictionaries-handlers';
-import { reservationsHandlers } from './handlers/reservations-handlers';
+import { fleetExtrasHandlers, fleetHandlers } from './handlers/fleet-handlers';
+import { reservationExtrasHandlers, reservationsHandlers } from './handlers/reservations-handlers';
 import { staffReservationsHandlers } from './handlers/staff-reservations-handlers';
+import { staffSearchHandlers } from './handlers/staff-search-handlers';
 import { readJsonSettingDomains } from './http/mock-http';
 import { setAuthMocked } from './http/session';
 
 /**
- * Mocked API domains. `true` means the backend does not have the endpoints yet, so they are always mocked in
- * development; when the backend delivers a domain, switch it to `false` (or remove it with its handlers, see
- * .plan/README.md). Developers can override the defaults with `localStorage['mocks:domains']`.
+ * Mocked API domains. `true` means the backend does not have the endpoints yet (they are in the draft contract), so
+ * they are mocked in development; `false` means the backend has them and the mock serves only tests and work without
+ * the backend. When the backend delivers a domain, switch it to `false` (procedure: .plan/README.md). Developers can
+ * override the defaults with `localStorage['mocks:domains']`, e.g. `{"reservations": true}`.
+ *
+ * Order matters: a domain with a fixed path (`/api/staff/cars/summary`) comes before one with a parameter in the same
+ * place (`/api/staff/cars/:id`).
  */
 export const mockDomains = {
   auth: { mockedByDefault: false, handlers: authHandlers },
   accountExtras: { mockedByDefault: true, handlers: accountExtrasHandlers },
   catalog: { mockedByDefault: true, handlers: catalogHandlers },
-  reservations: { mockedByDefault: true, handlers: reservationsHandlers },
-  staffReservations: { mockedByDefault: true, handlers: staffReservationsHandlers },
-  fleet: { mockedByDefault: true, handlers: fleetHandlers },
-  dictionaries: { mockedByDefault: true, handlers: dictionariesHandlers },
-  categories: { mockedByDefault: true, handlers: categoriesHandlers },
+  reservationExtras: { mockedByDefault: true, handlers: reservationExtrasHandlers },
+  reservations: { mockedByDefault: false, handlers: reservationsHandlers },
+  staffSearch: { mockedByDefault: true, handlers: staffSearchHandlers },
+  staffReservations: { mockedByDefault: false, handlers: staffReservationsHandlers },
+  fleetExtras: { mockedByDefault: true, handlers: fleetExtrasHandlers },
+  fleet: { mockedByDefault: false, handlers: fleetHandlers },
+  dictionaries: { mockedByDefault: false, handlers: dictionariesHandlers },
+  categories: { mockedByDefault: false, handlers: categoriesHandlers },
 } satisfies Record<string, { mockedByDefault: boolean; handlers: RequestHandler[] }>;
 
 export type MockDomain = keyof typeof mockDomains;

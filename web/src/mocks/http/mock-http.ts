@@ -1,4 +1,4 @@
-import type { ProblemDetails } from '@api/draft/model';
+import type { ProblemDetails } from '@api/generated/model';
 import { delay, http, HttpResponse, type HttpResponseResolver } from 'msw';
 
 /** Settings a developer can change in the browser console (`localStorage.setItem(...)`, then reload). */

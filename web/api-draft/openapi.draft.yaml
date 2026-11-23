@@ -3,7 +3,7 @@
 # The frontend is built against it (generated client in src/app/api/draft, MSW mocks in src/mocks) until the backend
 # implements an endpoint; then the endpoint is removed from this file (procedure: .plan/README.md).
 #
-# Source of truth: the backend tasks on the Scrum board in Notion (CRS-11, CRS-97, CRS-103 to CRS-114), the business
+# Source of truth: the open backend tasks on the Scrum board in Notion (CRS-104, CRS-108, CRS-111 to CRS-113), the business
 # rules RB-01 to RB-31 and "Architektura i decyzje techniczne". Paths, parameters and error codes follow them; where a
 # task leaves a detail open, the description says "Assumption" and the backend may change it.
 # Conventions of the existing API: route groups /api/auth, /api/catalog (public), /api/reservations (customer),
@@ -12,18 +12,14 @@
 openapi: 3.1.1
 info:
   title: CarRental.Api draft
-  version: 0.2.0
+  version: 0.3.0
 tags:
   - name: Auth
   - name: Users
   - name: Catalog
   - name: Reservations
-  - name: StaffDashboard
-  - name: StaffReservations
   - name: StaffSearch
   - name: Fleet
-  - name: Dictionaries
-  - name: Categories
 
 paths:
   # --- Auth and users (CRS-113) ---------------------------------------------------------------------------------
@@ -34,9 +30,7 @@ paths:
       operationId: UpdateProfile
       summary: The signed-in user corrects their first name, last name and phone; the e-mail cannot change (CRS-113).
       description: >-
-        CRS-113 also adds phoneNumber to GET /api/auth/me (an existing endpoint, so it is not repeated here).
-        Error codes: Validation.Failed (Identity.FirstNameRequired, Identity.LastNameRequired,
-        Identity.InvalidPhoneNumber and the other name and phone codes).
+        CRS-113 also adds phoneNumber to GET /api/auth/me (an existing endpoint, so it is not repeated here). Error codes: Validation.Failed (Identity.FirstNameRequired, Identity.LastNameRequired, Identity.InvalidPhoneNumber and the other name and phone codes).
       security: [{ cookie: [] }]
       requestBody:
         required: true
@@ -113,8 +107,7 @@ paths:
       operationId: SearchCatalogCars
       summary: Cars available in [from, to) with the price of the rental (RB-01, RB-03, RB-04, RB-06).
       description: >-
-        Available cars without an active reservation overlapping the period and without an ongoing late return.
-        Assumption - sort fields price and name. Error codes: Validation.Failed (Catalog.InvalidDateRange, Paging.*).
+        Available cars without an active reservation overlapping the period and without an ongoing late return. Assumption - sort fields price and name. Error codes: Validation.Failed (Catalog.InvalidDateRange, Paging.*).
       parameters:
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -199,65 +192,16 @@ paths:
         '400': { $ref: '#/components/responses/ValidationProblem' }
         '404': { $ref: '#/components/responses/Problem' }
 
-  # --- Customer reservations (CRS-11, CRS-105, CRS-112) -------------------------------------------------------
-
-  /api/reservations:
-    post:
-      tags: [Reservations]
-      operationId: CreateReservation
-      summary: Creates a reservation awaiting payment for the chosen car (RB-04, RB-05, RB-07, RB-14, RB-28).
-      description: >-
-        The customer accepts the terms ("or similar" car, RB-28). Error codes: Validation.Failed
-        (Reservations.InvalidEndAt, Reservations.TermsNotAccepted), Fleet.CarNotFound, Reservations.CarUnavailable
-        (409, the car is unavailable or retired), Reservations.Overlap (409, the period was taken in the meantime).
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CreateReservationRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ReservationDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/reservations/mine:
-    get:
-      tags: [Reservations]
-      operationId: ListMyReservations
-      summary: Reservations of the signed-in customer (WN-05).
-      description: 'Assumption - sort fields startAt and createdAt; default -startAt.'
-      security: [{ cookie: [] }]
-      parameters:
-        - name: group
-          in: query
-          schema: { $ref: '#/components/schemas/ReservationGroup' }
-        - name: status
-          in: query
-          style: form
-          explode: true
-          schema: { type: array, items: { $ref: '#/components/schemas/ReservationStatus' } }
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/Sort'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PagedResultOfReservationListItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
+  # --- Customer reservations (CRS-112) --------------------------------------------------------------------------
 
   /api/reservations/mine/counts:
     get:
       tags: [Reservations]
       operationId: GetMyReservationCounts
       summary: Numbers for the tabs Active, History and Cancelled (CRS-112).
+      description: >-
+        CRS-112 also adds a status group filter to GET /api/reservations/mine and the car and history to
+        GET /api/reservations/{id} (existing endpoints, so they are not repeated here).
       security: [{ cookie: [] }]
       responses:
         '200':
@@ -266,82 +210,16 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ReservationGroupCounts' }
 
-  /api/reservations/{id}:
-    get:
-      tags: [Reservations]
-      operationId: GetMyReservation
-      summary: A reservation of the signed-in customer with its history and assigned car; others' return 404.
-      description: 'Error codes: Reservations.NotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-
-  /api/reservations/{id}/pay:
-    post:
-      tags: [Reservations]
-      operationId: PayReservation
-      summary: Simulated payment of the current balance (RB-14, RB-20, RB-29).
-      description: >-
-        Pays the balance; the first payment confirms a reservation awaiting payment. With balance 0 it returns 200
-        without changes, so repeating the request is safe (WN-10). Error codes: Reservations.NotFound,
-        Reservations.InvalidTransition (e.g. a cancelled reservation).
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/reservations/{id}/cancel:
-    post:
-      tags: [Reservations]
-      operationId: CancelMyReservation
-      summary: Cancels an own reservation before the car is issued (RB-08, RB-23).
-      description: 'Error codes: Reservations.NotFound, Reservations.InvalidTransition.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  # --- Staff: dashboard, search (CRS-110, CRS-114) -----------------------------------------------------------
-
-  /api/staff/dashboard:
-    get:
-      tags: [StaffDashboard]
-      operationId: GetStaffDashboard
-      summary: Today's pick-ups and returns, active rentals, fleet status and the "Needs attention" section.
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffDashboardResponse' }
+  # --- Staff search (no task) -----------------------------------------------------------------------------------
 
   /api/staff/search:
     get:
       tags: [StaffSearch]
       operationId: SearchStaff
-      summary: Global search of the panel - reservations, customers and cars, a few of each (CRS-114).
+      summary: Global search of the panel - reservations, customers and cars, a few of each.
+      description: >-
+        Open - no backend task covers it any more (it was CRS-114). The result items have the shapes of the
+        backend's lists, so the views can reuse their mappers.
       security: [{ cookie: [] }]
       parameters:
         - name: q
@@ -356,355 +234,7 @@ paths:
               schema: { $ref: '#/components/schemas/StaffSearchResponse' }
         '400': { $ref: '#/components/responses/ValidationProblem' }
 
-  # --- Staff: reservations (CRS-106, CRS-107, CRS-110) --------------------------------------------------------
-
-  /api/staff/reservations:
-    get:
-      tags: [StaffReservations]
-      operationId: ListStaffReservations
-      summary: Reservations searched by number, customer name or e-mail, status and period.
-      description: 'Assumption - sort fields startAt, endAt, number, createdAt; default -startAt.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Search'
-        - name: status
-          in: query
-          style: form
-          explode: true
-          schema: { type: array, items: { $ref: '#/components/schemas/ReservationStatus' } }
-        - name: from
-          in: query
-          description: Reservations ending after this moment.
-          schema: { type: string, format: date-time }
-        - name: to
-          in: query
-          description: Reservations starting before this moment.
-          schema: { type: string, format: date-time }
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/Sort'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PagedResultOfStaffReservationListItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-
-  /api/staff/reservations/counts:
-    get:
-      tags: [StaffReservations]
-      operationId: GetStaffReservationCounts
-      summary: Numbers per status for the tabs and the sidebar (Reservations, Issues, Returns).
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationCounts' }
-
-  /api/staff/conflicts:
-    get:
-      tags: [StaffReservations]
-      operationId: ListReservationConflicts
-      summary: Pending and confirmed reservations whose car has a late return or an overlapping rental (RB-27).
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/ReservationConflict' }
-
-  /api/staff/reservations/{id}:
-    get:
-      tags: [StaffReservations]
-      operationId: GetStaffReservation
-      summary: Details with history, payments, handover protocols, balance, daily rate and the car's mileage.
-      description: 'Error codes: Reservations.NotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/notes:
-    patch:
-      tags: [StaffReservations]
-      operationId: UpdateReservationNotes
-      summary: Edits the notes (RB-17).
-      description: 'Error codes: Validation.Failed, Reservations.NotFound, Reservations.ConcurrentModification.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/UpdateReservationNotesRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/cancel:
-    post:
-      tags: [StaffReservations]
-      operationId: CancelReservation
-      summary: Cancels a pending or confirmed reservation before the car is issued (RB-22, RB-23).
-      description: 'Error codes: Reservations.NotFound, Reservations.InvalidTransition, Reservations.ConcurrentModification.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CancelReservationRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/issue:
-    post:
-      tags: [StaffReservations]
-      operationId: IssueCar
-      summary: Issues the car of a confirmed reservation with a handover protocol (RB-09, RB-15, RB-26).
-      description: >-
-        Error codes: Validation.Failed, Reservations.NotFound, Reservations.InvalidTransition,
-        Reservations.CarStillRented (the car has an active rental, RB-26), Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/IssueCarRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/return:
-    post:
-      tags: [StaffReservations]
-      operationId: ReturnCar
-      summary: Takes the car back and completes the rental whatever the balance (RB-10, RB-30).
-      description: >-
-        Mileage cannot be lower than at the issue; the car's mileage is updated. "Needs service" makes the car
-        Unavailable with the reason "serwis" (RB-11). Error codes: Validation.Failed, Reservations.NotFound,
-        Reservations.InvalidTransition, Reservations.MileageBelowIssue (assumption),
-        Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ReturnCarRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/mark-late:
-    post:
-      tags: [StaffReservations]
-      operationId: MarkReservationLate
-      summary: Marks an issued car whose end of rental has passed as a late return (RB-16).
-      description: >-
-        Error codes: Reservations.NotFound, Reservations.InvalidTransition, Reservations.NotOverdue (assumption),
-        Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/VersionedRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/mark-no-show:
-    post:
-      tags: [StaffReservations]
-      operationId: MarkReservationNoShow
-      summary: Marks a confirmed reservation as not picked up, at the earliest an hour after its start (RB-16).
-      description: >-
-        Error codes: Reservations.NotFound, Reservations.InvalidTransition, Reservations.NoShowTooEarly (assumption),
-        Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/VersionedRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/replacement-cars:
-    get:
-      tags: [StaffReservations]
-      operationId: ListReplacementCars
-      summary: Free cars of the same category and transmission in the reservation's period (RB-27, RB-28).
-      description: 'Error codes: Reservations.NotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/FleetCarItem' }
-        '404': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/replace-car:
-    post:
-      tags: [StaffReservations]
-      operationId: ReplaceCar
-      summary: Assigns another free car of the same category and transmission before the issue; price unchanged (RB-17).
-      description: >-
-        Error codes: Reservations.NotFound, Reservations.InvalidTransition, Reservations.InvalidReplacementCar,
-        Reservations.Overlap, Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ReplaceCarRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/reservations/{id}/extend:
-    post:
-      tags: [StaffReservations]
-      operationId: ExtendReservation
-      summary: Extends a late return with an optional penalty and restores "car issued" (RB-17, RB-24, RB-31).
-      description: >-
-        The price is recalculated with the reservation's daily rate. Error codes: Validation.Failed,
-        Reservations.NotFound, Reservations.InvalidTransition, Reservations.TermShorteningNotAllowed,
-        Reservations.Overlap, Reservations.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ExtendReservationRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffReservationDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  # --- Fleet (CRS-103, CRS-110, CRS-111) ----------------------------------------------------------------------
-
-  /api/staff/cars:
-    get:
-      tags: [Fleet]
-      operationId: ListFleetCars
-      summary: The fleet with each car's status, including the statuses derived from reservations (CRS-111).
-      description: 'Assumption - search by registration, make and model; sort fields registrationNumber, make, mileage.'
-      security: [{ cookie: [] }]
-      parameters:
-        - name: status
-          in: query
-          style: form
-          explode: true
-          schema: { type: array, items: { $ref: '#/components/schemas/CarOperationalStatus' } }
-        - name: category
-          in: query
-          schema: { type: integer, format: int64 }
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/Sort'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PagedResultOfFleetCarItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-    post:
-      tags: [Fleet]
-      operationId: CreateFleetCar
-      description: 'Error codes: Validation.Failed, Fleet.DuplicateRegistration.'
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CarRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FleetCarDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '409': { $ref: '#/components/responses/Problem' }
+  # --- Fleet (CRS-111) ------------------------------------------------------------------------------------------
 
   /api/staff/cars/summary:
     get:
@@ -718,395 +248,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FleetSummary' }
-
-  /api/staff/cars/{id}:
-    get:
-      tags: [Fleet]
-      operationId: GetFleetCar
-      description: 'Error codes: Fleet.CarNotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FleetCarDetails' }
-        '404': { $ref: '#/components/responses/Problem' }
-    put:
-      tags: [Fleet]
-      operationId: UpdateFleetCar
-      description: 'Error codes: Validation.Failed, Fleet.CarNotFound, Fleet.DuplicateRegistration, Fleet.ConcurrentModification.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/UpdateCarRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FleetCarDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/cars/{id}/status:
-    post:
-      tags: [Fleet]
-      operationId: ChangeFleetCarStatus
-      summary: Available, Unavailable with a reason (e.g. "serwis", RB-11) or Retired, recorded in the car's history.
-      description: >-
-        Assumption - the client warns about upcoming reservations first (GET .../upcoming-reservations); the backend
-        does not block the change. Error codes: Validation.Failed, Fleet.CarNotFound, Fleet.ConcurrentModification.
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ChangeCarStatusRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FleetCarDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/cars/{id}/upcoming-reservations:
-    get:
-      tags: [Fleet]
-      operationId: ListCarUpcomingReservations
-      summary: Future reservations of the car, to warn before making it unavailable (CRS-110).
-      description: 'Error codes: Fleet.CarNotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/StaffReservationListItem' }
-        '404': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/cars/{id}/photo:
-    post:
-      tags: [Fleet]
-      operationId: UploadFleetCarPhoto
-      summary: Uploads the car photo; files are served under /media.
-      description: 'Assumption - JPEG, PNG or WebP up to 5 MB. Error codes: Validation.Failed (Fleet.InvalidPhoto), Fleet.CarNotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file: { type: string, format: binary }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FleetCarDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-
-  # --- Dictionaries and categories (CRS-97, CRS-109) ----------------------------------------------------------
-
-  /api/admin/makes:
-    get:
-      tags: [Dictionaries]
-      operationId: ListMakes
-      summary: Car makes. Readable by staff for the car form, written by administrators (CRS-109).
-      description: >-
-        Assumption - the /api/admin route group requires Admin for every endpoint, so the backend has to allow GET
-        for Staff here.
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/NamedItem' } }
-    post:
-      tags: [Dictionaries]
-      operationId: CreateMake
-      description: 'Error codes: Validation.Failed, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NameRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NamedItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/makes/{id}:
-    put:
-      tags: [Dictionaries]
-      operationId: UpdateMake
-      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NameRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NamedItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/models:
-    get:
-      tags: [Dictionaries]
-      operationId: ListModels
-      summary: Car models, optionally of one make. Readable by staff (CRS-109).
-      security: [{ cookie: [] }]
-      parameters:
-        - name: makeId
-          in: query
-          schema: { type: integer, format: int64 }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/ModelItem' } }
-    post:
-      tags: [Dictionaries]
-      operationId: CreateModel
-      description: 'Error codes: Validation.Failed, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ModelRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ModelItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/models/{id}:
-    put:
-      tags: [Dictionaries]
-      operationId: UpdateModel
-      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/ModelRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ModelItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/equipment:
-    get:
-      tags: [Dictionaries]
-      operationId: ListEquipment
-      summary: Equipment items. Readable by staff (CRS-109).
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/NamedItem' } }
-    post:
-      tags: [Dictionaries]
-      operationId: CreateEquipment
-      description: 'Error codes: Validation.Failed, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NameRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NamedItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/equipment/{id}:
-    put:
-      tags: [Dictionaries]
-      operationId: UpdateEquipment
-      description: 'Error codes: Validation.Failed, Fleet.DictionaryItemNotFound, Fleet.DuplicateName (assumption).'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NameRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NamedItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/staff/categories:
-    get:
-      tags: [Categories]
-      operationId: ListStaffCategories
-      summary: Categories with their daily rates, read-only, for the car form and the price list (CRS-109).
-      security: [{ cookie: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/CategoryOption' } }
-
-  /api/admin/categories:
-    get:
-      tags: [Categories]
-      operationId: ListCategories
-      summary: Categories with their daily rates and number of cars (CRS-97, CRS-109).
-      description: 'Assumption - search by name; sort fields name, dailyRate.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/Sort'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PagedResultOfCategoryItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-    post:
-      tags: [Categories]
-      operationId: CreateCategory
-      description: 'Error codes: Validation.Failed, Catalog.DuplicateCategoryName (assumption).'
-      security: [{ cookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CreateCategoryRequest' }
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CategoryItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/categories/{id}:
-    put:
-      tags: [Categories]
-      operationId: RenameCategory
-      summary: Changes the name; the daily rate has its own endpoint (CRS-97).
-      description: 'Error codes: Validation.Failed, Catalog.CategoryNotFound, Catalog.DuplicateCategoryName (assumption).'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NameRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CategoryItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-    delete:
-      tags: [Categories]
-      operationId: DeleteCategory
-      description: 'Error codes: Catalog.CategoryNotFound, Catalog.CategoryHasCars (409, assumption).'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      responses:
-        '204': { description: No Content }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-
-  /api/admin/categories/{id}/rate:
-    put:
-      tags: [Categories]
-      operationId: UpdateCategoryRate
-      summary: Changes the daily rate; the new rate applies to new reservations only (RB-07, RB-18).
-      description: 'Error codes: Validation.Failed (Catalog.InvalidDailyRate, assumption), Catalog.CategoryNotFound.'
-      security: [{ cookie: [] }]
-      parameters:
-        - $ref: '#/components/parameters/Id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/UpdateCategoryRateRequest' }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CategoryItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
 
 components:
   securitySchemes:
@@ -1131,10 +272,6 @@ components:
       schema: { type: integer, format: int32, default: 20 }
     Sort:
       name: sort
-      in: query
-      schema: { type: string }
-    Search:
-      name: search
       in: query
       schema: { type: string }
     From:
@@ -1193,47 +330,11 @@ components:
     FuelType: { type: string, enum: [Petrol, Diesel, Hybrid, Electric] }
     CarStatus:
       type: string
-      description: Status set by staff and stored on the car.
+      description: Status set by staff and stored on the car (as in the backend).
       enum: [Available, Unavailable, Retired]
-    CarOperationalStatus:
-      type: string
-      description: >-
-        Status shown in the fleet (CRS-111) - the stored status, or Reserved (pending or confirmed reservation now),
-        Rented (car issued) and LateReturn derived from reservations.
-      enum: [Available, Reserved, Rented, LateReturn, Unavailable, Retired]
     ReservationStatus:
       type: string
       enum: [PendingPayment, Confirmed, CarIssued, LateReturn, Completed, Cancelled, NoShow]
-    ReservationGroup:
-      type: string
-      description: >-
-        Tabs of "My reservations" - Active (PendingPayment, Confirmed, CarIssued, LateReturn), History (Completed,
-        NoShow), Cancelled.
-      enum: [Active, History, Cancelled]
-    ReservationAction:
-      type: string
-      description: >-
-        Assumption - actions the current user may take now, so the client does not repeat the transition rules.
-      enum: [Pay, Cancel, Issue, Return, MarkLate, MarkNoShow, ReplaceCar, Extend, EditNotes]
-    ReservationEvent:
-      type: string
-      enum:
-        [
-          Created,
-          Paid,
-          Cancelled,
-          Issued,
-          Returned,
-          MarkedLate,
-          MarkedNoShow,
-          CarReplaced,
-          TermExtended,
-        ]
-    HandoverKind: { type: string, enum: [Issue, Return] }
-    AttentionReason:
-      type: string
-      description: Why a reservation needs attention on the dashboard (CRS-110).
-      enum: [LateReturn, Conflict, PendingPayment, OutstandingBalance]
 
     # Common
 
@@ -1243,19 +344,6 @@ components:
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
-
-    NameRequest:
-      type: object
-      required: [name]
-      properties:
-        name: { type: string }
-
-    VersionedRequest:
-      type: object
-      description: Assumption - the version of the reservation or car read before (optimistic concurrency on xmin).
-      required: [version]
-      properties:
-        version: { type: integer, format: int64 }
 
     Quote:
       type: object
@@ -1377,118 +465,6 @@ components:
         pageSize: { type: integer, format: int32 }
         totalCount: { type: integer, format: int32 }
 
-    # Reservations
-
-    CreateReservationRequest:
-      type: object
-      required: [carId, startAt, endAt, termsAccepted]
-      properties:
-        carId: { type: integer, format: int64 }
-        startAt: { type: string, format: date-time }
-        endAt: { type: string, format: date-time }
-        termsAccepted:
-          type: boolean
-          description: The customer accepted the terms, including "or similar" (RB-28); must be true.
-
-    ReservationCar:
-      type: object
-      description: The car assigned to the reservation.
-      required: [id, make, model, categoryName, transmission, drivetrain, fuelType, seats, photoUrl]
-      properties:
-        id: { type: integer, format: int64 }
-        make: { type: string }
-        model: { type: string }
-        categoryName: { type: string }
-        transmission: { $ref: '#/components/schemas/Transmission' }
-        drivetrain: { $ref: '#/components/schemas/Drivetrain' }
-        fuelType: { $ref: '#/components/schemas/FuelType' }
-        seats: { type: integer, format: int32 }
-        photoUrl: { type: [string, 'null'] }
-
-    StaffReservationCar:
-      allOf:
-        - $ref: '#/components/schemas/ReservationCar'
-        - type: object
-          required: [registrationNumber]
-          properties:
-            registrationNumber: { type: string }
-
-    Payment:
-      type: object
-      required: [amount, paidAt]
-      properties:
-        amount: { type: number, format: double }
-        paidAt: { type: string, format: date-time }
-
-    ReservationHistoryEntry:
-      type: object
-      description: One operation on the reservation (RB-19); fields not used by the event are null.
-      required:
-        [
-          event,
-          fromStatus,
-          toStatus,
-          changedAt,
-          changedBy,
-          oldCar,
-          newCar,
-          oldEndAt,
-          newEndAt,
-          penaltyAmount,
-          penaltyReason,
-          note,
-        ]
-      properties:
-        event: { $ref: '#/components/schemas/ReservationEvent' }
-        fromStatus:
-          oneOf:
-            - $ref: '#/components/schemas/ReservationStatus'
-            - type: 'null'
-        toStatus:
-          oneOf:
-            - $ref: '#/components/schemas/ReservationStatus'
-            - type: 'null'
-        changedAt: { type: string, format: date-time }
-        changedBy:
-          type: [string, 'null']
-          description: Name of the person who made the change; null in customer responses.
-        oldCar:
-          { type: [string, 'null'], description: 'CarReplaced - make, model and registration.' }
-        newCar: { type: [string, 'null'] }
-        oldEndAt: { type: [string, 'null'], format: date-time }
-        newEndAt: { type: [string, 'null'], format: date-time }
-        penaltyAmount: { type: [number, 'null'], format: double }
-        penaltyReason: { type: [string, 'null'] }
-        note: { type: [string, 'null'] }
-
-    ReservationListItem:
-      type: object
-      required: [id, number, status, car, startAt, endAt, totalPrice, balance, allowedActions]
-      properties:
-        id: { type: integer, format: int64 }
-        number:
-          type: string
-          description: e.g. R-2026-000123.
-        status: { $ref: '#/components/schemas/ReservationStatus' }
-        car: { $ref: '#/components/schemas/ReservationCar' }
-        startAt: { type: string, format: date-time }
-        endAt: { type: string, format: date-time }
-        totalPrice: { type: number, format: double }
-        balance:
-          type: number
-          format: double
-          description: total price + penalty - payments (RB-29).
-        allowedActions: { type: array, items: { $ref: '#/components/schemas/ReservationAction' } }
-
-    PagedResultOfReservationListItem:
-      type: object
-      required: [items, page, pageSize, totalCount]
-      properties:
-        items: { type: array, items: { $ref: '#/components/schemas/ReservationListItem' } }
-        page: { type: integer, format: int32 }
-        pageSize: { type: integer, format: int32 }
-        totalCount: { type: integer, format: int32 }
-
     ReservationGroupCounts:
       type: object
       required: [active, history, cancelled]
@@ -1497,49 +473,51 @@ components:
         history: { type: integer, format: int32 }
         cancelled: { type: integer, format: int32 }
 
-    ReservationDetails:
+    # Staff search: the backend's list item shapes (StaffReservationListItem, CustomerListItem, CarResponse).
+
+    StaffSearchResponse:
+      type: object
+      required: [reservations, customers, cars]
+      properties:
+        reservations:
+          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
+        customers: { type: array, items: { $ref: '#/components/schemas/CustomerListItem' } }
+        cars: { type: array, items: { $ref: '#/components/schemas/CarResponse' } }
+
+    StaffReservationListItem:
       type: object
       required:
         [
           id,
           number,
           status,
-          createdAt,
-          car,
           startAt,
           endAt,
-          days,
           dailyRate,
+          days,
           totalPrice,
           penaltyAmount,
-          penaltyReason,
           balance,
-          payments,
-          history,
-          allowedActions,
+          createdAt,
+          customer,
+          car,
         ]
       properties:
         id: { type: integer, format: int64 }
         number: { type: string }
         status: { $ref: '#/components/schemas/ReservationStatus' }
-        createdAt: { type: string, format: date-time }
-        car: { $ref: '#/components/schemas/ReservationCar' }
         startAt: { type: string, format: date-time }
         endAt: { type: string, format: date-time }
+        dailyRate: { type: number, format: double }
         days: { type: integer, format: int32 }
-        dailyRate:
-          type: number
-          format: double
-          description: Rate stored with the reservation (RB-07).
         totalPrice: { type: number, format: double }
         penaltyAmount: { type: number, format: double }
-        penaltyReason: { type: [string, 'null'] }
         balance: { type: number, format: double }
-        payments: { type: array, items: { $ref: '#/components/schemas/Payment' } }
-        history: { type: array, items: { $ref: '#/components/schemas/ReservationHistoryEntry' } }
-        allowedActions: { type: array, items: { $ref: '#/components/schemas/ReservationAction' } }
+        createdAt: { type: string, format: date-time }
+        customer: { $ref: '#/components/schemas/StaffReservationCustomer' }
+        car: { $ref: '#/components/schemas/StaffReservationCarSummary' }
 
-    CustomerSummary:
+    StaffReservationCustomer:
       type: object
       required: [id, firstName, lastName, email, phoneNumber]
       properties:
@@ -1549,294 +527,29 @@ components:
         email: { type: string }
         phoneNumber: { type: [string, 'null'] }
 
-    StaffReservationListItem:
+    StaffReservationCarSummary:
       type: object
-      required: [id, number, status, customer, car, startAt, endAt, totalPrice, balance]
-      properties:
-        id: { type: integer, format: int64 }
-        number: { type: string }
-        status: { $ref: '#/components/schemas/ReservationStatus' }
-        customer: { $ref: '#/components/schemas/CustomerSummary' }
-        car: { $ref: '#/components/schemas/StaffReservationCar' }
-        startAt: { type: string, format: date-time }
-        endAt: { type: string, format: date-time }
-        totalPrice: { type: number, format: double }
-        balance: { type: number, format: double }
-
-    PagedResultOfStaffReservationListItem:
-      type: object
-      required: [items, page, pageSize, totalCount]
-      properties:
-        items: { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
-        page: { type: integer, format: int32 }
-        pageSize: { type: integer, format: int32 }
-        totalCount: { type: integer, format: int32 }
-
-    StaffReservationCounts:
-      type: object
-      description: Assumption - shape of the counters for the tabs and the sidebar (CRS-110).
-      required:
-        [
-          all,
-          pendingPayment,
-          confirmed,
-          carIssued,
-          lateReturn,
-          completed,
-          cancelled,
-          noShow,
-          issuesToday,
-          returnsToday,
-        ]
-      properties:
-        all: { type: integer, format: int32 }
-        pendingPayment: { type: integer, format: int32 }
-        confirmed: { type: integer, format: int32 }
-        carIssued: { type: integer, format: int32 }
-        lateReturn: { type: integer, format: int32 }
-        completed: { type: integer, format: int32 }
-        cancelled: { type: integer, format: int32 }
-        noShow: { type: integer, format: int32 }
-        issuesToday: { type: integer, format: int32 }
-        returnsToday: { type: integer, format: int32 }
-
-    HandoverProtocol:
-      type: object
-      required: [kind, occurredAt, mileage, energyLevel, note, performedBy]
-      properties:
-        kind: { $ref: '#/components/schemas/HandoverKind' }
-        occurredAt: { type: string, format: date-time }
-        mileage: { type: integer, format: int32 }
-        energyLevel:
-          type: integer
-          format: int32
-          description: Fuel or battery level, 0-100 %.
-        note: { type: [string, 'null'] }
-        performedBy: { type: string }
-
-    StaffReservationDetails:
-      type: object
-      required:
-        [
-          id,
-          number,
-          status,
-          createdAt,
-          customer,
-          car,
-          carMileage,
-          startAt,
-          endAt,
-          days,
-          dailyRate,
-          totalPrice,
-          penaltyAmount,
-          penaltyReason,
-          balance,
-          payments,
-          notes,
-          handovers,
-          history,
-          allowedActions,
-          version,
-        ]
-      properties:
-        id: { type: integer, format: int64 }
-        number: { type: string }
-        status: { $ref: '#/components/schemas/ReservationStatus' }
-        createdAt: { type: string, format: date-time }
-        customer: { $ref: '#/components/schemas/CustomerSummary' }
-        car: { $ref: '#/components/schemas/StaffReservationCar' }
-        carMileage:
-          type: integer
-          format: int32
-          description: Current mileage of the car (last reading), the minimum for the next handover.
-        startAt: { type: string, format: date-time }
-        endAt: { type: string, format: date-time }
-        days: { type: integer, format: int32 }
-        dailyRate:
-          type: number
-          format: double
-          description: Rate stored with the reservation; used to preview the price of an extension.
-        totalPrice: { type: number, format: double }
-        penaltyAmount: { type: number, format: double }
-        penaltyReason: { type: [string, 'null'] }
-        balance: { type: number, format: double }
-        payments: { type: array, items: { $ref: '#/components/schemas/Payment' } }
-        notes: { type: [string, 'null'] }
-        handovers: { type: array, items: { $ref: '#/components/schemas/HandoverProtocol' } }
-        history: { type: array, items: { $ref: '#/components/schemas/ReservationHistoryEntry' } }
-        allowedActions: { type: array, items: { $ref: '#/components/schemas/ReservationAction' } }
-        version: { type: integer, format: int64 }
-
-    ReservationConflict:
-      type: object
-      required: [reservation, reason, blockingReservationNumber]
-      properties:
-        reservation: { $ref: '#/components/schemas/StaffReservationListItem' }
-        reason:
-          type: string
-          enum: [CarLateReturn, OverlappingRental]
-        blockingReservationNumber:
-          type: string
-          description: The rental that keeps the car.
-
-    UpdateReservationNotesRequest:
-      type: object
-      required: [notes, version]
-      properties:
-        notes: { type: [string, 'null'] }
-        version: { type: integer, format: int64 }
-
-    CancelReservationRequest:
-      type: object
-      required: [version]
-      properties:
-        reason: { type: [string, 'null'] }
-        version: { type: integer, format: int64 }
-
-    IssueCarRequest:
-      type: object
-      required: [mileage, energyLevel, version]
-      properties:
-        mileage: { type: integer, format: int32 }
-        energyLevel: { type: integer, format: int32, minimum: 0, maximum: 100 }
-        note: { type: [string, 'null'] }
-        version: { type: integer, format: int64 }
-
-    ReturnCarRequest:
-      type: object
-      required: [mileage, energyLevel, needsService, version]
-      properties:
-        mileage: { type: integer, format: int32 }
-        energyLevel: { type: integer, format: int32, minimum: 0, maximum: 100 }
-        note:
-          type: [string, 'null']
-          description: Condition of the car.
-        needsService:
-          type: boolean
-          description: Makes the car Unavailable with the reason "serwis" (CRS-110).
-        version: { type: integer, format: int64 }
-
-    ReplaceCarRequest:
-      type: object
-      required: [carId, version]
-      properties:
-        carId: { type: integer, format: int64 }
-        version: { type: integer, format: int64 }
-
-    ExtendReservationRequest:
-      type: object
-      required: [endAt, version]
-      properties:
-        endAt:
-          type: string
-          format: date-time
-          description: New end of the rental; later than the current one.
-        penaltyAmount:
-          type: [number, 'null']
-          format: double
-          description: Optional penalty entered by staff; requires a reason.
-        penaltyReason: { type: [string, 'null'] }
-        version: { type: integer, format: int64 }
-
-    StaffDashboardResponse:
-      type: object
-      required: [pickupsToday, returnsToday, activeRentals, fleet, attention]
-      properties:
-        pickupsToday:
-          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
-        returnsToday:
-          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
-        activeRentals: { type: integer, format: int32 }
-        fleet: { $ref: '#/components/schemas/FleetSummary' }
-        attention: { type: array, items: { $ref: '#/components/schemas/AttentionItem' } }
-
-    AttentionItem:
-      type: object
-      required: [reason, reservation]
-      properties:
-        reason: { $ref: '#/components/schemas/AttentionReason' }
-        reservation: { $ref: '#/components/schemas/StaffReservationListItem' }
-
-    StaffSearchResponse:
-      type: object
-      required: [reservations, customers, cars]
-      properties:
-        reservations:
-          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
-        customers: { type: array, items: { $ref: '#/components/schemas/CustomerSummary' } }
-        cars: { type: array, items: { $ref: '#/components/schemas/FleetCarItem' } }
-
-    # Fleet
-
-    FleetSummary:
-      type: object
-      required: [total, available, rented, unavailable, inService]
-      properties:
-        total: { type: integer, format: int32 }
-        available: { type: integer, format: int32 }
-        rented:
-          type: integer
-          format: int32
-          description: Rented and late returns.
-        unavailable: { type: integer, format: int32 }
-        inService:
-          type: integer
-          format: int32
-          description: Unavailable cars with the reason "serwis".
-
-    FleetCarItem:
-      type: object
-      required:
-        [
-          id,
-          registrationNumber,
-          make,
-          model,
-          categoryId,
-          categoryName,
-          transmission,
-          fuelType,
-          seats,
-          mileage,
-          status,
-          photoUrl,
-        ]
+      required: [id, registrationNumber, make, model, categoryId, category, transmission]
       properties:
         id: { type: integer, format: int64 }
         registrationNumber: { type: string }
         make: { type: string }
         model: { type: string }
         categoryId: { type: integer, format: int64 }
-        categoryName: { type: string }
+        category: { type: string }
         transmission: { $ref: '#/components/schemas/Transmission' }
-        fuelType: { $ref: '#/components/schemas/FuelType' }
-        seats: { type: integer, format: int32 }
-        mileage: { type: integer, format: int32 }
-        status: { $ref: '#/components/schemas/CarOperationalStatus' }
-        photoUrl: { type: [string, 'null'] }
 
-    PagedResultOfFleetCarItem:
+    CustomerListItem:
       type: object
-      required: [items, page, pageSize, totalCount]
+      required: [id, firstName, lastName, email, phoneNumber]
       properties:
-        items: { type: array, items: { $ref: '#/components/schemas/FleetCarItem' } }
-        page: { type: integer, format: int32 }
-        pageSize: { type: integer, format: int32 }
-        totalCount: { type: integer, format: int32 }
+        id: { type: integer, format: int64 }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phoneNumber: { type: [string, 'null'] }
 
-    CarStatusHistoryEntry:
-      type: object
-      required: [fromStatus, toStatus, reason, changedBy, changedAt]
-      properties:
-        fromStatus: { $ref: '#/components/schemas/CarStatus' }
-        toStatus: { $ref: '#/components/schemas/CarStatus' }
-        reason: { type: [string, 'null'] }
-        changedBy: { type: string }
-        changedAt: { type: string, format: date-time }
-
-    FleetCarDetails:
+    CarResponse:
       type: object
       required:
         [
@@ -1847,19 +560,16 @@ components:
           modelId,
           model,
           categoryId,
-          categoryName,
+          category,
           transmission,
           drivetrain,
           fuelType,
           seats,
           mileage,
-          equipmentIds,
-          carStatus,
-          unavailableReason,
           status,
+          unavailableReason,
           photoUrl,
-          statusHistory,
-          version,
+          equipment,
         ]
       properties:
         id: { type: integer, format: int64 }
@@ -1869,108 +579,40 @@ components:
         modelId: { type: integer, format: int64 }
         model: { type: string }
         categoryId: { type: integer, format: int64 }
-        categoryName: { type: string }
+        category: { type: string }
         transmission: { $ref: '#/components/schemas/Transmission' }
         drivetrain: { $ref: '#/components/schemas/Drivetrain' }
         fuelType: { $ref: '#/components/schemas/FuelType' }
         seats: { type: integer, format: int32 }
         mileage: { type: integer, format: int32 }
-        equipmentIds: { type: array, items: { type: integer, format: int64 } }
-        carStatus: { $ref: '#/components/schemas/CarStatus' }
-        unavailableReason: { type: [string, 'null'] }
-        status: { $ref: '#/components/schemas/CarOperationalStatus' }
-        photoUrl: { type: [string, 'null'] }
-        statusHistory:
-          { type: array, items: { $ref: '#/components/schemas/CarStatusHistoryEntry' } }
-        version: { type: integer, format: int64 }
-
-    CarRequest:
-      type: object
-      required:
-        [
-          registrationNumber,
-          modelId,
-          categoryId,
-          transmission,
-          drivetrain,
-          fuelType,
-          seats,
-          mileage,
-          equipmentIds,
-        ]
-      properties:
-        registrationNumber: { type: string }
-        modelId: { type: integer, format: int64 }
-        categoryId: { type: integer, format: int64 }
-        transmission: { $ref: '#/components/schemas/Transmission' }
-        drivetrain: { $ref: '#/components/schemas/Drivetrain' }
-        fuelType: { $ref: '#/components/schemas/FuelType' }
-        seats: { type: integer, format: int32 }
-        mileage: { type: integer, format: int32 }
-        equipmentIds: { type: array, items: { type: integer, format: int64 } }
-
-    UpdateCarRequest:
-      allOf:
-        - $ref: '#/components/schemas/CarRequest'
-        - type: object
-          required: [version]
-          properties:
-            version: { type: integer, format: int64 }
-
-    ChangeCarStatusRequest:
-      type: object
-      required: [status, version]
-      properties:
         status: { $ref: '#/components/schemas/CarStatus' }
-        reason:
-          type: [string, 'null']
-          description: Optional reason for Unavailable, e.g. "serwis" (RB-11).
-        version: { type: integer, format: int64 }
+        unavailableReason: { type: [string, 'null'] }
+        photoUrl: { type: [string, 'null'] }
+        equipment: { type: array, items: { $ref: '#/components/schemas/CarEquipmentResponse' } }
 
-    # Dictionaries and categories
-
-    ModelItem:
+    CarEquipmentResponse:
       type: object
-      required: [id, makeId, name]
-      properties:
-        id: { type: integer, format: int64 }
-        makeId: { type: integer, format: int64 }
-        name: { type: string }
-
-    ModelRequest:
-      type: object
-      required: [makeId, name]
-      properties:
-        makeId: { type: integer, format: int64 }
-        name: { type: string }
-
-    CategoryItem:
-      type: object
-      required: [id, name, dailyRate, carCount]
+      required: [id, name]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
-        dailyRate: { type: number, format: double }
-        carCount: { type: integer, format: int32 }
 
-    PagedResultOfCategoryItem:
-      type: object
-      required: [items, page, pageSize, totalCount]
-      properties:
-        items: { type: array, items: { $ref: '#/components/schemas/CategoryItem' } }
-        page: { type: integer, format: int32 }
-        pageSize: { type: integer, format: int32 }
-        totalCount: { type: integer, format: int32 }
+    # Fleet
 
-    CreateCategoryRequest:
+    FleetSummary:
       type: object
-      required: [name, dailyRate]
+      description: >-
+        Assumption - the same tiles as `fleet` of GET /api/staff/dashboard (StaffDashboardFleet), so the backend can
+        reuse one query (CRS-111).
+      required: [total, available, reserved, rented, lateReturn, unavailable, inService]
       properties:
-        name: { type: string }
-        dailyRate: { type: number, format: double }
-
-    UpdateCategoryRateRequest:
-      type: object
-      required: [dailyRate]
-      properties:
-        dailyRate: { type: number, format: double }
+        total: { type: integer, format: int32 }
+        available: { type: integer, format: int32 }
+        reserved: { type: integer, format: int32 }
+        rented: { type: integer, format: int32 }
+        lateReturn: { type: integer, format: int32 }
+        unavailable: { type: integer, format: int32 }
+        inService:
+          type: integer
+          format: int32
+          description: Unavailable cars with the reason "Service" (a part of unavailable).

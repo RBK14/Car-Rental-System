@@ -1,9 +1,8 @@
-import type { ReservationStatus } from '@api/draft/model';
+import type { ReservationStatus } from '@api/generated/model';
 import { quote } from '../rules/pricing';
 import {
   historyEntry,
   type CarRecord,
-  type CarStatusHistoryRecord,
   type CategoryRecord,
   type EquipmentRecord,
   type MakeRecord,
@@ -24,7 +23,6 @@ export interface MockDb {
   models: ModelRecord[];
   equipment: EquipmentRecord[];
   cars: CarRecord[];
-  carStatusHistory: CarStatusHistoryRecord[];
   reservations: ReservationRecord[];
   nextId: () => number;
   nextReservationNumber: (createdAt: Date) => string;
@@ -205,7 +203,6 @@ export function createMockDb(now = new Date()): MockDb {
       equipmentIds: EQUIPMENT_BY_CATEGORY[category]!.map(
         (name) => equipment.find((item) => item.name === name)!.id,
       ),
-      version: 1,
     }),
   );
 
@@ -215,30 +212,11 @@ export function createMockDb(now = new Date()): MockDb {
   // Not every car is available: one is in service (RB-11) and one is retired.
   const tesla = car('WA 116AA');
   tesla.status = 'Unavailable';
-  tesla.unavailableReason = 'serwis';
+  tesla.unavailableReason = 'Service';
   const touran = car('WA 110AA');
   touran.status = 'Retired';
 
   const at = (offsetMs: number) => new Date(now.getTime() + offsetMs);
-
-  const carStatusHistory: CarStatusHistoryRecord[] = [
-    {
-      carId: tesla.id,
-      fromStatus: 'Available',
-      toStatus: 'Unavailable',
-      reason: 'serwis',
-      changedBy: MOCK_STAFF_ID,
-      changedAt: at(-2 * DAY),
-    },
-    {
-      carId: touran.id,
-      fromStatus: 'Available',
-      toStatus: 'Retired',
-      reason: null,
-      changedBy: MOCK_ADMIN_ID,
-      changedAt: at(-30 * DAY),
-    },
-  ];
 
   const users = createUsers();
 
@@ -269,7 +247,7 @@ export function createMockDb(now = new Date()): MockDb {
       status,
       notes: null,
       createdAt,
-      payments: paid ? [{ amount: price.totalPrice, paidAt: createdAt }] : [],
+      payments: paid ? [{ id: nextId(), amount: price.totalPrice, paidAt: createdAt }] : [],
       handovers: [],
       history: [
         historyEntry({
@@ -279,7 +257,6 @@ export function createMockDb(now = new Date()): MockDb {
           changedBy: customerId,
         }),
       ],
-      version: 1,
     };
 
     const add = (entry: Parameters<typeof historyEntry>[0]) =>
@@ -295,6 +272,7 @@ export function createMockDb(now = new Date()): MockDb {
     }
     if (issued) {
       record.handovers.push({
+        id: nextId(),
         kind: 'Issue',
         occurredAt: startAt,
         mileage: assigned.mileage - 400,
@@ -321,6 +299,7 @@ export function createMockDb(now = new Date()): MockDb {
     }
     if (status === 'Completed') {
       record.handovers.push({
+        id: nextId(),
         kind: 'Return',
         occurredAt: endAt,
         mileage: assigned.mileage,
@@ -400,7 +379,6 @@ export function createMockDb(now = new Date()): MockDb {
     models,
     equipment,
     cars,
-    carStatusHistory,
     reservations,
     nextId,
     nextReservationNumber,

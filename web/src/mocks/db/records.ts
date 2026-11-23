@@ -6,7 +6,7 @@ import type {
   ReservationEvent,
   ReservationStatus,
   Transmission,
-} from '@api/draft/model';
+} from '@api/generated/model';
 
 /** Rows of the in-memory database; shaped like the backend's tables, not like API responses. */
 
@@ -59,19 +59,10 @@ export interface CarRecord {
   unavailableReason: string | null;
   photoUrl: string | null;
   equipmentIds: number[];
-  version: number;
-}
-
-export interface CarStatusHistoryRecord {
-  carId: number;
-  fromStatus: CarStatus;
-  toStatus: CarStatus;
-  reason: string | null;
-  changedBy: number;
-  changedAt: Date;
 }
 
 export interface HandoverRecord {
+  id: number;
   kind: HandoverKind;
   occurredAt: Date;
   mileage: number;
@@ -82,6 +73,7 @@ export interface HandoverRecord {
 
 /** One operation on a reservation (reservation_history); fields of other events stay null. */
 export interface HistoryRecord {
+  id: number;
   event: ReservationEvent;
   fromStatus: ReservationStatus | null;
   toStatus: ReservationStatus | null;
@@ -97,6 +89,7 @@ export interface HistoryRecord {
 }
 
 export interface PaymentRecord {
+  id: number;
   amount: number;
   paidAt: Date;
 }
@@ -118,14 +111,17 @@ export interface ReservationRecord {
   payments: PaymentRecord[];
   handovers: HandoverRecord[];
   history: HistoryRecord[];
-  version: number;
 }
+
+/** A history row with every event-specific field empty. */
+let lastHistoryId = 0;
 
 /** A history row with every event-specific field empty. */
 export function historyEntry(
   entry: Pick<HistoryRecord, 'event' | 'changedAt' | 'changedBy'> & Partial<HistoryRecord>,
 ): HistoryRecord {
   return {
+    id: ++lastHistoryId,
     fromStatus: null,
     toStatus: null,
     oldCarId: null,
