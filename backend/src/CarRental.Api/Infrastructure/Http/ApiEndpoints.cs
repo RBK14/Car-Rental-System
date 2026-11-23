@@ -1,7 +1,14 @@
+using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Catalog.Categories;
+using CarRental.Api.Modules.Fleet.Cars;
+using CarRental.Api.Modules.Fleet.Dictionaries;
 using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Customers;
-using CarRental.Api.Modules.Identity.Domain;
 using CarRental.Api.Modules.Identity.Users;
+using CarRental.Api.Modules.Reservations.Booking;
+using CarRental.Api.Modules.Reservations.Dashboard;
+using CarRental.Api.Modules.Reservations.Management;
+using CarRental.Api.Modules.Reservations.Replacement;
 
 namespace CarRental.Api.Infrastructure.Http;
 
@@ -11,6 +18,11 @@ internal static class ApiEndpoints
     /// Sign-up, sign-in, sign-out and the current user; public apart from the endpoints that say otherwise.
     /// </summary>
     public const string AuthPrefix = "/api/auth";
+
+    /// <summary>
+    /// Customer reservation endpoints, available to customers only (<see cref="AuthPolicy.Customer"/>).
+    /// </summary>
+    public const string CustomerReservationsPrefix = "/api/reservations";
 
     /// <summary>
     /// Staff panel endpoints, available to staff members and administrators (<see cref="AuthPolicy.Staff"/>).
@@ -34,6 +46,11 @@ internal static class ApiEndpoints
             .WithTags("Auth")
             .MapAuthEndpoints();
 
+        app.MapGroup(CustomerReservationsPrefix)
+            .RequireAuthorization(AuthPolicy.Customer)
+            .WithTags("Reservations")
+            .MapReservationEndpoints();
+
         // Modules map their back-office endpoints into sub-groups of this group, so they inherit its policy.
         var staff = app.MapGroup(StaffPrefix)
             .RequireAuthorization(AuthPolicy.Staff);
@@ -41,6 +58,34 @@ internal static class ApiEndpoints
         staff.MapGroup("/customers")
             .WithTags("Customers")
             .MapCustomerEndpoints();
+
+        staff.MapGroup("/cars")
+            .WithTags("Cars")
+            .MapCarEndpoints();
+
+        staff.MapGroup("/cars")
+            .WithTags("Reservations")
+            .MapStaffCarReservationEndpoints();
+
+        staff.MapGroup("/categories")
+            .WithTags("Categories")
+            .MapStaffCategoryEndpoints();
+
+        staff.MapGroup("/reservations")
+            .WithTags("Reservations")
+            .MapStaffReservationEndpoints();
+
+        staff.MapGroup("/conflicts")
+            .WithTags("Reservations")
+            .MapReservationConflictEndpoints();
+
+        staff.MapGroup("/dashboard")
+            .WithTags("Reservations")
+            .MapStaffDashboardEndpoints();
+
+        staff.MapGroup("/fleet")
+            .WithTags("Fleet")
+            .MapFleetDictionaryEndpoints();
 
         // Modules map their administration endpoints into sub-groups of this group, so they inherit its policy.
         var admin = app.MapGroup(AdminPrefix)
@@ -50,6 +95,13 @@ internal static class ApiEndpoints
             .WithTags("Users")
             .MapUserEndpoints();
 
+        admin.MapGroup("/categories")
+            .WithTags("Categories")
+            .MapCategoryEndpoints();
+
+        admin.MapGroup("/fleet")
+            .WithTags("Fleet")
+            .MapFleetDictionaryAdminEndpoints();
         return app;
     }
 }

@@ -37,6 +37,18 @@ internal static class ErrorOrResultExtensions
     }
 
     /// <summary>
+    /// Copy of a validation error that names the request field it refers to, so
+    /// <see cref="ToProblem(IReadOnlyList{Error})"/> lists it under that field.
+    /// </summary>
+    public static Error AtField(this Error error, string field) => Error.Validation(
+        error.Code,
+        error.Description,
+        new Dictionary<string, object> { [FieldMetadataKey] = field });
+
+    /// <summary>Maps a single error to a problem response.</summary>
+    public static IResult ToProblem(this Error error) => new List<Error> { error }.ToProblem();
+
+    /// <summary>
     /// Maps errors to a problem response. When every error is a validation error the response is a
     /// <see cref="HttpValidationProblemDetails"/> (400) listing them per field; otherwise the first error decides the status.
     /// </summary>

@@ -5,6 +5,8 @@ namespace CarRental.Api.Modules.Fleet.Domain;
 /// </summary>
 internal sealed class Make
 {
+    public const int NameMaxLength = 100;
+
     public Make(string name)
     {
         Name = name;
@@ -17,4 +19,7 @@ internal sealed class Make
     public long Id { get; private set; }
 
     public string Name { get; private set; } = null!;
+
+    /// <summary>Changes the display name. Uniqueness is enforced by the database (case-insensitive).</summary>
+    public void Rename(string name) => Name = name;
 }

@@ -19,6 +19,11 @@ public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsync
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    /// <summary>
+    /// Throwaway directory for uploaded car photos, so tests do not write into the source tree.
+    /// </summary>
+    public string PhotoStoragePath { get; } = Path.Combine(Path.GetTempPath(), $"car-rental-tests-{Guid.NewGuid():N}");
+
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -28,6 +33,11 @@ public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsync
     {
         await DisposeAsync();
         await _postgres.DisposeAsync();
+
+        if (Directory.Exists(PhotoStoragePath))
+        {
+            Directory.Delete(PhotoStoragePath, recursive: true);
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -35,5 +45,6 @@ public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsync
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{AppDbContext.ConnectionStringName}", ConnectionString);
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
+        builder.UseSetting("CarPhotos:StoragePath", PhotoStoragePath);
     }
 }

@@ -1,3 +1,5 @@
+using CarRental.Api.Modules.Identity.Domain;
+
 namespace CarRental.Api.Modules.Identity.Auth;
 
 /// <summary>
@@ -8,4 +10,8 @@ internal sealed record CurrentUserResponse(
     string Email,
     string FirstName,
     string LastName,
-    IReadOnlyList<string> Roles);
+    IReadOnlyList<string> Roles)
+{
+    public static CurrentUserResponse From(ApplicationUser user, IReadOnlyList<string> roles) =>
+        new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, roles);
+}

@@ -11,8 +11,9 @@ internal sealed class ModelConfiguration : IEntityTypeConfiguration<Model>
     {
         builder.ToTable("models", FleetSchema.Name);
 
-        builder.Property(m => m.Name).HasMaxLength(100);
-        builder.HasIndex(m => new { m.MakeId, m.Name }).IsUnique();
+        builder.Property(m => m.Name).HasMaxLength(Model.NameMaxLength);
+        // Unique case-insensitive index on (make_id, lower(name)) is created in SQL in the migration
+        // (EF cannot express an expression index without a computed column).
 
         builder.HasOne(m => m.Make)
             .WithMany()

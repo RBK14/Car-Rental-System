@@ -1,3 +1,5 @@
+using CarRental.Api.Modules.Reservations.Payments;
+
 namespace CarRental.Api.Modules.Reservations;
 
 internal static class DependencyInjection
@@ -8,6 +10,8 @@ internal static class DependencyInjection
     public static IServiceCollection AddReservations(this IServiceCollection services)
     {
         services.AddScoped<ICustomerReservations, CustomerReservations>();
+        services.AddScoped<IRentalStatus, RentalStatuses>();
+        services.AddSingleton<IPaymentGateway, SimulatedPaymentGateway>();
 
         return services;
     }

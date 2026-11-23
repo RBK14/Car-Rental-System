@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 
 using CarRental.Api.Infrastructure.Http;
 using CarRental.Api.Infrastructure.Security;
+using CarRental.Api.Modules.Identity.Accounts;
 using CarRental.Api.Modules.Identity.Auth;
 using CarRental.Api.Modules.Identity.Domain;
 using CarRental.IntegrationTests.Infrastructure;

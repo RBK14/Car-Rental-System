@@ -17,4 +17,18 @@ internal sealed class Payment
     public decimal Amount { get; private set; }
 
     public DateTimeOffset PaidAt { get; private set; }
+
+    /// <summary>
+    /// Records a successful charge towards the reservation balance. Times are stored in UTC.
+    /// </summary>
+    public static Payment Create(decimal amount, DateTimeOffset paidAt)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(amount, 0);
+
+        return new Payment
+        {
+            Amount = amount,
+            PaidAt = paidAt.ToUniversalTime(),
+        };
+    }
 }
