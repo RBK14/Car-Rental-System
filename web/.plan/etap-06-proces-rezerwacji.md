@@ -24,7 +24,7 @@ Z „Architektura i decyzje techniczne” i rejestru decyzji w Notion:
 - **Bez danych prawa jazdy, daty urodzenia i adresu.** Rezerwacja nie przechowuje kierowcy. Dane klienta to imię,
   nazwisko i telefon z konta (`GET /api/auth/me`), które klient może poprawić (`PUT /api/auth/me`, CRS-113).
 - **Rezerwacja wymaga logowania** (WF-05, UC-06). „Kontynuuj jako gość” znika z ekranu logowania.
-- **Akceptacja regulaminu** jest wymagana przy tworzeniu rezerwacji (`termsAccepted`), w tym zasada „lub podobny”:
+- **Akceptacja regulaminu** jest wymagana przy tworzeniu rezerwacji (`acceptTerms`), w tym zasada „lub podobny”:
   rezerwacja gwarantuje kategorię i skrzynię biegów, a nie egzemplarz (RB-28).
 - **Płatność to sam przycisk „Zapłać”**, bez formularza karty i ID transakcji. Płaci saldo (RB-29); ponowne kliknięcie
   przy saldzie 0 nic nie robi (RB-20).
@@ -61,7 +61,7 @@ Z „Architektura i decyzje techniczne” i rejestru decyzji w Notion:
 - [ ] Karty: pojazd i termin (z informacją „lub podobny”, RB-28), dane klienta, alert o zasadach (brak wygasania
       RB-21, anulowanie RB-08).
 - [ ] Checkbox akceptacji regulaminu z linkiem do strony regulaminu (WF-05; strony nie ma w Figmie).
-- [ ] „Potwierdź rezerwację” wywołuje `POST /api/reservations` (`carId`, `startAt`, `endAt`, `termsAccepted`), a sukces
+- [ ] „Potwierdź rezerwację” wywołuje `POST /api/reservations` (`carId`, `startAt`, `endAt`, `acceptTerms`), a sukces
       prowadzi do `/rezerwacja/:id`.
 - [ ] **409 `Reservations.Overlap`** (termin zajęty w międzyczasie, RB-04) i **409 `Reservations.CarUnavailable`**:
       czytelny komunikat + powrót do listy z tym samym terminem. Przycisk zablokowany podczas żądania.

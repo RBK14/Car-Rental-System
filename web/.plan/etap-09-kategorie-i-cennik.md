@@ -6,7 +6,7 @@
 Wszystkie ekrany operują na stawce dobowej kategorii, która jest podstawą ceny (RB-06), albo na danych formularza
 auta, dlatego są w jednym etapie.
 **Zależności:** etap 4. **API:** mock według CRS-97, CRS-108, CRS-109: `/api/admin/categories` (z
-`PUT .../{id}/rate`), `/api/staff/categories`, `/api/catalog/price`, `/api/admin/makes|models|equipment`.
+`PUT .../{id}/rate`), `/api/staff/categories`, `/api/catalog/price`, `/api/admin/fleet/makes|models|equipment` (odczyt: `/api/staff/fleet/*`).
 
 ## Ekrany
 

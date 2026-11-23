@@ -43,7 +43,7 @@ features/*/data-access ──► serwisy z @api/generated lub @api/draft ──�
 
 Konwencje zgodne z istniejącym API: prefiksy `/api/auth`, `/api/staff` (Staff + Admin) i `/api/admin` (Admin),
 paging `page`, `pageSize` i `sort` z odpowiedzią `{ items, page, pageSize, totalCount }`, błędy ProblemDetails z `code`,
-enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
+enumy serializowane jako nazwy, optimistic concurrency przez pole `version` (backend ostatecznie używa `xmin` bez pola w API, patrz README).
 
 **Kontrakt roboczy** (`web/api-draft/openapi.draft.yaml`) odwzorowuje zadania backendowe z tablicy w Notion
 (CRS-11, CRS-97, CRS-103–CRS-114), reguły RB-01–RB-31 i „Architektura i decyzje techniczne”:
@@ -56,7 +56,7 @@ enumy serializowane jako nazwy, optimistic concurrency przez pole `version`.
 | Pracownik: rezerwacje | `GET /api/staff/reservations` (+ `/counts`, `/{id}`), `PATCH /{id}/notes`, `POST /{id}/` + `cancel`, `issue`, `return`, `mark-late`, `mark-no-show`, `replace-car`, `extend`; `GET /{id}/replacement-cars`, `GET /api/staff/conflicts` | CRS-106, 107, 110 |
 | Pracownik: dashboard  | `GET /api/staff/dashboard`, `GET /api/staff/search?q`                                                                                                                                                                                  | CRS-110, CRS-114  |
 | Flota                 | `GET/POST /api/staff/cars`, `GET /summary`, `GET/PUT /{id}`, `POST /{id}/status`, `GET /{id}/upcoming-reservations`, `POST /{id}/photo`                                                                                                | CRS-103, 110, 111 |
-| Słowniki i kategorie  | `/api/admin/makes`, `/api/admin/models`, `/api/admin/equipment` (odczyt też dla Staff), `GET /api/staff/categories`, `/api/admin/categories` (+ `PUT /{id}/rate`)                                                                      | CRS-97, CRS-109   |
+| Słowniki i kategorie  | `/api/admin/fleet/makes                                                                                                                                                                                                                | models            | equipment`, odczyt `/api/staff/fleet/*`, `GET /api/staff/categories`, `/api/admin/categories`(+`PUT /{id}/rate`) | CRS-97, CRS-109 |
 
 Szczegóły, których zadania nie określają, są w opisach endpointów oznaczone „Assumption” (pytanie 14 w README).
 

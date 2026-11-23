@@ -126,19 +126,31 @@ Gdy backend zmerguje endpoint:
 
 ## Status podpięcia API
 
-| Domena                | Kontrakt uzgodniony | Front (mock) | Backend | Podpięte |
-| --------------------- | ------------------- | ------------ | ------- | -------- |
-| Auth                  | tak                 | –            | tak     | –        |
-| Użytkownicy (admin)   | tak                 | –            | tak     | –        |
-| Klienci (staff)       | tak                 | –            | tak     | –        |
-| Katalog publiczny     | –                   | –            | –       | –        |
-| Rezerwacje i płatność | –                   | –            | –       | –        |
-| Rezerwacje klienta    | –                   | –            | –       | –        |
-| Rezerwacje pracownika | –                   | –            | –       | –        |
-| Wydania i zwroty      | –                   | –            | –       | –        |
-| Flota                 | –                   | –            | –       | –        |
-| Dashboard             | –                   | –            | –       | –        |
-| Kategorie i cennik    | –                   | –            | –       | –        |
+Stan na 23.11.2026. „Klient” to wygenerowany klient (`@api/generated` albo `@api/draft`), „Mock” to domena w
+`src/mocks/handlers.ts` (`tak` – włączona domyślnie w dev, `testy` – tylko testy i praca bez backendu), „Ekrany” to
+widoki korzystające z prawdziwego API.
+
+| Domena                                 | Klient    | Mock  | Backend          | Ekrany |
+| -------------------------------------- | --------- | ----- | ---------------- | ------ |
+| Auth (logowanie, rejestracja, sesja)   | generated | testy | tak              | –      |
+| Profil, liczniki i odblokowanie kont   | draft     | tak   | CRS-113          | –      |
+| Użytkownicy (admin)                    | generated | –     | tak              | –      |
+| Klienci (staff)                        | generated | –     | tak              | –      |
+| Katalog publiczny                      | draft     | tak   | CRS-104, CRS-108 | –      |
+| Rezerwacje i płatność klienta          | generated | testy | tak              | –      |
+| Liczniki zakładek „Moje rezerwacje”    | draft     | tak   | CRS-112          | –      |
+| Rezerwacje pracownika, wydania, zwroty | generated | testy | tak              | –      |
+| Dashboard i konflikty                  | generated | testy | tak              | –      |
+| Wyszukiwanie w panelu                  | draft     | tak   | brak zadania     | –      |
+| Flota                                  | generated | testy | tak              | –      |
+| Kafelki floty                          | draft     | tak   | CRS-111          | –      |
+| Słowniki floty                         | generated | testy | tak              | –      |
+| Kategorie i cennik                     | generated | testy | tak              | –      |
+
+Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez zmian w drafcie: telefon w
+`GET /api/auth/me` i liczba rezerwacji w `GET /api/staff/customers` (CRS-113), filtr grupy w
+`GET /api/reservations/mine` oraz auto i historia w `GET /api/reservations/{id}` (CRS-112), status wyliczany aut
+(CRS-111), zaległość i filtr `hasBalance` w `GET /api/staff/customers` (CRS-118).
 
 ## Pytania do backendu i dokumentacji
 
@@ -149,30 +161,34 @@ Gdy backend zmerguje endpoint:
 2. **Kategorie:** tylko nazwa i stawka dobowa; opis, kaucja i widoczność są poza MVP.
 3. **Cennik:** historia zmian stawek jest poza MVP. Stawki zmienia administrator (RB-18).
 4. **Wyliczony status auta:** API zwraca Zarezerwowany, Wynajęty i Opóźniony zwrot obok statusów ręcznych (CRS-111).
+   Dashboard już je liczy (`fleet` w `GET /api/staff/dashboard`), „dzisiaj” wyznacza serwer w strefie biznesowej
+   (CRS-122).
 5. **Odblokowanie konta:** `POST /api/admin/users/{id}/unlock` (CRS-113).
 6. **Logowanie:** rezerwacja wymaga konta (WF-05, UC-06), więc „Kontynuuj jako gość” znika. Przypomnienie hasła i
    inne e-maile są poza MVP.
 7. **Kary i zmiany terminu:** są w MVP – zamiana auta przed wydaniem, wydłużenie opóźnionego zwrotu z opcjonalną karą,
    saldo i dopłaty (RB-17, RB-24, RB-26–RB-31).
 8. **Zdjęcia aut:** `POST /api/staff/cars/{id}/photo`, pliki serwowane pod `/media` (CRS-103).
-9. **Kontrakt roboczy a tablica:** wyrównany z zadaniami CRS-11, CRS-97, CRS-103–CRS-114 (ścieżki, parametry, kody
-   błędów). Szczegóły, których zadania nie określają, są w `api-draft` oznaczone „Assumption”.
+9. **Odczyt słowników przez pracownika:** `GET /api/staff/fleet/{makes,models,equipment}`, zapis i usuwanie pod
+   `/api/admin/fleet/*` (CRS-109, CRS-119).
+10. **Wersjonowanie:** backend pilnuje współbieżności przez `xmin` bez pola `version` w API. Konflikt to 409 z kodem
+    `*.ConcurrentModification`; front pokazuje komunikat i przeładowuje dane.
+11. **Kody błędów i kształty DTO:** obowiązują te z `openapi.json` (kody ze wszystkich modułów mają teksty w
+    `pl.json`). Mocki zwracają te same kody i kształty.
 
 ### Otwarte
 
-5. **Dozwolone akcje rezerwacji:** kontrakt roboczy zakłada pole `allowedActions`, aby front nie powielał reguł
-   przejść. Żadne zadanie go nie wymienia – do potwierdzenia z backendem.
-6. **Treści marketingowe:** ocena i statystyki na ekranach logowania i strony głównej. Polecane auta są w API
+1. **Dozwolone akcje rezerwacji:** backend nie zwraca `allowedActions`. Bez tego pola front musiałby sam wybierać
+   przyciski na podstawie statusu (i terminu), czyli powielać reguły przejść, czego zabrania zasada 4. Do decyzji:
+   poprosić backend o pole (np. przy CRS-112) albo pokazywać akcje według statusu i polegać na błędach 409.
+2. **Wyszukiwanie w panelu** (`GET /api/staff/search`): po usunięciu CRS-114 żadne zadanie go nie obejmuje. Zostaje w
+   kontrakcie roboczym i mocku; do decyzji, czy topbar panelu ma globalne wyszukiwanie.
+3. **Treści marketingowe:** ocena i statystyki na ekranach logowania i strony głównej. Polecane auta są w API
    (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
-7. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
+4. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
-8. **Odczyt słowników przez pracownika:** CRS-109 umieszcza słowniki pod `/api/admin` z odczytem dla pracownika, a
-   grupa `/api/admin` wymaga roli Admin dla każdego endpointu. Backend musi dopuścić `GET` dla Staff (albo dać
-   osobny odczyt pod `/api/staff`).
-9. **Szczegóły oznaczone „Assumption” w `api-draft`:** m.in. kody błędów bez nazwy w zadaniach
-   (`Reservations.InvalidTransition`, `NotOverdue`, `NoShowTooEarly`, `MileageBelowIssue`, `Fleet.DuplicateName`,
-   `Catalog.DuplicateCategoryName`, `CategoryHasCars`), przekazywanie `version` w body, kształt liczników
-   (`StaffReservationCounts`), parametry sortowania. Backend potwierdza je, implementując endpoint.
-10. **Rozszerzenia istniejących endpointów** (CRS-113): telefon w `GET /api/auth/me`, liczba i data ostatniej
-    rezerwacji w `GET /api/staff/customers`. Kontrakt roboczy ich nie powtarza; front uwzględni je po regeneracji
-    klienta.
+5. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie),
+   parametry i sortowanie katalogu, nazwy pól `CatalogCarItem` (`categoryName`, a backend w innych DTO używa
+   `category`). Backend potwierdza je, implementując endpoint.
+6. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
+   `CRS-27-web-public`, `CRS-17-web-client`, `CRS-22-web-staff`, `CRS-24-web-management`) niż tabela wyżej.

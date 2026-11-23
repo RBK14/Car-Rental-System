@@ -7,7 +7,7 @@ flota. Administrator ma dostęp do wszystkich ekranów pracownika (RB-18).
 **Zależności:** etap 4 (wzorce listy i formularza, layout panelu). Klienci (Pracownik 08) są już w etapie 4.
 **API:** mock według zadań CRS-103, CRS-106, CRS-107, CRS-109, CRS-110, CRS-111, CRS-114: `/api/staff/dashboard`,
 `/api/staff/search`, `/api/staff/reservations/*` (z `counts`), `/api/staff/conflicts`, `/api/staff/cars/*` (z
-`summary` i `upcoming-reservations`), odczyt słowników `/api/admin/makes|models|equipment` i `/api/staff/categories`.
+`summary` i `upcoming-reservations`), odczyt słowników `/api/staff/fleet/makes|models|equipment` i `/api/staff/categories`.
 
 Etap jest duży, więc dzielimy go na trzy niezależne części: **8A rezerwacje** i **8C dashboard** (CRS-22) oraz
 **8B flota** (CRS-24). Dashboard robimy na końcu, bo agreguje dane z A i B; do czasu merge'u floty korzysta z mocka.
@@ -47,7 +47,7 @@ checklista wydania, „Nowa rezerwacja” przez pracownika.
 - [ ] Dane rezerwacji, klienta, przypisanego auta, terminu; płatności (stawka zapisana, cena, kara z powodem, wpłaty,
       saldo, RB-29, RB-30); historia operacji (kto i kiedy, RB-19, także zamiana auta i wydłużenie); protokoły wydania i
       zwrotu.
-- [ ] **Notatki** (RB-17): `PATCH .../notes` z `version`. 409 `ConcurrentModification` daje komunikat + przeładowanie.
+- [ ] **Notatki** (RB-17): `PATCH .../notes`. 409 `ConcurrentModification` daje komunikat + przeładowanie.
 - [ ] **Akcje według `allowedActions`:** wydaj, przyjmij zwrot, opóźniony zwrot (`mark-late`, po terminie zwrotu),
       nieodebrana (`mark-no-show`, najwcześniej godzinę po starcie, RB-16), anuluj (RB-22, z powodem), zamień auto,
       wydłuż termin. Front nie wylicza dostępności akcji.
@@ -64,7 +64,7 @@ checklista wydania, „Nowa rezerwacja” przez pracownika.
 - [ ] Wydanie (RB-09, RB-26): 409 `Reservations.CarStillRented`, gdy auto jest jeszcze w wynajmie – komunikat z akcją
       „Zamień auto”.
 - [ ] Zwrot (RB-10, RB-30): przebieg nie mniejszy niż przy wydaniu (`Reservations.MileageBelowIssue`), stan pojazdu w
-      notatce, checkbox „wymaga serwisu” (`needsService`, auto staje się Niedostępne – serwis). Zakończenie także przy
+      notatce, checkbox „wymaga serwisu” (`requiresService`, auto staje się Niedostępne z powodem „Service”). Zakończenie także przy
       niezerowym saldzie, z widoczną zaległością.
 - [ ] Wejście na trasę przy złym statusie przekierowuje do szczegółów z komunikatem.
 - [ ] Po sukcesie: toast, powrót do szczegółów, odświeżony status i historia.
@@ -84,7 +84,7 @@ checklista wydania, „Nowa rezerwacja” przez pracownika.
       (`/api/staff/categories`), skrzynia, napęd, paliwo, miejsca, przebieg, wyposażenie ze słownika (checkboxy),
       zdjęcie (`POST .../photo`, podgląd, walidacja typu i rozmiaru). Bez pól spoza MVP (rok, VIN, bagażnik, stawka per
       auto).
-- [ ] Edycja z `version` i obsługą 409 (`Fleet.DuplicateRegistration`, `Fleet.ConcurrentModification`). Wykrywanie
+- [ ] Edycja z obsługą 409 (`Fleet.DuplicateRegistration`, `Fleet.ConcurrentModification`). Wykrywanie
       niezapisanych zmian (`CanDeactivate`).
 - [ ] Zmiana statusu: Dostępny ↔ Niedostępny (opcjonalny powód, np. „serwis”, RB-11) i Wycofany. Przed zmianą na
       Niedostępny/Wycofany ostrzeżenie z listą przyszłych rezerwacji (`GET .../upcoming-reservations`). Historia
@@ -103,7 +103,7 @@ checklista wydania, „Nowa rezerwacja” przez pracownika.
 ## Mock
 
 - [x] `staff-reservations-handlers.ts` i `fleet-handlers.ts` na wspólnym `src/mocks/db`: przejścia według RB-16,
-      RB-26, RB-27, RB-31, `allowedActions`, saldo, kolizje, zamiana auta, wydłużenie z karą, `version` i 409. Dane
+      RB-26, RB-27, RB-31, `allowedActions`, saldo, kolizje, zamiana auta, wydłużenie z karą i 409. Dane
       zawierają kolizję (spóźnione BMW zarezerwowane na dziś) i zakończoną rezerwację z zaległością.
 
 ## Testy
