@@ -1,0 +1,156 @@
+// Design tokens of the Figma design system (page "00 · Design System"), as CSS custom properties. Names follow the
+// Figma variables. Components use only these tokens, never raw values.
+
+:root {
+  // Background
+  --color-bg-canvas: #f6f8fb;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #eef2f6;
+  --color-bg-muted: #e3e8ef;
+  --color-bg-inverse: #0b1120;
+  --color-bg-inverse-elevated: #1c2536;
+  --color-bg-brand: #16a34a;
+  --color-bg-brand-soft: #d1fadf;
+  --color-bg-brand-subtle: #ecfdf3;
+  --color-bg-success-subtle: #ecfdf3;
+  --color-bg-warning-subtle: #fffaeb;
+  --color-bg-danger-subtle: #fef3f2;
+  --color-bg-info-subtle: #eff8ff;
+  --color-bg-violet-subtle: #f4f3ff;
+  --color-bg-photo: #edf0f5;
+  --color-bg-backdrop: rgb(11 17 32 / 48%);
+
+  // Text
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #4b5565;
+  --color-text-tertiary: #677489;
+  --color-text-disabled: #97a3b6;
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-muted: #cdd5df;
+  --color-text-brand: #15803d;
+  --color-text-success: #15803d;
+  --color-text-warning: #b54708;
+  --color-text-danger: #b42318;
+  --color-text-info: #175cd3;
+  --color-text-violet: #5925dc;
+
+  // Icons
+  --color-icon-default: #677489;
+  --color-icon-strong: #0f172a;
+  --color-icon-brand: #16a34a;
+  --color-icon-inverse: #ffffff;
+  --color-icon-inverse-muted: #97a3b6;
+
+  // Borders
+  --color-border-default: #e3e8ef;
+  --color-border-strong: #cdd5df;
+  --color-border-brand: #16a34a;
+  --color-border-danger: #d92d20;
+  --color-border-inverse: rgb(255 255 255 / 28%);
+
+  // Status dots
+  --color-dot-success: #22c55e;
+  --color-dot-warning: #dc6803;
+  --color-dot-danger: #d92d20;
+  --color-dot-info: #1570ef;
+  --color-dot-neutral: #97a3b6;
+  --color-dot-violet: #5925dc;
+
+  // Interaction states. The design has no hover variants; they shift the base colour slightly.
+  --color-bg-brand-hover: color-mix(in srgb, var(--color-bg-brand), #000 12%);
+  --color-bg-inverse-hover: var(--color-bg-inverse-elevated);
+  --color-bg-danger-hover: color-mix(
+    in srgb,
+    var(--color-bg-danger-subtle),
+    var(--color-text-danger) 8%
+  );
+  --color-bg-hover: var(--color-bg-subtle);
+  --color-bg-inverse-subtle-hover: rgb(255 255 255 / 8%);
+
+  // Spacing
+  --space-0: 0;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+
+  // Radius
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  // Shadows
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 5%);
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 4%), 0 1px 3px 0 rgb(15 23 42 / 6%);
+  --shadow-lg: 0 8px 16px -4px rgb(15 23 42 / 6%), 0 20px 40px -8px rgb(15 23 42 / 12%);
+  --shadow-focus-brand: 0 0 0 4px rgb(22 163 74 / 18%);
+  --shadow-focus-danger: 0 0 0 4px rgb(217 45 32 / 14%);
+
+  // Typography (Figma text styles)
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --font-display-xl: 800 60px / 1.08 var(--font-family);
+  --tracking-display-xl: -2.5px;
+  --font-h1: 700 36px / 1.15 var(--font-family);
+  --tracking-h1: -0.54px;
+  --font-h2: 700 28px / 1.2 var(--font-family);
+  --tracking-h2: -0.28px;
+  --font-h3: 700 22px / 1.27 var(--font-family);
+  --tracking-h3: -0.11px;
+  --font-h4: 700 18px / 1.33 var(--font-family);
+  --tracking-h4: -0.054px;
+  --font-price-lg: 800 28px / 1.15 var(--font-family);
+  --tracking-price-lg: -0.28px;
+  --font-metric: 700 32px / 1.1 var(--font-family);
+  --tracking-metric: -0.32px;
+  --font-body-lg: 400 18px / 1.55 var(--font-family);
+  --font-body-md: 400 15px / 1.5 var(--font-family);
+  --font-body-md-medium: 500 15px / 1.5 var(--font-family);
+  --font-body-md-semibold: 600 15px / 1.5 var(--font-family);
+  --font-body-lg-semibold: 600 16px / 1.5 var(--font-family);
+  --font-body-sm: 400 14px / 1.45 var(--font-family);
+  --font-body-sm-medium: 500 14px / 1.45 var(--font-family);
+  --font-body-sm-semibold: 600 14px / 1.45 var(--font-family);
+  --font-label-md: 600 13px / 1.38 var(--font-family);
+  --font-caption-md: 500 12px / 1.33 var(--font-family);
+  --font-caption-semibold: 600 12px / 1.33 var(--font-family);
+  --font-overline: 700 11px / 1.27 var(--font-family);
+  --tracking-overline: 0.88px;
+  --font-logo: 800 22px / 1.27 var(--font-family);
+  --tracking-logo: -0.66px;
+
+  // Motion
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  // Layout
+  --layout-max-width: 1312px;
+  --layout-gutter: var(--space-64);
+  --navbar-height: 72px;
+  --sidebar-width: 264px;
+  --z-sticky: 10;
+  --z-skip-link: 100;
+  --z-toast: 1100;
+}
+
+@media (width < 768px) {
+  :root {
+    --layout-gutter: var(--space-16);
+  }
+}

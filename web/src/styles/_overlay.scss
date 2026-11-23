@@ -1,0 +1,12 @@
+// Panels created by the CDK overlay (dialogs) live outside the components, so they are styled globally.
+
+.app-dialog-backdrop {
+  background: var(--color-bg-backdrop);
+}
+
+.app-dialog-panel {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+}

@@ -1,0 +1,29 @@
+// Base typography: Plus Jakarta Sans (loaded in index.html with font-display: swap).
+
+body {
+  font: var(--font-body-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 {
+  font: var(--font-h1);
+  letter-spacing: var(--tracking-h1);
+}
+
+h2 {
+  font: var(--font-h2);
+  letter-spacing: var(--tracking-h2);
+}
+
+h3 {
+  font: var(--font-h3);
+  letter-spacing: var(--tracking-h3);
+}
+
+h4 {
+  font: var(--font-h4);
+  letter-spacing: var(--tracking-h4);
+}
