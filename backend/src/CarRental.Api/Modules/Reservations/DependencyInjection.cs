@@ -11,6 +11,7 @@ internal static class DependencyInjection
     {
         services.AddScoped<ICustomerReservations, CustomerReservations>();
         services.AddScoped<IRentalStatus, RentalStatuses>();
+        services.AddScoped<ICarAvailability, CarAvailability>();
         services.AddSingleton<IPaymentGateway, SimulatedPaymentGateway>();
 
         return services;
