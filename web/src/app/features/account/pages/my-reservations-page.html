@@ -1,0 +1,94 @@
+<div class="container page">
+  <app-page-header
+    [title]="'account.reservations.heading' | transloco"
+    [subtitle]="'account.reservations.subtitle' | transloco"
+  >
+    <a app-button [routerLink]="paths.cars">{{ 'account.reservations.newBooking' | transloco }}</a>
+  </app-page-header>
+
+  <app-tabs
+    [label]="'account.reservations.tabsLabel' | transloco"
+    [value]="group()"
+    (valueChange)="changeTab($event)"
+  >
+    @for (item of groups; track item) {
+      <app-tab
+        [value]="item"
+        [label]="'account.reservations.tabs.' + item | transloco"
+        [count]="counts.value()?.[item] ?? null"
+      />
+    }
+  </app-tabs>
+
+  @if (error(); as message) {
+    <app-alert tone="danger">{{ message }}</app-alert>
+  }
+
+  @if (reservations.error()) {
+    <app-error-state (retry)="reservations.reload()" />
+  } @else if (reservations.value(); as all) {
+    @if (all.length) {
+      <ul class="cards" role="list">
+        @for (reservation of page(); track reservation.id) {
+          <li>
+            <app-reservation-card
+              [number]="reservation.number"
+              [carName]="carName(reservation)"
+              [period]="period(reservation)"
+              [place]="'account.reservations.place' | transloco"
+              [total]="reservation.figures.totalPrice + reservation.figures.penaltyAmount"
+              [priceNote]="note(reservation)"
+              [photoUrl]="photo(reservation)"
+              [link]="[paths.myReservations, reservation.id]"
+            >
+              <app-reservation-status cardStatus [status]="reservation.status" />
+              @if (reservation.actions.length) {
+                <div cardActions class="card-actions">
+                  @if (reservation.actions.includes('pay')) {
+                    <a app-button size="sm" [routerLink]="['/rezerwacja/platnosc', reservation.id]">
+                      {{ 'account.reservations.pay' | transloco }}
+                    </a>
+                  }
+                  @if (reservation.actions.includes('cancel')) {
+                    <button
+                      app-button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      [loading]="busyId() === reservation.id"
+                      (click)="cancel(reservation)"
+                    >
+                      {{ 'account.reservations.cancel' | transloco }}
+                    </button>
+                  }
+                </div>
+              }
+            </app-reservation-card>
+          </li>
+        }
+      </ul>
+      <app-pagination
+        [page]="query().page"
+        [pageSize]="query().pageSize"
+        [totalCount]="all.length"
+        (pageChange)="setPage($event)"
+      />
+    } @else {
+      <app-empty-state
+        icon="calendar"
+        [title]="'account.reservations.empty.' + group() | transloco"
+        [description]="'account.reservations.empty.description' | transloco"
+      >
+        <a app-button [routerLink]="paths.cars">{{
+          'account.reservations.newBooking' | transloco
+        }}</a>
+      </app-empty-state>
+    }
+  } @else {
+    <div class="cards" role="status" [attr.aria-label]="'common.loading' | transloco">
+      @for (item of [1, 2, 3]; track item) {
+        <app-skeleton height="120px" />
+      }
+    </div>
+  }
+</div>

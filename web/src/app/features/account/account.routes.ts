@@ -1,7 +1,5 @@
 import type { Routes } from '@angular/router';
 
-const placeholder = () => import('@core/layout/placeholder-page').then((m) => m.PlaceholderPage);
-
 /** Sign-in screen, in the auth layout (CRS-27). */
 export const loginRoutes: Routes = [
   {
@@ -25,19 +23,16 @@ export const accountRoutes: Routes = [
   {
     path: '',
     title: 'account.profile.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-17' },
+    loadComponent: () => import('./pages/profile-page').then((m) => m.ProfilePage),
   },
   {
     path: 'rezerwacje',
     title: 'account.reservations.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-17' },
+    loadComponent: () => import('./pages/my-reservations-page').then((m) => m.MyReservationsPage),
   },
   {
     path: 'rezerwacje/:id',
     title: 'account.reservationDetails.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-17' },
+    loadComponent: () => import('./pages/my-reservation-page').then((m) => m.MyReservationPage),
   },
 ];

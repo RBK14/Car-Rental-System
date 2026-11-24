@@ -24,9 +24,27 @@ export function momentInDays(days: number, time = '10:00'): string {
 }
 
 export const TEST_USERS = {
-  customer: { id: 1001, email: 'jan.kowalski@example.com', firstName: 'Jan', lastName: 'Kowalski' },
-  staff: { id: 2001, email: 'ewa.pracownik@example.com', firstName: 'Ewa', lastName: 'Pracownik' },
-  admin: { id: 3001, email: 'adam.admin@example.com', firstName: 'Adam', lastName: 'Admin' },
+  customer: {
+    id: 1001,
+    email: 'jan.kowalski@example.com',
+    firstName: 'Jan',
+    lastName: 'Kowalski',
+    phoneNumber: '+48 501 222 333',
+  },
+  staff: {
+    id: 2001,
+    email: 'ewa.pracownik@example.com',
+    firstName: 'Ewa',
+    lastName: 'Pracownik',
+    phoneNumber: null,
+  },
+  admin: {
+    id: 3001,
+    email: 'adam.admin@example.com',
+    firstName: 'Adam',
+    lastName: 'Admin',
+    phoneNumber: null,
+  },
 } as const;
 
 /**

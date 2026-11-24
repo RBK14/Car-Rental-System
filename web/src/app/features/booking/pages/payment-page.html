@@ -1,0 +1,75 @@
+<div class="container page">
+  <app-stepper
+    [label]="'booking.steps.label' | transloco"
+    [steps]="[
+      'booking.steps.car' | transloco,
+      'booking.steps.details' | transloco,
+      'booking.steps.summary' | transloco,
+      'booking.steps.payment' | transloco,
+    ]"
+    [current]="settled() ? 4 : 3"
+  />
+
+  @if (reservation.errorStatus() === 404) {
+    <app-empty-state icon="clipboard" [title]="'booking.payment.notFound' | transloco">
+      <a app-button variant="secondary" [routerLink]="paths.myReservations">
+        {{ 'booking.payment.myReservations' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (reservation.error() && !current()) {
+    <app-error-state (retry)="reservation.reload()" />
+  } @else if (current(); as value) {
+    @if (settled()) {
+      <section class="card card--center">
+        <span class="success-icon"><app-icon name="check-circle" [size]="32" /></span>
+        <h1 #confirmation class="card__title" tabindex="-1">
+          {{ 'booking.payment.confirmed.title' | transloco }}
+        </h1>
+        <p class="muted">
+          {{ 'booking.payment.confirmed.body' | transloco: { number: value.number } }}
+        </p>
+        <app-reservation-status [status]="value.status" />
+        <div class="buttons">
+          <a app-button [routerLink]="paths.myReservations">
+            {{ 'booking.payment.myReservations' | transloco }}
+          </a>
+          <a app-button variant="secondary" [routerLink]="paths.home">
+            {{ 'booking.payment.home' | transloco }}
+          </a>
+        </div>
+      </section>
+    } @else {
+      <app-page-header
+        [title]="'booking.payment.heading' | transloco"
+        [subtitle]="'booking.payment.subtitle' | transloco"
+      />
+      <section class="card card--center">
+        <app-alert tone="info" [title]="'booking.payment.testTitle' | transloco">
+          {{ 'booking.payment.testBody' | transloco }}
+        </app-alert>
+        <div class="facts">
+          <app-key-value [label]="'booking.payment.number' | transloco" [value]="value.number" />
+          <app-key-value
+            [label]="'booking.payment.term' | transloco"
+            [value]="
+              (value.startAt | businessDate: 'd MMM, HH:mm') +
+              ' – ' +
+              (value.endAt | businessDate: 'd MMM y, HH:mm')
+            "
+          />
+        </div>
+        <p class="muted">{{ 'booking.payment.amount' | transloco }}</p>
+        <p class="amount">{{ value.balance | currency: 'PLN' : 'symbol' : '1.2-2' }}</p>
+        @if (error(); as message) {
+          <app-alert tone="danger">{{ message }}</app-alert>
+        }
+        <button app-button size="lg" block type="button" [loading]="paying()" (click)="pay()">
+          <app-icon name="credit-card" [size]="18" />
+          {{ 'booking.payment.pay' | transloco }}
+        </button>
+      </section>
+    }
+  } @else {
+    <app-skeleton height="360px" />
+  }
+</div>

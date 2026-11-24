@@ -1,0 +1,143 @@
+<div class="container page">
+  <app-page-header
+    [title]="'booking.summary.heading' | transloco"
+    [subtitle]="'booking.summary.subtitle' | transloco"
+  />
+  <app-stepper
+    [label]="'booking.steps.label' | transloco"
+    [steps]="[
+      'booking.steps.car' | transloco,
+      'booking.steps.details' | transloco,
+      'booking.steps.summary' | transloco,
+      'booking.steps.payment' | transloco,
+    ]"
+    [current]="2"
+  />
+
+  @if (car.errorStatus() === 404) {
+    <app-empty-state icon="car" [title]="'booking.summary.notFound' | transloco">
+      <a app-button variant="secondary" [routerLink]="paths.cars" [queryParams]="periodParams()">
+        {{ 'booking.summary.backToSearch' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (car.error() && !car.value()) {
+    <app-error-state (retry)="car.reload()" />
+  } @else if (car.value(); as details) {
+    <div class="layout">
+      <div class="main">
+        @if (!details.available) {
+          <app-alert tone="warning" [title]="'booking.summary.unavailableTitle' | transloco">
+            {{ 'booking.summary.unavailableBody' | transloco }}
+            <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+              {{ 'booking.summary.backToSearch' | transloco }}
+            </a>
+          </app-alert>
+        }
+
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">{{ 'booking.summary.yourData' | transloco }}</h2>
+            <a
+              app-button
+              variant="ghost"
+              size="sm"
+              [routerLink]="paths.account"
+              [queryParams]="accountParams()"
+            >
+              <app-icon name="pencil" [size]="16" />
+              {{ 'booking.summary.correct' | transloco }}
+            </a>
+          </div>
+          @if (user(); as account) {
+            <div class="facts">
+              <app-key-value
+                [label]="'booking.summary.name' | transloco"
+                [value]="account.fullName"
+              />
+              <app-key-value
+                [label]="'booking.summary.email' | transloco"
+                [value]="account.email"
+              />
+              <app-key-value
+                [label]="'booking.summary.phone' | transloco"
+                [value]="account.phoneNumber ?? ('booking.summary.noPhone' | transloco)"
+              />
+            </div>
+          }
+          <p class="muted">{{ 'booking.summary.dataNote' | transloco }}</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'booking.summary.termsTitle' | transloco }}</h2>
+          <app-checkbox
+            [formControl]="terms"
+            [invalid]="termsError()"
+            [describedBy]="termsError() ? 'booking-terms-error' : null"
+          >
+            {{ 'booking.summary.accept' | transloco }}
+            <a [routerLink]="paths.terms" target="_blank">{{
+              'booking.summary.termsLink' | transloco
+            }}</a>
+          </app-checkbox>
+          @if (termsError()) {
+            <p class="error" id="booking-terms-error">
+              {{ 'booking.summary.termsRequired' | transloco }}
+            </p>
+          }
+        </section>
+
+        @if (error(); as message) {
+          <app-alert tone="danger">
+            {{ message }}
+            @if (taken()) {
+              <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+                {{ 'booking.summary.backToSearch' | transloco }}
+              </a>
+            }
+          </app-alert>
+        }
+      </div>
+
+      <aside class="aside">
+        <app-booking-summary
+          [carName]="'booking.summary.orSimilar' | transloco: { name: details.name }"
+          [category]="details.category"
+          [photoUrl]="details.photoUrl"
+          [pickup]="pickupText()"
+          [returnAt]="returnText()"
+          [place]="'booking.summary.address' | transloco"
+        >
+          <app-summary-row
+            [label]="'booking.summary.rate' | transloco"
+            [value]="(details.dailyRate | currency: 'PLN' : 'symbol' : '1.2-2') ?? ''"
+          />
+          <app-summary-row
+            [label]="'booking.summary.days' | transloco"
+            [value]="'× ' + details.days"
+          />
+          <app-summary-row
+            type="total"
+            [label]="'booking.summary.total' | transloco"
+            [value]="(details.totalPrice | currency: 'PLN' : 'symbol' : '1.2-2') ?? ''"
+          />
+          <button
+            app-button
+            size="lg"
+            block
+            type="button"
+            [disabled]="!details.available"
+            [loading]="submitting()"
+            (click)="confirm()"
+          >
+            {{ 'booking.summary.confirm' | transloco }}
+          </button>
+        </app-booking-summary>
+      </aside>
+    </div>
+  } @else {
+    <div class="layout" role="status" [attr.aria-label]="'common.loading' | transloco">
+      <app-skeleton height="360px" />
+      <app-skeleton height="420px" />
+    </div>
+  }
+</div>

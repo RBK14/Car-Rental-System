@@ -43,6 +43,11 @@
       "Manual": "Manualna",
       "Automatic": "Automatyczna"
     },
+    "Drivetrain": {
+      "Fwd": "Przedni (FWD)",
+      "Rwd": "Tylny (RWD)",
+      "Awd": "4×4 (AWD)"
+    },
     "FuelType": {
       "Petrol": "Benzyna",
       "Diesel": "Diesel",
@@ -63,11 +68,6 @@
     "HandoverKind": {
       "Issue": "Protokół wydania",
       "Return": "Protokół zwrotu"
-    },
-    "Drivetrain": {
-      "Fwd": "Przedni (FWD)",
-      "Rwd": "Tylny (RWD)",
-      "Awd": "4×4 (AWD)"
     }
   },
   "ui": {
@@ -153,6 +153,13 @@
       "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
     },
+    "rentalPeriod": {
+      "errors": {
+        "required": "Wybierz datę i godzinę odbioru oraz zwrotu.",
+        "order": "Zwrot musi nastąpić po odbiorze.",
+        "past": "Odbiór nie może być w przeszłości."
+      }
+    },
     "reservationHistory": {
       "label": "Historia rezerwacji",
       "empty": "Brak operacji."
@@ -168,13 +175,6 @@
       "balance": "Saldo do zapłaty",
       "due": "Do dopłaty",
       "settled": "Rozliczona"
-    },
-    "rentalPeriod": {
-      "errors": {
-        "required": "Wybierz datę i godzinę odbioru oraz zwrotu.",
-        "order": "Zwrot musi nastąpić po odbiorze.",
-        "past": "Odbiór nie może być w przeszłości."
-      }
     }
   },
   "layout": {
@@ -399,10 +399,55 @@
   },
   "booking": {
     "summary": {
-      "title": "Rezerwacja"
+      "title": "Rezerwacja",
+      "heading": "Podsumowanie rezerwacji",
+      "subtitle": "Sprawdź samochód, termin i swoje dane, a potem potwierdź rezerwację.",
+      "notFound": "Nie znaleziono samochodu",
+      "backToSearch": "Wróć do wyszukiwania",
+      "unavailableTitle": "Samochód jest już zajęty w tym terminie",
+      "unavailableBody": "Wybierz inny samochód albo termin.",
+      "yourData": "Twoje dane",
+      "correct": "Popraw",
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "noPhone": "uzupełnij w „Moje konto”",
+      "dataNote": "Dane z konta są danymi kierowcy. Samochód odbierasz z dokumentem tożsamości i prawem jazdy.",
+      "termsTitle": "Regulamin",
+      "accept": "Akceptuję",
+      "termsLink": "regulamin wypożyczalni",
+      "termsRequired": "Zaakceptuj regulamin, żeby zarezerwować samochód.",
+      "orSimilar": "{{ name }} lub podobny",
+      "address": "Wrocław, ul. Żmigrodzka 75A",
+      "rate": "Stawka za dobę",
+      "days": "Liczba dób",
+      "total": "Do zapłaty",
+      "confirm": "Potwierdź rezerwację"
     },
     "payment": {
-      "title": "Płatność"
+      "title": "Płatność",
+      "heading": "Płatność",
+      "subtitle": "Opłać rezerwację, żeby ją potwierdzić.",
+      "notFound": "Nie znaleziono rezerwacji",
+      "testTitle": "Płatność testowa",
+      "testBody": "To środowisko demonstracyjne: środki nie zostaną pobrane.",
+      "number": "Rezerwacja",
+      "term": "Termin",
+      "amount": "Do zapłaty",
+      "pay": "Zapłać",
+      "myReservations": "Moje rezerwacje",
+      "home": "Strona główna",
+      "confirmed": {
+        "title": "Płatność przyjęta",
+        "body": "Rezerwacja {{ number }} jest opłacona. Do zobaczenia przy odbiorze samochodu!"
+      }
+    },
+    "steps": {
+      "label": "Etapy rezerwacji",
+      "car": "Pojazd",
+      "details": "Dane",
+      "summary": "Podsumowanie",
+      "payment": "Płatność"
     }
   },
   "account": {
@@ -430,13 +475,58 @@
       }
     },
     "profile": {
-      "title": "Moje konto"
+      "title": "Moje konto",
+      "heading": "Moje konto",
+      "subtitle": "Te dane podajemy przy rezerwacji jako dane kierowcy.",
+      "myReservations": "Moje rezerwacje",
+      "emailHint": "Adresu e-mail nie można zmienić.",
+      "saved": "Zapisano dane konta."
     },
     "reservations": {
-      "title": "Moje rezerwacje"
+      "title": "Moje rezerwacje",
+      "heading": "Moje rezerwacje",
+      "subtitle": "Twoje bieżące i zakończone rezerwacje.",
+      "newBooking": "Zarezerwuj samochód",
+      "tabsLabel": "Grupy rezerwacji",
+      "tabs": {
+        "active": "Aktywne",
+        "history": "Historia",
+        "cancelled": "Anulowane"
+      },
+      "empty": {
+        "active": "Nie masz aktywnych rezerwacji",
+        "history": "Nie masz jeszcze zakończonych rezerwacji",
+        "cancelled": "Nie masz anulowanych rezerwacji",
+        "description": "Wybierz termin i samochód, a rezerwacja pojawi się tutaj."
+      },
+      "place": "Wrocław, ul. Żmigrodzka 75A",
+      "carPending": "Samochód z rezerwacji",
+      "days": "doby: {{ count }}",
+      "due": "do zapłaty {{ amount }}",
+      "paid": "opłacona",
+      "pay": "Zapłać",
+      "cancel": "Anuluj"
     },
     "reservationDetails": {
-      "title": "Szczegóły rezerwacji"
+      "title": "Szczegóły rezerwacji",
+      "heading": "Rezerwacja {{ number }}",
+      "created": "Utworzona {{ date }}",
+      "notFound": "Nie znaleziono rezerwacji",
+      "notFoundBody": "Sprawdź numer albo wróć do listy swoich rezerwacji.",
+      "back": "Wróć do moich rezerwacji",
+      "createdTitle": "Utworzono rezerwację {{ number }}",
+      "createdBody": "Opłać ją, żeby została potwierdzona. Płatność możesz zrobić teraz albo później.",
+      "pay": "Przejdź do płatności",
+      "topUp": "Dopłać saldo",
+      "cancel": "Anuluj rezerwację",
+      "car": "Przydzielony samochód",
+      "similar": "Gwarantujemy kategorię i skrzynię biegów; samochód może zostać zamieniony na podobny.",
+      "term": "Termin",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "days": "Liczba dób",
+      "place": "Miejsce",
+      "payment": "Płatność i saldo"
     },
     "fields": {
       "email": "Adres e-mail",
@@ -445,6 +535,13 @@
       "lastName": "Nazwisko",
       "phoneNumber": "Telefon",
       "confirmPassword": "Powtórz hasło"
+    },
+    "cancel": {
+      "title": "Anulować rezerwację {{ number }}?",
+      "message": "Rezerwacja zostanie anulowana. Płatność testowa nie jest zwracana. Tej operacji nie można cofnąć.",
+      "confirm": "Anuluj rezerwację",
+      "keep": "Zostaw rezerwację",
+      "done": "Anulowano rezerwację."
     }
   },
   "staff": {
