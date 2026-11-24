@@ -53,6 +53,10 @@ internal static partial class Errors
             "Catalog.InvalidDateRange",
             "The return date and time must be later than the pickup date and time.");
 
+        public static readonly Error CategoryIdRequired = Error.Validation(
+            "Catalog.CategoryIdRequired",
+            "Category id is required and must be greater than 0.");
+
         public static readonly Error InvalidPriceMax = Error.Validation(
             "Catalog.InvalidPriceMax",
             "The maximum price must be greater than 0.");
