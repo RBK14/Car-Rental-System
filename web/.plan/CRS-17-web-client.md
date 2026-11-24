@@ -64,57 +64,57 @@ zmieniają. Zakładki „Aktywne / Historia / Anulowane” do tego czasu filtruj
 
 ### 1. Data-access (`features/booking`, `features/account`)
 
-- [ ] `BookingStore` (trasa `/rezerwacja`): auto i cena za termin z katalogu, utworzenie rezerwacji, płatność.
-- [ ] `MyReservationsStore` (trasa `/konto`): lista, liczniki, szczegóły, płatność, anulowanie. Mapper DTO → model
+- [x] `BookingStore` (trasa `/rezerwacja`): auto i cena za termin z katalogu, utworzenie rezerwacji, płatność.
+- [x] `MyReservationsStore` (trasa `/konto`): lista, liczniki, szczegóły, płatność, anulowanie. Mapper DTO → model
       rezerwacji (status, saldo, auto, termin, akcje z mapy).
-- [ ] `ProfileStore`: odczyt z `AuthStore`, zapis `PUT /api/auth/me` (draft) i `AuthStore.refresh()`.
+- [x] `ProfileStore`: odczyt z `AuthStore`, zapis `PUT /api/auth/me` (draft) i `AuthStore.refresh()`.
 
 ### 2. Podsumowanie rezerwacji (`/rezerwacja/:carId`)
 
-- [ ] Auto i termin z URL (bez nich powrót do `/samochody`). Layout z `app-stepper` (Pojazd, Dane, Podsumowanie,
+- [x] Auto i termin z URL (bez nich powrót do `/samochody`). Layout z `app-stepper` (Pojazd, Dane, Podsumowanie,
       Płatność) i `app-booking-summary` (stawka, doby, cena z API, notka „lub podobny”, RB-28).
-- [ ] Karta „Twoje dane”: imię, nazwisko, telefon i e-mail z konta, link „Popraw” do `/konto` z `returnUrl`.
-- [ ] Checkbox akceptacji regulaminu z linkiem do `/regulamin` (`acceptTerms`, `Reservations.TermsNotAccepted`).
-- [ ] „Potwierdź rezerwację”: `POST /api/reservations`, przycisk z `loading`. Sukces: szczegóły rezerwacji z numerem
+- [x] Karta „Twoje dane”: imię, nazwisko, telefon i e-mail z konta, link „Popraw” do `/konto` z `returnUrl`.
+- [x] Checkbox akceptacji regulaminu z linkiem do `/regulamin` (`acceptTerms`, `Reservations.TermsNotAccepted`).
+- [x] „Potwierdź rezerwację”: `POST /api/reservations`, przycisk z `loading`. Sukces: szczegóły rezerwacji z numerem
       (`R-2026-000123`) i „Przejdź do płatności”. 409 `Reservations.Overlap`, `CarUnavailable`, `CarStillRented`:
       komunikat i powrót do `/samochody` z tym samym terminem. 400 `StartInPast` przy terminie.
 
 ### 3. Płatność testowa (`/rezerwacja/platnosc/:id`)
 
-- [ ] Kwota do zapłaty = saldo z serwera (pierwsza płatność i dopłata po karze, RB-29). Alert „Płatność testowa – środki
+- [x] Kwota do zapłaty = saldo z serwera (pierwsza płatność i dopłata po karze, RB-29). Alert „Płatność testowa – środki
       nie zostaną pobrane”. Bez formularza karty, bez limitu czasu (RB-21).
-- [ ] „Zapłać”: `POST .../pay`, przycisk zablokowany do odpowiedzi; ponowienie jest bezpieczne (saldo 0 → 200, RB-20,
+- [x] „Zapłać”: `POST .../pay`, przycisk zablokowany do odpowiedzi; ponowienie jest bezpieczne (saldo 0 → 200, RB-20,
       WN-10). 409 `CannotPay`, `PaymentDeclined`: komunikat.
-- [ ] Po sukcesie potwierdzenie na tej samej trasie (status „Potwierdzona”, RB-25; focus na nagłówku i komunikat
+- [x] Po sukcesie potwierdzenie na tej samej trasie (status „Potwierdzona”, RB-25; focus na nagłówku i komunikat
       `LiveAnnouncer`), przyciski „Moje rezerwacje” i „Strona główna”. Saldo 0 przy wejściu: od razu potwierdzenie.
 
 ### 4. Moje rezerwacje (`/konto/rezerwacje`)
 
-- [ ] Zakładki Aktywne, Historia, Anulowane z licznikami (draft `mine/counts`) w URL.
-- [ ] Lista `app-reservation-card` (numer, status, auto, termin, kwota, saldo > 0) z akcjami z mapy i paginacją.
+- [x] Zakładki Aktywne, Historia, Anulowane z licznikami (draft `mine/counts`) w URL.
+- [x] Lista `app-reservation-card` (numer, status, auto, termin, kwota, saldo > 0) z akcjami z mapy i paginacją.
       Sortowanie domyślne `-startAt`. Stan pusty z CTA do wyszukiwarki.
 
 ### 5. Szczegóły rezerwacji (`/konto/rezerwacje/:id`)
 
-- [ ] Nagłówek: numer, status, data utworzenia; akcje „Zapłać” / „Dopłać saldo” i „Anuluj rezerwację”.
-- [ ] Karty: przypisane auto (może różnić się od wybranego po zamianie, RB-28), termin i liczba dób, płatność i saldo
+- [x] Nagłówek: numer, status, data utworzenia; akcje „Zapłać” / „Dopłać saldo” i „Anuluj rezerwację”.
+- [x] Karty: przypisane auto (może różnić się od wybranego po zamianie, RB-28), termin i liczba dób, płatność i saldo
       oraz historia (komponenty `shared/ui/reservation` z CRS-22; historia po CRS-112).
-- [ ] Anulowanie: `ConfirmDialog` (ekran 12) z informacją o braku zwrotu płatności testowej (RB-23). Po sukcesie
+- [x] Anulowanie: `ConfirmDialog` (ekran 12) z informacją o braku zwrotu płatności testowej (RB-23). Po sukcesie
       odświeżenie szczegółów i liczników.
-- [ ] 404 (cudza lub nieistniejąca rezerwacja): „Nie znaleziono rezerwacji” bez ujawniania, czy istnieje (WN-05).
+- [x] 404 (cudza lub nieistniejąca rezerwacja): „Nie znaleziono rezerwacji” bez ujawniania, czy istnieje (WN-05).
 
 ### 6. Moje konto (`/konto`)
 
-- [ ] Formularz: imię, nazwisko, telefon (`PUT /api/auth/me`), e-mail tylko do odczytu. Błędy z serwera przez
+- [x] Formularz: imię, nazwisko, telefon (`PUT /api/auth/me`), e-mail tylko do odczytu. Błędy z serwera przez
       `applyServerErrors`. Po zapisie toast i powrót na `returnUrl`, jeśli przyszedł z rezerwacji.
 
 ## Testy
 
-- [ ] Podsumowanie: brak akceptacji regulaminu, 409 z powrotem do listy, utworzenie i przejście do szczegółów.
-- [ ] Płatność: podwójne kliknięcie wysyła jedno żądanie, saldo 0 pokazuje potwierdzenie, dopłata po karze.
-- [ ] Moje rezerwacje: zakładki i liczniki w URL, akcje według statusu.
-- [ ] Szczegóły: anulowanie z potwierdzeniem, 404, odświeżenie strony odtwarza widok z serwera.
-- [ ] Moje konto: zapis, błędy walidacji.
+- [x] Podsumowanie: brak akceptacji regulaminu, 409 z powrotem do listy, utworzenie i przejście do szczegółów.
+- [x] Płatność: podwójne kliknięcie wysyła jedno żądanie, saldo 0 pokazuje potwierdzenie, dopłata po karze.
+- [x] Moje rezerwacje: zakładki i liczniki w URL, akcje według statusu.
+- [x] Szczegóły: anulowanie z potwierdzeniem, 404, odświeżenie strony odtwarza widok z serwera.
+- [x] Moje konto: zapis, błędy walidacji.
 
 ## Definition of Done
 
@@ -123,3 +123,14 @@ zmieniają. Zakładki „Aktywne / Historia / Anulowane” do tego czasu filtruj
 - Rezerwacje i płatność działają na prawdziwym backendzie, liczniki i edycja profilu na mocku do czasu CRS-112 i
   CRS-113.
 - `lint`, `format:check`, `test`, `build` przechodzą; wygenerowany klient aktualny względem `main`.
+
+## Realizacja
+
+- Gałąź ma scalone CRS-27 (wejście ze szczegółów auta, `rental-period.ts`, logowanie z powrotem) i pliki wspólne z
+  CRS-22 bez zmian (`reservation-actions.ts`, `shared/ui/reservation`, `list-query.ts`, `run-action.ts`).
+- Po utworzeniu rezerwacji klient trafia na jej szczegóły (ekran 05) z numerem i „Przejdź do płatności”.
+- Zakładki „Moje rezerwacje” dzielą listę `/mine` (do 100 pozycji) według grup statusów po stronie frontu, liczniki z
+  draftu `mine/counts`; po CRS-112 filtr grupy przejdzie do API.
+- Auto rezerwacji z katalogu dla jej terminu (`GET /api/catalog/cars/{id}`), historia ukryta do CRS-112.
+- Telefon w sesji (`CurrentUser.phoneNumber`) jest opcjonalny, dopóki `GET /api/auth/me` go nie zwraca (CRS-113).
+- `app-reservation-card` dostał slot `[cardActions]` na „Zapłać” i „Anuluj”.
