@@ -1,0 +1,179 @@
+<div class="page">
+  <app-page-header
+    [title]="'admin.categories.heading' | transloco"
+    [subtitle]="'admin.categories.subtitle' | transloco"
+  >
+    <button app-button type="button" (click)="select(null)">
+      {{ 'admin.categories.add' | transloco }}
+    </button>
+  </app-page-header>
+
+  <div class="page__grid">
+    <section class="card card--flush">
+      @if (listError(); as message) {
+        <app-alert tone="danger" class="card__alert">{{ message }}</app-alert>
+      }
+      @if (categories.error()) {
+        <app-error-state (retry)="categories.reload()" />
+      } @else {
+        <app-data-table
+          [label]="'admin.categories.heading' | transloco"
+          [data]="categories.value()?.items ?? []"
+          [columns]="columns()"
+          [loading]="categories.isLoading()"
+          [emptyText]="'admin.categories.empty' | transloco"
+          [sort]="query().sort"
+          (sortChange)="setSort($event)"
+        >
+          <ng-template appCell="name" let-category>
+            <strong>{{ category.name }}</strong>
+          </ng-template>
+          <ng-template appCell="dailyRate" let-category>
+            {{ category.dailyRate | currency: 'PLN' : 'symbol' : '1.2-2' }}
+          </ng-template>
+          <ng-template appCell="actions" let-category>
+            <div class="row-actions">
+              <button
+                app-icon-button
+                type="button"
+                icon="pencil"
+                variant="ghost"
+                (click)="select(category)"
+              >
+                {{ 'admin.categories.editOf' | transloco: { name: category.name } }}
+              </button>
+              <button
+                app-icon-button
+                type="button"
+                icon="trash"
+                variant="ghost"
+                (click)="delete(category)"
+              >
+                {{ 'admin.categories.deleteOf' | transloco: { name: category.name } }}
+              </button>
+            </div>
+          </ng-template>
+        </app-data-table>
+        @if (categories.value(); as page) {
+          <div class="card__footer">
+            <app-pagination
+              [page]="page.page"
+              [pageSize]="page.pageSize"
+              [totalCount]="page.totalCount"
+              (pageChange)="setPage($event)"
+            />
+          </div>
+        }
+      }
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        @let category = selected();
+        <h2 class="card__title">
+          @if (category) {
+            {{ 'admin.categories.edit.title' | transloco: { name: category.name } }}
+          } @else {
+            {{ 'admin.categories.create.title' | transloco }}
+          }
+        </h2>
+        @if (editError(); as message) {
+          <app-alert tone="danger">{{ message }}</app-alert>
+        }
+        <form class="form" [formGroup]="form" (ngSubmit)="category ? null : create()" novalidate>
+          <div class="form__inline">
+            <app-form-field [label]="'admin.categories.fields.name' | transloco">
+              <input appInput formControlName="name" autocomplete="off" />
+            </app-form-field>
+            @if (category) {
+              <button
+                app-button
+                variant="secondary"
+                type="button"
+                [loading]="saving() === 'name'"
+                (click)="saveName()"
+              >
+                {{ 'admin.categories.edit.saveName' | transloco }}
+              </button>
+            }
+          </div>
+          <div class="form__inline">
+            <app-form-field
+              [label]="'admin.categories.fields.dailyRate' | transloco"
+              [hint]="'admin.categories.fields.dailyRateHint' | transloco"
+            >
+              <input appInput inputmode="decimal" formControlName="dailyRate" autocomplete="off" />
+            </app-form-field>
+            @if (category) {
+              <button
+                app-button
+                variant="secondary"
+                type="button"
+                [loading]="saving() === 'rate'"
+                (click)="saveRate()"
+              >
+                {{ 'admin.categories.edit.saveRate' | transloco }}
+              </button>
+            }
+          </div>
+          @if (category) {
+            <app-alert tone="info">{{ 'admin.categories.edit.rateNotice' | transloco }}</app-alert>
+          } @else {
+            <button app-button type="submit" block [loading]="saving() === 'create'">
+              {{ 'admin.categories.create.submit' | transloco }}
+            </button>
+          }
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">{{ 'admin.categories.calculator.title' | transloco }}</h2>
+        <p class="card__subtitle">{{ 'admin.categories.calculator.subtitle' | transloco }}</p>
+        <form class="form" [formGroup]="calculator" novalidate>
+          <app-form-field [label]="'admin.categories.calculator.category' | transloco">
+            <select appInput formControlName="categoryId">
+              <option value="">{{ 'admin.categories.calculator.choose' | transloco }}</option>
+              @for (item of categories.value()?.items ?? []; track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <div class="form__row">
+            <app-form-field [label]="'admin.categories.calculator.pickupDate' | transloco">
+              <input appInput type="date" formControlName="pickupDate" />
+            </app-form-field>
+            <app-form-field [label]="'admin.categories.calculator.pickupTime' | transloco">
+              <input appInput type="time" formControlName="pickupTime" />
+            </app-form-field>
+            <app-form-field [label]="'admin.categories.calculator.returnDate' | transloco">
+              <input appInput type="date" formControlName="returnDate" />
+            </app-form-field>
+            <app-form-field [label]="'admin.categories.calculator.returnTime' | transloco">
+              <input appInput type="time" formControlName="returnTime" />
+            </app-form-field>
+          </div>
+        </form>
+        @if (calculatorError(); as key) {
+          <p class="muted" role="alert">{{ key | transloco }}</p>
+        }
+        @if (quote.value(); as price) {
+          <div class="form" role="status">
+            <app-summary-row
+              [label]="'admin.categories.calculator.rate' | transloco"
+              [value]="(price.dailyRate | currency: 'PLN' : 'symbol' : '1.2-2') ?? ''"
+            />
+            <app-summary-row
+              [label]="'admin.categories.calculator.days' | transloco"
+              [value]="'× ' + price.days"
+            />
+            <app-summary-row
+              type="total"
+              [label]="'admin.categories.calculator.total' | transloco"
+              [value]="(price.totalPrice | currency: 'PLN' : 'symbol' : '1.2-2') ?? ''"
+            />
+          </div>
+        }
+      </section>
+    </aside>
+  </div>
+</div>

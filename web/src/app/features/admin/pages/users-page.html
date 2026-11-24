@@ -1,0 +1,198 @@
+<div class="page">
+  <app-page-header
+    [title]="'admin.users.heading' | transloco"
+    [subtitle]="'admin.users.subtitle' | transloco"
+  />
+
+  <div class="page__grid">
+    <section class="card card--flush">
+      <div class="toolbar">
+        <app-tabs
+          [label]="'admin.users.tabsLabel' | transloco"
+          [value]="tab()"
+          (valueChange)="changeTab($event)"
+        >
+          @for (item of tabs; track item) {
+            <app-tab
+              [value]="item"
+              [label]="'admin.users.tabs.' + item | transloco"
+              [count]="tabCounts()[item]"
+            />
+          }
+        </app-tabs>
+        <app-form-field
+          class="toolbar__search"
+          [label]="'admin.users.search' | transloco"
+          leadingIcon="search"
+        >
+          <input appInput type="search" [formControl]="search" />
+        </app-form-field>
+      </div>
+
+      @if (actionError(); as message) {
+        <app-alert tone="danger" class="card__alert">{{ message }}</app-alert>
+      }
+
+      @if (users.error()) {
+        <app-error-state (retry)="users.reload()" />
+      } @else {
+        <app-data-table
+          [label]="'admin.users.heading' | transloco"
+          [data]="users.value()?.items ?? []"
+          [columns]="columns()"
+          [loading]="users.isLoading()"
+          [emptyText]="'admin.users.empty' | transloco"
+          [sort]="query().sort"
+          (sortChange)="setSort($event)"
+        >
+          <ng-template appCell="lastName" let-user>
+            <app-cell-stack [title]="user.fullName" [subtitle]="user.email">
+              <app-avatar [name]="user.fullName" />
+            </app-cell-stack>
+          </ng-template>
+          <ng-template appCell="phoneNumber" let-user>{{ user.phoneNumber ?? '—' }}</ng-template>
+          <ng-template appCell="role" let-user>
+            <app-badge [tone]="roleTone(user.role)">{{
+              'enums.Role.' + user.role | transloco
+            }}</app-badge>
+          </ng-template>
+          <ng-template appCell="status" let-user>
+            @if (user.isLocked) {
+              <app-badge tone="danger">{{ 'admin.users.status.locked' | transloco }}</app-badge>
+            } @else {
+              <app-badge tone="success">{{ 'admin.users.status.active' | transloco }}</app-badge>
+            }
+          </ng-template>
+          <ng-template appCell="actions" let-user>
+            @if (isSelf(user)) {
+              <span class="muted">{{ 'admin.users.self' | transloco }}</span>
+            } @else {
+              <div class="row-actions">
+                @if (user.role === 'Staff') {
+                  <button
+                    app-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [disabled]="busyId() === user.id"
+                    (click)="changeRole(user, 'Admin')"
+                  >
+                    {{ 'admin.users.makeAdmin' | transloco }}
+                  </button>
+                } @else if (user.role === 'Admin') {
+                  <button
+                    app-button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [disabled]="busyId() === user.id"
+                    (click)="changeRole(user, 'Staff')"
+                  >
+                    {{ 'admin.users.makeStaff' | transloco }}
+                  </button>
+                }
+                @if (user.isLocked) {
+                  <button
+                    app-button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    [disabled]="busyId() === user.id"
+                    (click)="unlock(user)"
+                  >
+                    {{ 'admin.users.unlock' | transloco }}
+                  </button>
+                } @else {
+                  <button
+                    app-button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    [disabled]="busyId() === user.id"
+                    [attr.aria-label]="'admin.users.lockOf' | transloco: { name: user.fullName }"
+                    (click)="lock(user)"
+                  >
+                    {{ 'admin.users.lock' | transloco }}
+                  </button>
+                }
+              </div>
+            }
+          </ng-template>
+        </app-data-table>
+        @if (users.value(); as page) {
+          <div class="card__footer">
+            <app-pagination
+              [page]="page.page"
+              [pageSize]="page.pageSize"
+              [totalCount]="page.totalCount"
+              (pageChange)="setPage($event)"
+            />
+          </div>
+        }
+      }
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card__title">{{ 'admin.users.create.title' | transloco }}</h2>
+        <p class="card__subtitle">{{ 'admin.users.create.subtitle' | transloco }}</p>
+        @if (createError(); as message) {
+          <app-alert tone="danger">{{ message }}</app-alert>
+        }
+        <form class="form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+          <div class="form__row">
+            <app-form-field [label]="'admin.users.fields.firstName' | transloco">
+              <input appInput formControlName="firstName" autocomplete="off" />
+            </app-form-field>
+            <app-form-field [label]="'admin.users.fields.lastName' | transloco">
+              <input appInput formControlName="lastName" autocomplete="off" />
+            </app-form-field>
+          </div>
+          <app-form-field [label]="'admin.users.fields.email' | transloco" leadingIcon="mail">
+            <input appInput type="email" formControlName="email" autocomplete="off" />
+          </app-form-field>
+          <app-form-field
+            [label]="'admin.users.fields.phoneNumber' | transloco"
+            leadingIcon="phone"
+          >
+            <input appInput type="tel" formControlName="phoneNumber" autocomplete="off" />
+          </app-form-field>
+          <app-form-field [label]="'admin.users.fields.role' | transloco">
+            <select appInput formControlName="role">
+              @for (role of staffRoles; track role) {
+                <option [value]="role">{{ 'enums.Role.' + role | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field
+            [label]="'admin.users.fields.password' | transloco"
+            leadingIcon="lock"
+            [hint]="'admin.users.create.passwordHint' | transloco"
+          >
+            <input
+              appInput
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+          </app-form-field>
+          <button app-button type="submit" block [loading]="creating()">
+            {{ 'admin.users.create.submit' | transloco }}
+          </button>
+        </form>
+      </section>
+
+      @for (role of staffRoles; track role) {
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">{{ 'enums.Role.' + role | transloco }}</h2>
+            <app-badge [tone]="roleTone(role)" [dot]="false">{{
+              'admin.users.roles.' + role + '.tag' | transloco
+            }}</app-badge>
+          </div>
+          <p class="card__subtitle">{{ 'admin.users.roles.' + role + '.body' | transloco }}</p>
+        </section>
+      }
+    </aside>
+  </div>
+</div>
