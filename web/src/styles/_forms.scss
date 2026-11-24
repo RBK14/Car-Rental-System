@@ -1,0 +1,62 @@
+// Native controls inside `app-form-field` (directive `appInput`). Global, because the controls are projected from
+// the page into the field component.
+
+.field-control {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: var(--font-body-md);
+  color: var(--color-text-primary);
+
+  &::placeholder {
+    color: var(--color-text-tertiary);
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+select.field-control {
+  appearance: none;
+  padding-right: var(--space-24);
+  margin-right: calc(-1 * var(--space-24) - var(--space-10));
+  cursor: pointer;
+}
+
+textarea.field-control {
+  height: auto;
+  min-height: 88px;
+  resize: vertical;
+}
+
+// Date and time inputs of Chrome, Edge, Firefox and Safari (WN-02): the native picker stays, the text matches the
+// field and the browser icon gives way to the design's icon.
+input.field-control[type='date'],
+input.field-control[type='time'],
+input.field-control[type='datetime-local'] {
+  min-height: 0;
+
+  &::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+}
+
+// Native controls inside `app-search-field`: borderless, in the field's large text.
+.search-field-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: var(--font-body-lg-semibold);
+  color: var(--color-text-primary);
+}

@@ -1,0 +1,545 @@
+# Working contract of endpoints the backend does not have yet.
+#
+# The frontend is built against it (generated client in src/app/api/draft, MSW mocks in src/mocks) until the backend
+# implements an endpoint; then the endpoint is removed from this file (procedure: .plan/README.md).
+#
+# Source of truth: the open backend tasks on the Scrum board in Notion (CRS-108, CRS-111 to CRS-113), the business
+# rules RB-01 to RB-31 and "Architektura i decyzje techniczne". Paths, parameters and error codes follow them; where a
+# task leaves a detail open, the description says "Assumption" and the backend may change it.
+# Conventions of the existing API: route groups /api/auth, /api/catalog (public), /api/reservations (customer),
+# /api/staff (Staff and Admin), /api/admin (Admin); lists as PagedResult with page (from 1), pageSize (default 20,
+# max 100) and sort (minus for descending); errors as ProblemDetails with `code`; enums as names; times in UTC.
+openapi: 3.1.1
+info:
+  title: CarRental.Api draft
+  version: 0.3.0
+tags:
+  - name: Auth
+  - name: Users
+  - name: Catalog
+  - name: Reservations
+  - name: StaffSearch
+  - name: Fleet
+
+paths:
+  # --- Auth and users (CRS-113) ---------------------------------------------------------------------------------
+
+  /api/auth/me:
+    put:
+      tags: [Auth]
+      operationId: UpdateProfile
+      summary: The signed-in user corrects their first name, last name and phone; the e-mail cannot change (CRS-113).
+      description: >-
+        CRS-113 also adds phoneNumber to GET /api/auth/me (an existing endpoint, so it is not repeated here). Error codes: Validation.Failed (Identity.FirstNameRequired, Identity.LastNameRequired, Identity.InvalidPhoneNumber and the other name and phone codes).
+      security: [{ cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileResponse' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '401': { $ref: '#/components/responses/Problem' }
+
+  /api/admin/users/counts:
+    get:
+      tags: [Users]
+      operationId: GetUserCounts
+      summary: Numbers for the tabs of the user list (CRS-113).
+      security: [{ cookie: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserCounts' }
+
+  /api/admin/users/{id}/unlock:
+    post:
+      tags: [Users]
+      operationId: UnlockUser
+      summary: Lifts the lock of an account (CRS-113).
+      description: 'Error codes: Identity.UserNotFound, Identity.CannotModifyOwnAccount.'
+      security: [{ cookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: No Content }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  # --- Catalog (CRS-108) --------------------------------------------------------------------------------
+
+  /api/catalog/filters:
+    get:
+      tags: [Catalog]
+      operationId: GetCatalogFilters
+      summary: Options of the search filters - categories, makes, transmissions, drivetrains, fuels, price range.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogFiltersResponse' }
+
+  /api/catalog/featured:
+    get:
+      tags: [Catalog]
+      operationId: GetFeaturedCars
+      summary: Featured cars for the home page, without a rental period.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FeaturedCarResponse' }
+      description: Assumption - the car fields of CatalogCarResponse (CRS-104) without the price of a period, which the featured list does not have.
+
+  /api/catalog/price:
+    get:
+      tags: [Catalog]
+      operationId: GetPricePreview
+      summary: Price of renting a car of the category for the period (RB-06); also the price list calculator.
+      description: 'Error codes: Validation.Failed (Catalog.InvalidDateRange), Catalog.CategoryNotFound.'
+      parameters:
+        - name: categoryId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  # --- Customer reservations (CRS-112) --------------------------------------------------------------------------
+
+  /api/reservations/mine/counts:
+    get:
+      tags: [Reservations]
+      operationId: GetMyReservationCounts
+      summary: Numbers for the tabs Active, History and Cancelled (CRS-112).
+      description: >-
+        CRS-112 also adds a status group filter to GET /api/reservations/mine and the car and history to GET /api/reservations/{id} (existing endpoints, so they are not repeated here).
+      security: [{ cookie: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationGroupCounts' }
+
+  # --- Staff search (no task) -----------------------------------------------------------------------------------
+
+  /api/staff/search:
+    get:
+      tags: [StaffSearch]
+      operationId: SearchStaff
+      summary: Global search of the panel - reservations, customers and cars, a few of each.
+      description: >-
+        Open - no backend task covers it any more (it was CRS-114). The result items have the shapes of the backend's lists, so the views can reuse their mappers.
+      security: [{ cookie: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffSearchResponse' }
+        '400': { $ref: '#/components/responses/ValidationProblem' }
+
+  # --- Fleet (CRS-111) ------------------------------------------------------------------------------------------
+
+  /api/staff/cars/summary:
+    get:
+      tags: [Fleet]
+      operationId: GetFleetSummary
+      summary: Tiles of the fleet list - all, available, rented, unavailable (with the number in service).
+      security: [{ cookie: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FleetSummary' }
+
+components:
+  securitySchemes:
+    cookie:
+      type: apiKey
+      in: cookie
+      name: .AspNetCore.Identity.Application
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    From:
+      name: from
+      in: query
+      required: true
+      description: Start of the rental period (pick-up), UTC.
+      schema: { type: string, format: date-time }
+    To:
+      name: to
+      in: query
+      required: true
+      description: End of the rental period (return), after from (RB-02).
+      schema: { type: string, format: date-time }
+
+  responses:
+    Problem:
+      description: Problem
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    ValidationProblem:
+      description: Bad Request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/HttpValidationProblemDetails' }
+
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [code]
+      properties:
+        type: { type: [string, 'null'] }
+        title: { type: [string, 'null'] }
+        status: { type: [integer, 'null'], format: int32 }
+        detail: { type: [string, 'null'] }
+        instance: { type: [string, 'null'] }
+        code: { type: string }
+
+    HttpValidationProblemDetails:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties: { type: array, items: { type: string } }
+            codes:
+              type: object
+              additionalProperties: { type: array, items: { type: string } }
+
+    # Enums
+
+    Transmission: { type: string, enum: [Manual, Automatic] }
+    Drivetrain: { type: string, enum: [Fwd, Rwd, Awd] }
+    FuelType: { type: string, enum: [Petrol, Diesel, Hybrid, Electric] }
+    CarStatus:
+      type: string
+      description: Status set by staff and stored on the car (as in the backend).
+      enum: [Available, Unavailable, Retired]
+    ReservationStatus:
+      type: string
+      enum: [PendingPayment, Confirmed, CarIssued, LateReturn, Completed, Cancelled, NoShow]
+
+    # Common
+
+    NamedItem:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+
+    Quote:
+      type: object
+      description: Price of a rental (RB-06) - daily rate times started 24-hour days, at least one.
+      required: [days, dailyRate, totalPrice]
+      properties:
+        days: { type: integer, format: int32 }
+        dailyRate: { type: number, format: double }
+        totalPrice: { type: number, format: double }
+
+    # Auth and users
+
+    UpdateProfileRequest:
+      type: object
+      required: [firstName, lastName, phoneNumber]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        phoneNumber: { type: string }
+
+    ProfileResponse:
+      type: object
+      description: GET /api/auth/me with the phone number (CRS-113).
+      required: [id, email, firstName, lastName, phoneNumber, roles]
+      properties:
+        id: { type: integer, format: int64 }
+        email: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        phoneNumber: { type: [string, 'null'] }
+        roles: { type: array, items: { type: string } }
+
+    UserCounts:
+      type: object
+      required: [all, staff, admins, locked]
+      properties:
+        all: { type: integer, format: int32 }
+        staff: { type: integer, format: int32 }
+        admins: { type: integer, format: int32 }
+        locked: { type: integer, format: int32 }
+
+    # Catalog
+
+    CategoryOption:
+      type: object
+      required: [id, name, dailyRate]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        dailyRate: { type: number, format: double }
+
+    CatalogFiltersResponse:
+      type: object
+      required:
+        [categories, makes, transmissions, drivetrains, fuelTypes, minDailyRate, maxDailyRate]
+      properties:
+        categories: { type: array, items: { $ref: '#/components/schemas/CategoryOption' } }
+        makes: { type: array, items: { $ref: '#/components/schemas/NamedItem' } }
+        transmissions: { type: array, items: { $ref: '#/components/schemas/Transmission' } }
+        drivetrains: { type: array, items: { $ref: '#/components/schemas/Drivetrain' } }
+        fuelTypes: { type: array, items: { $ref: '#/components/schemas/FuelType' } }
+        minDailyRate: { type: number, format: double }
+        maxDailyRate: { type: number, format: double }
+
+    ReservationGroupCounts:
+      type: object
+      required: [active, history, cancelled]
+      properties:
+        active: { type: integer, format: int32 }
+        history: { type: integer, format: int32 }
+        cancelled: { type: integer, format: int32 }
+
+    # Staff search: the backend's list item shapes (StaffReservationListItem, CustomerListItem, CarResponse).
+
+    StaffSearchResponse:
+      type: object
+      required: [reservations, customers, cars]
+      properties:
+        reservations:
+          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
+        customers: { type: array, items: { $ref: '#/components/schemas/CustomerListItem' } }
+        cars: { type: array, items: { $ref: '#/components/schemas/CarResponse' } }
+
+    StaffReservationListItem:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          startAt,
+          endAt,
+          dailyRate,
+          days,
+          totalPrice,
+          penaltyAmount,
+          balance,
+          createdAt,
+          customer,
+          car,
+        ]
+      properties:
+        id: { type: integer, format: int64 }
+        number: { type: string }
+        status: { $ref: '#/components/schemas/ReservationStatus' }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        dailyRate: { type: number, format: double }
+        days: { type: integer, format: int32 }
+        totalPrice: { type: number, format: double }
+        penaltyAmount: { type: number, format: double }
+        balance: { type: number, format: double }
+        createdAt: { type: string, format: date-time }
+        customer: { $ref: '#/components/schemas/StaffReservationCustomer' }
+        car: { $ref: '#/components/schemas/StaffReservationCarSummary' }
+
+    StaffReservationCustomer:
+      type: object
+      required: [id, firstName, lastName, email, phoneNumber]
+      properties:
+        id: { type: integer, format: int64 }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phoneNumber: { type: [string, 'null'] }
+
+    StaffReservationCarSummary:
+      type: object
+      required: [id, registrationNumber, make, model, categoryId, category, transmission]
+      properties:
+        id: { type: integer, format: int64 }
+        registrationNumber: { type: string }
+        make: { type: string }
+        model: { type: string }
+        categoryId: { type: integer, format: int64 }
+        category: { type: string }
+        transmission: { $ref: '#/components/schemas/Transmission' }
+
+    CustomerListItem:
+      type: object
+      required: [id, firstName, lastName, email, phoneNumber]
+      properties:
+        id: { type: integer, format: int64 }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        phoneNumber: { type: [string, 'null'] }
+
+    CarResponse:
+      type: object
+      required:
+        [
+          id,
+          registrationNumber,
+          makeId,
+          make,
+          modelId,
+          model,
+          categoryId,
+          category,
+          transmission,
+          drivetrain,
+          fuelType,
+          seats,
+          mileage,
+          status,
+          unavailableReason,
+          photoUrl,
+          equipment,
+        ]
+      properties:
+        id: { type: integer, format: int64 }
+        registrationNumber: { type: string }
+        makeId: { type: integer, format: int64 }
+        make: { type: string }
+        modelId: { type: integer, format: int64 }
+        model: { type: string }
+        categoryId: { type: integer, format: int64 }
+        category: { type: string }
+        transmission: { $ref: '#/components/schemas/Transmission' }
+        drivetrain: { $ref: '#/components/schemas/Drivetrain' }
+        fuelType: { $ref: '#/components/schemas/FuelType' }
+        seats: { type: integer, format: int32 }
+        mileage: { type: integer, format: int32 }
+        status: { $ref: '#/components/schemas/CarStatus' }
+        unavailableReason: { type: [string, 'null'] }
+        photoUrl: { type: [string, 'null'] }
+        equipment: { type: array, items: { $ref: '#/components/schemas/CarEquipmentResponse' } }
+
+    CarEquipmentResponse:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+
+    # Fleet
+
+    FleetSummary:
+      type: object
+      description: >-
+        Assumption - the same tiles as `fleet` of GET /api/staff/dashboard (StaffDashboardFleet), so the backend can reuse one query (CRS-111).
+      required: [total, available, reserved, rented, lateReturn, unavailable, inService]
+      properties:
+        total: { type: integer, format: int32 }
+        available: { type: integer, format: int32 }
+        reserved: { type: integer, format: int32 }
+        rented: { type: integer, format: int32 }
+        lateReturn: { type: integer, format: int32 }
+        unavailable: { type: integer, format: int32 }
+        inService:
+          type: integer
+          format: int32
+          description: Unavailable cars with the reason "Service" (a part of unavailable).
+    FeaturedCarResponse:
+      type: object
+      required:
+        - id
+        - makeId
+        - make
+        - modelId
+        - model
+        - categoryId
+        - category
+        - transmission
+        - drivetrain
+        - fuelType
+        - seats
+        - photoUrl
+        - equipment
+        - dailyRate
+      properties:
+        id:
+          type: integer
+          format: int64
+        makeId:
+          type: integer
+          format: int64
+        make:
+          type: string
+        modelId:
+          type: integer
+          format: int64
+        model:
+          type: string
+        categoryId:
+          type: integer
+          format: int64
+        category:
+          type: string
+        transmission:
+          $ref: '#/components/schemas/Transmission'
+        drivetrain:
+          $ref: '#/components/schemas/Drivetrain'
+        fuelType:
+          $ref: '#/components/schemas/FuelType'
+        seats:
+          type: integer
+          format: int32
+        photoUrl:
+          type:
+            - string
+            - 'null'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogCarEquipmentResponse'
+        dailyRate:
+          type: number
+          format: double
+    CatalogCarEquipmentResponse:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string

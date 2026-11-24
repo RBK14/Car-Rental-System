@@ -1,0 +1,356 @@
+<main class="ds">
+  <app-page-header
+    [title]="'designSystem.title' | transloco"
+    [subtitle]="'designSystem.subtitle' | transloco"
+    [breadcrumbs]="[{ label: 'designSystem.breadcrumb' | transloco }]"
+  >
+    <button app-button variant="secondary" type="button" (click)="toast()">
+      <app-icon name="bell" [size]="18" />
+      {{ 'designSystem.showToast' | transloco }}
+    </button>
+    <button app-button type="button" (click)="confirm()">
+      <app-icon name="check" [size]="18" />
+      {{ 'designSystem.openDialog' | transloco }}
+    </button>
+  </app-page-header>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.icons' | transloco" />
+    <ul class="ds__icons" role="list">
+      @for (icon of icons; track icon) {
+        <li class="ds__icon">
+          <app-icon [name]="icon" [size]="24" [label]="icon" /><code>{{ icon }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.basics' | transloco" />
+    <div class="ds__row ds__row--dark">
+      <app-logo />
+    </div>
+    <div class="ds__row"><app-logo theme="light" /></div>
+    @for (variant of variants; track variant) {
+      <div class="ds__row" [class.ds__row--dark]="variant === 'inverse'">
+        @for (size of sizes; track size) {
+          <button app-button type="button" [variant]="variant" [size]="size">
+            {{ 'designSystem.button' | transloco }}
+          </button>
+        }
+        <button app-button type="button" [variant]="variant" disabled>
+          {{ 'designSystem.disabled' | transloco }}
+        </button>
+      </div>
+    }
+    <div class="ds__row">
+      <button app-button type="button" [loading]="loadingButton()" (click)="simulateLoading()">
+        <app-icon name="credit-card" [size]="18" />
+        {{ 'designSystem.pay' | transloco }}
+      </button>
+      <a app-button variant="ghost" href="#icons">
+        {{ 'designSystem.link' | transloco }}
+        <app-icon name="arrow-right" [size]="18" />
+      </a>
+    </div>
+    <div class="ds__row">
+      <button app-icon-button type="button" icon="more">
+        {{ 'designSystem.more' | transloco }}
+      </button>
+      <button app-icon-button type="button" icon="pencil" variant="ghost">
+        {{ 'designSystem.edit' | transloco }}
+      </button>
+      <span class="ds__dark-chip">
+        <button app-icon-button type="button" icon="x" variant="inverse">
+          {{ 'common.close' | transloco }}
+        </button>
+      </span>
+    </div>
+    <div class="ds__row">
+      @for (tone of tones; track tone) {
+        <app-badge [tone]="tone">{{ tone }}</app-badge>
+      }
+      <app-badge tone="brand" [dot]="false">{{ 'designSystem.category' | transloco }}</app-badge>
+    </div>
+    <div class="ds__row">
+      @for (status of reservationStatuses; track status) {
+        <app-reservation-status [status]="status" />
+      }
+    </div>
+    <div class="ds__row">
+      @for (status of carStatuses; track status) {
+        <app-car-status [status]="status" />
+      }
+    </div>
+    <div class="ds__row">
+      <app-avatar name="Jan Kowalski" size="sm" />
+      <app-avatar name="Jan Kowalski" size="md" />
+      <app-avatar name="Jan Kowalski" size="lg" />
+      <app-spec-item icon="users" [label]="'designSystem.seats' | transloco" />
+      <app-spec-item icon="drive" label="FWD" [sublabel]="'designSystem.frontWheels' | transloco" />
+      <app-check-item>{{ 'designSystem.equipment' | transloco }}</app-check-item>
+      <span class="ds__dark-chip"
+        ><app-check-item theme="dark">{{
+          'designSystem.equipment' | transloco
+        }}</app-check-item></span
+      >
+    </div>
+    <div class="ds__row">
+      <app-tabs [label]="'designSystem.tabsLabel' | transloco" [(value)]="tab">
+        <app-tab value="active" [label]="'designSystem.tabs.active' | transloco" [count]="3" />
+        <app-tab value="history" [label]="'designSystem.tabs.history' | transloco" [count]="12" />
+        <app-tab value="cancelled" [label]="'designSystem.tabs.cancelled' | transloco" />
+      </app-tabs>
+      <app-tab-nav [label]="'designSystem.tabsLabel' | transloco">
+        <a app-tab-link href="#tabs" [active]="true">{{
+          'designSystem.tabs.active' | transloco
+        }}</a>
+        <a app-tab-link href="#tabs">{{ 'designSystem.tabs.history' | transloco }}</a>
+      </app-tab-nav>
+    </div>
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.forms' | transloco" />
+    <form class="ds__form" [formGroup]="form" (ngSubmit)="submit()">
+      <app-form-field
+        [label]="'designSystem.email' | transloco"
+        leadingIcon="mail"
+        [hint]="'designSystem.emailHint' | transloco"
+      >
+        <input appInput type="email" formControlName="email" autocomplete="email" />
+      </app-form-field>
+      <app-form-field [label]="'designSystem.categoryField' | transloco">
+        <select appInput formControlName="category">
+          <option value="">{{ 'designSystem.allCategories' | transloco }}</option>
+          <option value="1">Ekonomiczna</option>
+          <option value="2">Kompaktowa</option>
+        </select>
+      </app-form-field>
+      <app-form-field [label]="'designSystem.disabled' | transloco">
+        <input appInput formControlName="disabled" />
+      </app-form-field>
+      <app-form-field [label]="'designSystem.pickupDate' | transloco" leadingIcon="calendar">
+        <input appInput type="date" formControlName="pickupDate" />
+      </app-form-field>
+      <app-form-field [label]="'designSystem.note' | transloco" class="ds__wide">
+        <textarea
+          appInput
+          formControlName="note"
+          [placeholder]="'designSystem.notePlaceholder' | transloco"
+        ></textarea>
+      </app-form-field>
+      <app-range-slider
+        formControlName="price"
+        [label]="'designSystem.price' | transloco"
+        [min]="100"
+        [max]="400"
+        [step]="10"
+      />
+      <app-level-slider formControlName="level" [label]="'designSystem.level' | transloco" />
+      <app-checkbox formControlName="terms">{{ 'designSystem.terms' | transloco }}</app-checkbox>
+      <app-toggle formControlName="available">{{
+        'designSystem.available' | transloco
+      }}</app-toggle>
+      <div class="ds__row">
+        <button app-button type="submit">{{ 'designSystem.validate' | transloco }}</button>
+      </div>
+    </form>
+
+    <app-search-bar>
+      <app-search-field #pickup icon="calendar" [label]="'designSystem.pickup' | transloco">
+        <input
+          class="search-field-input"
+          type="date"
+          [id]="pickup.controlId"
+          [formControl]="form.controls.pickupDate"
+        />
+      </app-search-field>
+      <app-search-field #pickupTime icon="clock" [label]="'designSystem.time' | transloco">
+        <input
+          class="search-field-input"
+          type="time"
+          [id]="pickupTime.controlId"
+          [formControl]="form.controls.pickupTime"
+        />
+      </app-search-field>
+      <app-search-bar-separator />
+      <app-search-field icon="map-pin" [label]="'designSystem.place' | transloco">
+        {{ 'designSystem.address' | transloco }}
+      </app-search-field>
+      <button app-button size="lg" type="button">
+        <app-icon name="search" [size]="20" />
+        {{ 'designSystem.search' | transloco }}
+      </button>
+    </app-search-bar>
+
+    <form class="ds__filters" [formGroup]="form">
+      <app-filters-panel (cleared)="form.reset()">
+        <app-form-field [label]="'designSystem.categoryField' | transloco">
+          <select appInput formControlName="category">
+            <option value="">{{ 'designSystem.allCategories' | transloco }}</option>
+          </select>
+        </app-form-field>
+        <app-range-slider
+          formControlName="price"
+          [label]="'designSystem.price' | transloco"
+          [min]="100"
+          [max]="400"
+        />
+      </app-filters-panel>
+    </form>
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.navigation' | transloco" />
+    <app-stepper
+      [label]="'designSystem.stepperLabel' | transloco"
+      [steps]="[
+        'designSystem.steps.car' | transloco,
+        'designSystem.steps.details' | transloco,
+        'designSystem.steps.summary' | transloco,
+        'designSystem.steps.payment' | transloco,
+      ]"
+      [current]="1"
+    />
+    <app-pagination
+      [page]="page()"
+      [pageSize]="8"
+      [totalCount]="128"
+      (pageChange)="page.set($event)"
+    />
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.cards' | transloco" />
+    <div class="ds__grid">
+      <app-car-card
+        name="Toyota Corolla"
+        category="Kompaktowa"
+        [specs]="[
+          { icon: 'users', label: 'designSystem.seats' | transloco },
+          { icon: 'gearbox', label: 'designSystem.automatic' | transloco },
+          { icon: 'drive', label: 'FWD' },
+        ]"
+        [price]="159"
+        link="/samochody/1"
+      />
+      <app-booking-summary
+        carName="Toyota Corolla"
+        category="Kompaktowa"
+        pickup="pt, 20 lis 2026 · 10:00"
+        returnAt="pon, 23 lis 2026 · 10:00"
+        [place]="'designSystem.address' | transloco"
+      >
+        <app-summary-row [label]="'designSystem.rate' | transloco" value="159 zł" />
+        <app-summary-row [label]="'designSystem.days' | transloco" value="× 3" />
+        <app-summary-row [label]="'designSystem.toPay' | transloco" value="477 zł" type="total" />
+      </app-booking-summary>
+    </div>
+    <app-reservation-card
+      number="R-2026-000121"
+      carName="Skoda Octavia"
+      period="20.11.2026, 10:00 → 23.11.2026, 10:00"
+      [place]="'designSystem.address' | transloco"
+      [total]="567"
+      priceNote="3 doby · opłacono"
+      link="/konto/rezerwacje/1"
+    >
+      <app-reservation-status cardStatus status="Confirmed" />
+    </app-reservation-card>
+    <div class="ds__grid ds__grid--4">
+      <app-metric-card [label]="'designSystem.pickupsToday' | transloco" value="8" icon="key">
+        <app-badge tone="success" [dot]="false">+2</app-badge>
+        {{ 'designSystem.vsYesterday' | transloco }}
+      </app-metric-card>
+      <app-spec-tile
+        icon="users"
+        [label]="'designSystem.seatsLabel' | transloco"
+        [value]="'designSystem.seats' | transloco"
+      />
+      <app-key-value [label]="'designSystem.reservationNumber' | transloco" value="R-2026-000121" />
+      <app-feature-item icon="search" step="01" [title]="'designSystem.featureTitle' | transloco">
+        {{ 'designSystem.featureBody' | transloco }}
+      </app-feature-item>
+    </div>
+    <app-timeline [label]="'designSystem.timelineLabel' | transloco">
+      <app-timeline-item
+        [title]="'designSystem.steps.car' | transloco"
+        meta="16.11.2026, 14:32"
+        state="done"
+      />
+      <app-timeline-item
+        [title]="'designSystem.steps.payment' | transloco"
+        meta="16.11.2026, 14:40"
+        state="current"
+      />
+      <app-timeline-item [title]="'designSystem.steps.summary' | transloco" state="upcoming" last />
+    </app-timeline>
+    <div class="ds__grid">
+      <app-alert tone="info" [title]="'designSystem.alertTitle' | transloco">{{
+        'designSystem.alertBody' | transloco
+      }}</app-alert>
+      <app-alert tone="success" [title]="'designSystem.alertTitle' | transloco">{{
+        'designSystem.alertBody' | transloco
+      }}</app-alert>
+      <app-alert tone="warning" [title]="'designSystem.alertTitle' | transloco">{{
+        'designSystem.alertBody' | transloco
+      }}</app-alert>
+      <app-alert tone="danger" [title]="'designSystem.alertTitle' | transloco">{{
+        'designSystem.alertBody' | transloco
+      }}</app-alert>
+    </div>
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.table' | transloco">
+      <button
+        app-button
+        variant="ghost"
+        size="sm"
+        type="button"
+        (click)="tableLoading.set(!tableLoading())"
+      >
+        {{ 'designSystem.toggleLoading' | transloco }}
+      </button>
+    </app-section-header>
+    <app-data-table
+      [label]="'designSystem.sections.table' | transloco"
+      [data]="tableLoading() ? [] : rows"
+      [columns]="columns"
+      [loading]="tableLoading()"
+      [(sort)]="sort"
+    >
+      <ng-template appCell="customer" let-row>
+        <app-cell-stack [title]="row.customer" [subtitle]="row.email">
+          <app-avatar [name]="row.customer" />
+        </app-cell-stack>
+      </ng-template>
+      <ng-template appCell="status" let-row>
+        <app-reservation-status [status]="row.status" />
+      </ng-template>
+      <ng-template appCell="actions">
+        <button app-icon-button type="button" icon="eye">
+          {{ 'designSystem.show' | transloco }}
+        </button>
+      </ng-template>
+    </app-data-table>
+    <app-pagination [page]="1" [pageSize]="20" [totalCount]="2" />
+  </section>
+
+  <section class="ds__section">
+    <app-section-header [title]="'designSystem.sections.states' | transloco" />
+    <div class="ds__grid">
+      <app-empty-state
+        [title]="'designSystem.emptyTitle' | transloco"
+        [description]="'designSystem.emptyBody' | transloco"
+      />
+      <app-error-state />
+    </div>
+    <div class="ds__skeletons">
+      <app-skeleton height="20px" width="40%" />
+      <app-skeleton height="14px" />
+      <app-skeleton height="14px" width="70%" />
+    </div>
+  </section>
+</main>

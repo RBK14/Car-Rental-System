@@ -1,0 +1,498 @@
+{
+  "app": {
+    "name": "Wypożyczalnia samochodów"
+  },
+  "common": {
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "confirm": "Zatwierdź"
+  },
+  "enums": {
+    "ReservationStatus": {
+      "PendingPayment": "Oczekuje na płatność",
+      "Confirmed": "Potwierdzona",
+      "CarIssued": "Samochód wydany",
+      "LateReturn": "Opóźniony zwrot",
+      "Completed": "Zakończona",
+      "Cancelled": "Anulowana",
+      "NoShow": "Nieodebrana"
+    },
+    "CarStatus": {
+      "Available": "Dostępny",
+      "Reserved": "Zarezerwowany",
+      "Rented": "Wynajęty",
+      "LateReturn": "Opóźniony zwrot",
+      "Unavailable": "Niedostępny",
+      "Retired": "Wycofany"
+    },
+    "Role": {
+      "Customer": "Klient",
+      "Staff": "Pracownik",
+      "Admin": "Administrator"
+    }
+  },
+  "ui": {
+    "logo": {
+      "text": "AUTO"
+    },
+    "formField": {
+      "errors": {
+        "required": "To pole jest wymagane.",
+        "email": "Podaj poprawny adres e-mail.",
+        "minlength": "Wpisz co najmniej {{ requiredLength }} znaków.",
+        "maxlength": "Wpisz najwyżej {{ requiredLength }} znaków.",
+        "min": "Wartość nie może być mniejsza niż {{ min }}.",
+        "max": "Wartość nie może być większa niż {{ max }}.",
+        "pattern": "Wartość ma niepoprawny format.",
+        "invalid": "Popraw wartość tego pola."
+      }
+    },
+    "rangeSlider": {
+      "from": "od",
+      "to": "do"
+    },
+    "filtersPanel": {
+      "title": "Filtry",
+      "clear": "Wyczyść",
+      "apply": "Zastosuj filtry"
+    },
+    "userMenu": {
+      "open": "Menu użytkownika {{ name }}"
+    },
+    "sidebar": {
+      "tag": "Panel"
+    },
+    "pageHeader": {
+      "breadcrumb": "Ścieżka nawigacji"
+    },
+    "stepper": {
+      "step": "Krok {{ number }}",
+      "state": {
+        "done": "ukończony",
+        "current": "bieżący krok",
+        "upcoming": "następny"
+      }
+    },
+    "pagination": {
+      "label": "Strony wyników",
+      "summary": "Pokazano {{ from }}–{{ to }} z {{ total }} wyników",
+      "previous": "Poprzednia strona",
+      "next": "Następna strona",
+      "page": "Strona {{ page }} z {{ count }}"
+    },
+    "carPhoto": {
+      "missing": "Brak zdjęcia"
+    },
+    "carCard": {
+      "perDay": "/ doba",
+      "details": "Szczegóły",
+      "detailsOf": "Szczegóły samochodu {{ name }}"
+    },
+    "reservationCard": {
+      "details": "Szczegóły",
+      "detailsOf": "Szczegóły rezerwacji {{ number }}"
+    },
+    "bookingSummary": {
+      "heading": "Twoja rezerwacja",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "place": "Odbiór i zwrot",
+      "guarantee": "Gwarantujemy kategorię i skrzynię biegów. Konkretny egzemplarz może zostać zamieniony na podobny."
+    },
+    "timeline": {
+      "state": {
+        "done": "zakończono",
+        "current": "bieżący etap",
+        "upcoming": "oczekuje"
+      }
+    },
+    "dataTable": {
+      "empty": "Brak danych do wyświetlenia."
+    },
+    "errorState": {
+      "title": "Nie udało się wczytać danych",
+      "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie"
+    }
+  },
+  "layout": {
+    "skipLink": "Przejdź do treści",
+    "backHome": "Wróć na stronę główną",
+    "placeholder": {
+      "description": "Ten ekran powstaje w ramach zadania {{ task }}."
+    },
+    "notFound": {
+      "title": "Nie znaleziono strony",
+      "description": "Strona o tym adresie nie istnieje albo została przeniesiona."
+    },
+    "forbidden": {
+      "title": "Brak dostępu",
+      "description": "Twoje konto nie ma uprawnień do tej strony."
+    },
+    "public": {
+      "navLabel": "Nawigacja główna",
+      "cars": "Samochody",
+      "howItWorks": "Jak to działa",
+      "myReservations": "Moje rezerwacje",
+      "login": "Zaloguj się"
+    },
+    "userMenu": {
+      "panel": "Panel pracownika",
+      "myReservations": "Moje rezerwacje",
+      "account": "Moje konto",
+      "logout": "Wyloguj się"
+    },
+    "footer": {
+      "description": "Wynajem samochodów online: rezerwujesz w kilka minut, płacisz za rozpoczęte doby, odbierasz w jednym punkcie we Wrocławiu.",
+      "rental": "Wypożyczalnia",
+      "account": "Konto",
+      "contact": "Kontakt",
+      "terms": "Regulamin",
+      "register": "Rejestracja",
+      "street": "ul. Żmigrodzka 75A",
+      "city": "51-130 Wrocław",
+      "email": "rent@micar.pl",
+      "copyright": "© 2026 AUTO. Wypożyczalnia samochodów",
+      "termsFull": "Regulamin wypożyczalni"
+    },
+    "auth": {
+      "headline": "Twoja podróż zaczyna się tutaj",
+      "body": "Rezerwuj online, płać za rozpoczęte doby i śledź swoje rezerwacje w jednym miejscu.",
+      "stats": {
+        "categories": {
+          "value": "5",
+          "label": "kategorii aut"
+        },
+        "locations": {
+          "value": "1",
+          "label": "punkt we Wrocławiu"
+        },
+        "cancellation": {
+          "value": "0 zł",
+          "label": "opłat za anulowanie"
+        }
+      }
+    },
+    "panel": {
+      "navLabel": "Menu panelu",
+      "operations": "Operacje",
+      "dashboard": "Dashboard",
+      "reservations": "Rezerwacje",
+      "issues": "Wydania",
+      "returns": "Zwroty",
+      "fleet": "Flota",
+      "cars": "Samochody",
+      "fleetManagement": "Zarządzanie flotą",
+      "customers": "Klienci",
+      "administration": "Administracja",
+      "categories": "Kategorie i stawki",
+      "dictionaries": "Słowniki",
+      "users": "Użytkownicy i role"
+    }
+  },
+  "public": {
+    "home": {
+      "title": "Strona główna"
+    },
+    "cars": {
+      "title": "Samochody"
+    },
+    "carDetails": {
+      "title": "Szczegóły samochodu"
+    },
+    "terms": {
+      "title": "Regulamin"
+    }
+  },
+  "booking": {
+    "summary": {
+      "title": "Rezerwacja"
+    },
+    "payment": {
+      "title": "Płatność"
+    }
+  },
+  "account": {
+    "login": {
+      "title": "Logowanie"
+    },
+    "register": {
+      "title": "Rejestracja"
+    },
+    "profile": {
+      "title": "Moje konto"
+    },
+    "reservations": {
+      "title": "Moje rezerwacje"
+    },
+    "reservationDetails": {
+      "title": "Szczegóły rezerwacji"
+    }
+  },
+  "staff": {
+    "dashboard": {
+      "title": "Dashboard"
+    },
+    "reservations": {
+      "title": "Rezerwacje"
+    },
+    "reservationDetails": {
+      "title": "Szczegóły rezerwacji"
+    },
+    "issues": {
+      "title": "Wydania"
+    },
+    "returns": {
+      "title": "Zwroty"
+    },
+    "cars": {
+      "title": "Samochody"
+    },
+    "carDetails": {
+      "title": "Szczegóły samochodu"
+    },
+    "fleet": {
+      "title": "Zarządzanie flotą"
+    },
+    "customers": {
+      "title": "Klienci"
+    },
+    "customerDetails": {
+      "title": "Szczegóły klienta"
+    }
+  },
+  "admin": {
+    "categories": {
+      "title": "Kategorie i stawki"
+    },
+    "dictionaries": {
+      "title": "Słowniki"
+    },
+    "users": {
+      "title": "Użytkownicy i role"
+    }
+  },
+  "designSystem": {
+    "title": "Design System",
+    "subtitle": "Podgląd komponentów do porównania z Figmą (tylko w trybie deweloperskim).",
+    "breadcrumb": "Narzędzia deweloperskie",
+    "showToast": "Pokaż powiadomienie",
+    "openDialog": "Otwórz okno",
+    "toast": "Zapisano zmiany.",
+    "dialog": {
+      "title": "Anulować rezerwację?",
+      "message": "Tej operacji nie można cofnąć.",
+      "confirmed": "Potwierdzono.",
+      "cancelled": "Anulowano."
+    },
+    "sections": {
+      "icons": "Ikony",
+      "basics": "Podstawowe",
+      "forms": "Formularze",
+      "navigation": "Nawigacja",
+      "cards": "Karty i treść",
+      "table": "Tabela",
+      "states": "Stany"
+    },
+    "button": "Przycisk",
+    "disabled": "Zablokowany",
+    "pay": "Zapłać",
+    "link": "Zobacz wszystkie",
+    "more": "Więcej akcji",
+    "edit": "Edytuj",
+    "show": "Pokaż",
+    "category": "Kompaktowa",
+    "seats": "5 miejsc",
+    "seatsLabel": "Liczba miejsc",
+    "frontWheels": "na przednie koła",
+    "automatic": "Automat",
+    "equipment": "Klimatyzacja automatyczna",
+    "tabsLabel": "Grupy rezerwacji",
+    "tabs": {
+      "active": "Aktywne",
+      "history": "Historia",
+      "cancelled": "Anulowane"
+    },
+    "email": "Adres e-mail",
+    "emailHint": "Na ten adres wyślemy potwierdzenie.",
+    "categoryField": "Kategoria",
+    "allCategories": "Wszystkie kategorie",
+    "pickupDate": "Data odbioru",
+    "note": "Notatka",
+    "notePlaceholder": "Opisz stan pojazdu, uszkodzenia lub uwagi…",
+    "price": "Cena za dobę",
+    "level": "Poziom paliwa / baterii",
+    "terms": "Akceptuję regulamin wypożyczalni",
+    "available": "Dostępny do wynajmu",
+    "validate": "Sprawdź walidację",
+    "pickup": "Odbiór",
+    "time": "Godzina",
+    "place": "Odbiór i zwrot (jedna lokalizacja)",
+    "address": "Wrocław, ul. Żmigrodzka 75A",
+    "search": "Szukaj samochodów",
+    "stepperLabel": "Postęp rezerwacji",
+    "steps": {
+      "car": "Pojazd",
+      "details": "Dane kierowcy",
+      "summary": "Podsumowanie",
+      "payment": "Płatność"
+    },
+    "rate": "Stawka dobowa (Kompaktowa)",
+    "days": "Liczba rozpoczętych dób (24 h)",
+    "toPay": "Do zapłaty",
+    "pickupsToday": "Dzisiejsze odbiory",
+    "vsYesterday": "vs. wczoraj",
+    "reservationNumber": "Numer rezerwacji",
+    "featureTitle": "Wybierz termin i auto",
+    "featureBody": "Podaj datę odbioru i zwrotu, a pokażemy tylko samochody dostępne w tym terminie.",
+    "timelineLabel": "Historia rezerwacji",
+    "alertTitle": "Tytuł komunikatu",
+    "alertBody": "Treść komunikatu z dodatkowym wyjaśnieniem dla użytkownika.",
+    "toggleLoading": "Przełącz ładowanie",
+    "emptyTitle": "Brak rezerwacji",
+    "emptyBody": "Gdy zarezerwujesz samochód, zobaczysz go tutaj.",
+    "table": {
+      "number": "Numer",
+      "customer": "Klient",
+      "car": "Samochód",
+      "status": "Status",
+      "total": "Kwota",
+      "actions": "Akcje"
+    }
+  },
+  "errors": {
+    "Validation": {
+      "Failed": "Popraw zaznaczone pola formularza.",
+      "Required": "To pole jest wymagane."
+    },
+    "Http": {
+      "NetworkError": "Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+      "Unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później."
+    },
+    "Paging": {
+      "InvalidPage": "Nieprawidłowy numer strony.",
+      "InvalidPageSize": "Nieprawidłowa liczba wyników na stronie.",
+      "InvalidSort": "Nieprawidłowe sortowanie."
+    },
+    "Identity": {
+      "AccountLocked": "Konto zostało zablokowane przez administratora.",
+      "CannotModifyOwnAccount": "Nie możesz zmienić roli ani zablokować własnego konta.",
+      "ConcurrentModification": "Dane zostały w międzyczasie zmienione przez kogoś innego. Odśwież stronę i spróbuj ponownie.",
+      "CustomerNotFound": "Nie znaleziono klienta.",
+      "EmailRequired": "Podaj adres e-mail.",
+      "EmailTaken": "Konto z tym adresem e-mail już istnieje.",
+      "EmailTooLong": "Adres e-mail jest za długi.",
+      "FirstNameRequired": "Podaj imię.",
+      "FirstNameTooLong": "Imię jest za długie.",
+      "InvalidCredentials": "Nieprawidłowy adres e-mail lub hasło.",
+      "InvalidEmail": "Podaj poprawny adres e-mail.",
+      "InvalidPhoneNumber": "Numer telefonu musi mieć od 9 do 15 cyfr i może zaczynać się od „+”.",
+      "InvalidRole": "Nieprawidłowa rola.",
+      "InvalidStaffRole": "Wybierz rolę pracownika albo administratora.",
+      "LastNameRequired": "Podaj nazwisko.",
+      "LastNameTooLong": "Nazwisko jest za długie.",
+      "LockedOut": "Konto jest tymczasowo zablokowane po zbyt wielu nieudanych próbach logowania. Spróbuj ponownie później.",
+      "NotStaffAccount": "Rolę można zmienić tylko kontu pracownika lub administratora.",
+      "PasswordRequired": "Podaj hasło.",
+      "PasswordTooWeak": "Hasło musi mieć co najmniej 8 znaków, wielką i małą literę, cyfrę oraz znak specjalny.",
+      "PhoneNumberRequired": "Podaj numer telefonu.",
+      "RoleRequired": "Wybierz rolę.",
+      "SearchTooLong": "Wyszukiwana fraza jest za długa.",
+      "Unauthorized": "Zaloguj się, aby kontynuować.",
+      "UserNotFound": "Nie znaleziono użytkownika."
+    },
+    "Reservations": {
+      "CannotCancel": "Rezerwację można anulować tylko przed wydaniem samochodu.",
+      "CannotExtendTerm": "Termin można wydłużyć tylko przy opóźnionym zwrocie.",
+      "CannotIssue": "Samochód można wydać tylko dla potwierdzonej rezerwacji.",
+      "CannotMarkLate": "Opóźniony zwrot można oznaczyć tylko dla wydanego samochodu.",
+      "CannotMarkNoShow": "Jako nieodebraną można oznaczyć tylko potwierdzoną rezerwację.",
+      "CannotPay": "Tej rezerwacji nie można teraz opłacić.",
+      "CannotReplaceCar": "Samochód można zamienić tylko przed jego wydaniem.",
+      "CannotReturn": "Zwrot można przyjąć tylko dla trwającego wynajmu.",
+      "CarIdRequired": "Wybierz samochód.",
+      "CarNotFound": "Nie znaleziono samochodu.",
+      "CarStillRented": "Samochód jest jeszcze w wynajmie. Zamień auto na inne z tej samej kategorii albo anuluj rezerwację.",
+      "CarUnavailable": "Ten samochód nie jest dostępny do rezerwacji.",
+      "ConcurrentModification": "Rezerwacja została w międzyczasie zmieniona przez kogoś innego. Odśwież stronę i spróbuj ponownie.",
+      "EndAtRequired": "Podaj datę zwrotu.",
+      "EnergyLevelRequired": "Podaj poziom paliwa lub baterii.",
+      "ExtendedEndInPast": "Nowy termin zwrotu musi być w przyszłości.",
+      "InvalidDateRange": "Data końcowa musi być późniejsza niż początkowa.",
+      "InvalidEndAt": "Data zwrotu musi być późniejsza niż data odbioru.",
+      "InvalidEnergyLevel": "Poziom paliwa lub baterii musi wynosić od 0 do 100%.",
+      "InvalidLimit": "Nieprawidłowa liczba pozycji na liście.",
+      "InvalidMileage": "Przebieg nie może być ujemny.",
+      "InvalidPenaltyAmount": "Kwota kary musi być większa od zera.",
+      "InvalidReplacementCar": "Samochód zastępczy musi być inny i mieć tę samą kategorię oraz skrzynię biegów.",
+      "InvalidReturnMileage": "Przebieg przy zwrocie nie może być mniejszy niż przy wydaniu.",
+      "InvalidStatus": "Nieprawidłowy status rezerwacji.",
+      "MileageRequired": "Podaj przebieg.",
+      "NoShowTooEarly": "Rezerwację można oznaczyć jako nieodebraną najwcześniej godzinę po planowanym odbiorze.",
+      "NotesTooLong": "Notatki mogą mieć najwyżej 1000 znaków.",
+      "NoteTooLong": "Notatka może mieć najwyżej 1000 znaków.",
+      "NotFound": "Nie znaleziono rezerwacji.",
+      "Overlap": "Samochód nie jest już dostępny w wybranym terminie. Wybierz inny termin lub samochód.",
+      "PaymentDeclined": "Płatność została odrzucona. Spróbuj ponownie.",
+      "PenaltyAmountRequired": "Podaj kwotę kary albo usuń jej powód.",
+      "PenaltyReasonRequired": "Podaj powód kary.",
+      "PenaltyReasonTooLong": "Powód kary może mieć najwyżej 500 znaków.",
+      "ReturnNotYetDue": "Termin zwrotu jeszcze nie minął.",
+      "SearchTooLong": "Wyszukiwana fraza jest za długa.",
+      "StartAtRequired": "Podaj datę odbioru.",
+      "StartInPast": "Data odbioru nie może być w przeszłości.",
+      "TermShorteningNotAllowed": "Termin można tylko wydłużyć, nie skrócić.",
+      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód."
+    },
+    "Fleet": {
+      "CarHasReservations": "Nie można zmienić kategorii ani skrzyni biegów samochodu, który ma rezerwacje.",
+      "CarNotFound": "Nie znaleziono samochodu.",
+      "ConcurrentModification": "Dane samochodu zostały w międzyczasie zmienione. Odśwież stronę i spróbuj ponownie.",
+      "DictionaryItemInUse": "Nie można usunąć pozycji, która jest używana.",
+      "DictionaryNameRequired": "Podaj nazwę.",
+      "DictionaryNameTooLong": "Nazwa jest za długa.",
+      "DuplicateRegistration": "Samochód o tym numerze rejestracyjnym już istnieje.",
+      "EquipmentNameTaken": "Wyposażenie o tej nazwie już istnieje.",
+      "EquipmentNotFound": "Nie znaleziono wyposażenia.",
+      "InvalidDrivetrain": "Wybierz napęd.",
+      "InvalidFuelType": "Wybierz rodzaj paliwa.",
+      "InvalidMileage": "Przebieg nie może być ujemny.",
+      "InvalidStatus": "Nieprawidłowy status samochodu.",
+      "InvalidTransmission": "Wybierz skrzynię biegów.",
+      "MakeNameTaken": "Marka o tej nazwie już istnieje.",
+      "MakeNotFound": "Nie znaleziono marki.",
+      "MakeRequired": "Wybierz markę.",
+      "ModelNameTaken": "Model o tej nazwie już istnieje dla tej marki.",
+      "ModelNotFound": "Nie znaleziono modelu.",
+      "PhotoRequired": "Wybierz plik ze zdjęciem.",
+      "PhotoTooLarge": "Plik ze zdjęciem jest za duży.",
+      "RegistrationNumberRequired": "Podaj numer rejestracyjny.",
+      "RegistrationNumberTooLong": "Numer rejestracyjny jest za długi.",
+      "SearchTooLong": "Wyszukiwana fraza jest za długa.",
+      "SeatsOutOfRange": "Liczba miejsc musi wynosić od 1 do 9.",
+      "UnavailableReasonRequired": "Podaj powód niedostępności samochodu.",
+      "UnavailableReasonTooLong": "Powód niedostępności jest za długi.",
+      "UnknownCategory": "Wybierz istniejącą kategorię.",
+      "UnknownEquipment": "Co najmniej jedna pozycja wyposażenia nie istnieje.",
+      "UnknownMake": "Wybierz istniejącą markę.",
+      "UnknownModel": "Wybierz istniejący model.",
+      "UnsupportedPhotoType": "Zdjęcie musi być w formacie JPEG, PNG lub WebP."
+    },
+    "Catalog": {
+      "CarNotFound": "Nie znaleziono samochodu.",
+      "CategoryInUse": "Nie można usunąć kategorii, do której są przypisane samochody.",
+      "CategoryNameTaken": "Kategoria o tej nazwie już istnieje.",
+      "CategoryNotFound": "Nie znaleziono kategorii.",
+      "DailyRateRequired": "Podaj stawkę dobową.",
+      "InvalidDailyRate": "Stawka dobowa musi być większa od zera, najwyżej 10 000 zł, z dokładnością do groszy.",
+      "InvalidDateRange": "Data zwrotu musi być późniejsza niż data odbioru.",
+      "InvalidDrivetrain": "Nieprawidłowy rodzaj napędu.",
+      "InvalidFuelType": "Nieprawidłowy rodzaj paliwa.",
+      "InvalidPriceMax": "Cena maksymalna musi być większa od zera.",
+      "InvalidSeats": "Liczba miejsc musi być większa od zera.",
+      "InvalidTransmission": "Nieprawidłowa skrzynia biegów.",
+      "NameRequired": "Podaj nazwę kategorii.",
+      "NameTooLong": "Nazwa kategorii jest za długa."
+    }
+  }
+}

@@ -1,0 +1,81 @@
+.ds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+  max-width: calc(var(--layout-max-width) + 2 * var(--space-32));
+  margin-inline: auto;
+  padding: var(--space-32);
+}
+
+.ds__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.ds__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+}
+
+.ds__row--dark,
+.ds__dark-chip {
+  background: var(--color-bg-inverse);
+}
+
+.ds__dark-chip {
+  display: inline-flex;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+}
+
+.ds__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-12);
+}
+
+.ds__icon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-icon-default);
+  font: var(--font-caption-md);
+}
+
+.ds__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.ds__wide {
+  grid-column: 1 / -1;
+}
+
+.ds__filters {
+  max-width: 296px;
+}
+
+.ds__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.ds__grid--4 {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.ds__skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 480px;
+}
