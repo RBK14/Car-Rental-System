@@ -5,7 +5,13 @@
   "common": {
     "close": "Zamknij",
     "cancel": "Anuluj",
-    "confirm": "Zatwierdź"
+    "confirm": "Zatwierdź",
+    "back": "Wróć",
+    "save": "Zapisz",
+    "loading": "Wczytywanie…",
+    "perDay": "{{ price }} / doba",
+    "seatsCount": "{{ count }}-osobowy",
+    "requiredMark": "wymagane"
   },
   "enums": {
     "ReservationStatus": {
@@ -29,6 +35,21 @@
       "Customer": "Klient",
       "Staff": "Pracownik",
       "Admin": "Administrator"
+    },
+    "Transmission": {
+      "Manual": "Manualna",
+      "Automatic": "Automatyczna"
+    },
+    "Drivetrain": {
+      "Fwd": "Przedni (FWD)",
+      "Rwd": "Tylny (RWD)",
+      "Awd": "4×4 (AWD)"
+    },
+    "FuelType": {
+      "Petrol": "Benzyna",
+      "Diesel": "Diesel",
+      "Hybrid": "Hybryda",
+      "Electric": "Elektryczny"
     }
   },
   "ui": {
@@ -113,6 +134,13 @@
       "title": "Nie udało się wczytać danych",
       "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
+    },
+    "rentalPeriod": {
+      "errors": {
+        "required": "Wybierz datę i godzinę odbioru oraz zwrotu.",
+        "order": "Zwrot musi nastąpić po odbiorze.",
+        "past": "Odbiór nie może być w przeszłości."
+      }
     }
   },
   "layout": {
@@ -192,16 +220,147 @@
   },
   "public": {
     "home": {
-      "title": "Strona główna"
+      "title": "Strona główna",
+      "eyebrow": "Wynajem samochodów we Wrocławiu",
+      "headline": "Wynajmij samochód w kilka minut",
+      "lead": "Wybierz termin, porównaj dostępne auta i zarezerwuj online. Płacisz za rozpoczęte doby, bez ukrytych opłat.",
+      "popular": {
+        "title": "Popularne samochody",
+        "subtitle": "Auta, które klienci wybierają najczęściej.",
+        "all": "Zobacz wszystkie",
+        "empty": "Wkrótce pokażemy tu polecane samochody."
+      },
+      "howItWorks": {
+        "title": "Jak to działa",
+        "subtitle": "Od wyboru terminu do odbioru kluczyków.",
+        "steps": {
+          "search": {
+            "title": "Wybierz termin",
+            "body": "Podaj datę odbioru i zwrotu. Pokażemy tylko auta wolne w tym czasie."
+          },
+          "book": {
+            "title": "Zarezerwuj i zapłać",
+            "body": "Potwierdź dane z konta, zaakceptuj regulamin i opłać rezerwację online."
+          },
+          "drive": {
+            "title": "Odbierz i jedź",
+            "body": "Odbierz samochód w naszym punkcie we Wrocławiu i zwróć go w tym samym miejscu."
+          }
+        }
+      }
     },
     "cars": {
-      "title": "Samochody"
+      "title": "Samochody",
+      "heading": "Dostępne samochody",
+      "subtitle": "Auta wolne w wybranym terminie. Cena obejmuje wszystkie rozpoczęte doby.",
+      "results": "Znalezione samochody: {{ count }}",
+      "period": "{{ from }} – {{ to }}",
+      "sortLabel": "Sortuj",
+      "sort": {
+        "price": "Cena: od najniższej",
+        "-price": "Cena: od najwyższej",
+        "make": "Marka: A–Z",
+        "model": "Model: A–Z",
+        "-seats": "Liczba miejsc: od największej"
+      },
+      "filters": {
+        "category": "Kategoria",
+        "make": "Marka",
+        "price": "Cena za dobę",
+        "transmission": "Skrzynia biegów",
+        "seats": "Liczba miejsc",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo",
+        "any": "Dowolna",
+        "anyMake": "Wszystkie marki",
+        "anySeats": "Dowolna",
+        "seatsAtLeast": "co najmniej {{ count }}"
+      },
+      "totalFor": "{{ days }} × doba, razem {{ total }}",
+      "noPeriod": {
+        "title": "Wybierz termin wynajmu",
+        "description": "Podaj datę i godzinę odbioru oraz zwrotu, a pokażemy samochody wolne w tym czasie."
+      },
+      "empty": {
+        "title": "Brak dostępnych samochodów w tym terminie",
+        "description": "Zmień termin albo wyczyść filtry, żeby zobaczyć więcej aut.",
+        "clear": "Wyczyść filtry"
+      }
     },
     "carDetails": {
-      "title": "Szczegóły samochodu"
+      "title": "Szczegóły samochodu",
+      "breadcrumb": "Samochody",
+      "specs": {
+        "seats": "Miejsca",
+        "transmission": "Skrzynia",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo"
+      },
+      "equipment": "Wyposażenie",
+      "noEquipment": "Ten samochód nie ma dodatkowego wyposażenia.",
+      "conditions": {
+        "title": "Warunki wynajmu",
+        "place": "Odbiór i zwrot w jednym punkcie: Wrocław, ul. Żmigrodzka 75A.",
+        "days": "Płacisz za każdą rozpoczętą dobę liczoną od godziny odbioru.",
+        "similar": "Gwarantujemy kategorię i skrzynię biegów; samochód może zostać zamieniony na podobny."
+      },
+      "rate": "Stawka za dobę",
+      "days": "Liczba dób",
+      "daysValue": "× {{ count }}",
+      "total": "Do zapłaty",
+      "orSimilar": "{{ name }} lub podobny",
+      "book": "Zarezerwuj",
+      "unavailable": {
+        "title": "Samochód jest zajęty w tym terminie",
+        "body": "Wybierz inny termin albo zobacz inne auta wolne w tym czasie.",
+        "link": "Pokaż dostępne samochody"
+      },
+      "noPeriod": {
+        "title": "Wybierz termin, żeby zobaczyć cenę",
+        "description": "Cena zależy od liczby rozpoczętych dób wynajmu."
+      },
+      "notFound": {
+        "title": "Nie znaleziono samochodu",
+        "description": "Ten samochód nie jest już dostępny w ofercie.",
+        "back": "Wróć do listy samochodów"
+      }
     },
     "terms": {
-      "title": "Regulamin"
+      "title": "Regulamin",
+      "heading": "Regulamin wypożyczalni",
+      "subtitle": "Najważniejsze zasady rezerwacji, płatności i zwrotu samochodu.",
+      "sections": {
+        "booking": {
+          "title": "Rezerwacja",
+          "body": "Rezerwacji dokonuje zalogowany klient na wybrany termin odbioru i zwrotu. Rezerwujesz konkretny samochód, ale gwarantujemy jego kategorię i rodzaj skrzyni biegów: w razie potrzeby wypożyczalnia może przydzielić podobny samochód tej samej kategorii z taką samą skrzynią."
+        },
+        "price": {
+          "title": "Cena",
+          "body": "Cena to stawka dobowa kategorii pomnożona przez liczbę rozpoczętych dób wynajmu. Stawka zapisana w rezerwacji nie zmienia się, nawet gdy cennik zostanie później zmieniony."
+        },
+        "payment": {
+          "title": "Płatność",
+          "body": "Rezerwacja czeka na płatność i zostaje potwierdzona po jej opłaceniu. Płatność w systemie jest testowa: środki nie są pobierane."
+        },
+        "cancellation": {
+          "title": "Anulowanie",
+          "body": "Rezerwację można anulować bez opłat do chwili wydania samochodu. Płatność testowa nie jest zwracana."
+        },
+        "return": {
+          "title": "Zwrot i opóźnienia",
+          "body": "Samochód zwracasz w tym samym punkcie. Przy zwrocie po terminie wypożyczalnia może wydłużyć wynajem i naliczyć karę, którą należy dopłacić."
+        }
+      }
+    },
+    "search": {
+      "pickupDate": "Data odbioru",
+      "pickupTime": "Godzina odbioru",
+      "returnDate": "Data zwrotu",
+      "returnTime": "Godzina zwrotu",
+      "place": "Miejsce odbioru i zwrotu",
+      "address": "Wrocław, ul. Żmigrodzka 75A",
+      "submit": "Szukaj",
+      "update": "Zmień termin"
     }
   },
   "booking": {
@@ -214,10 +373,27 @@
   },
   "account": {
     "login": {
-      "title": "Logowanie"
+      "title": "Logowanie",
+      "heading": "Zaloguj się",
+      "subtitle": "Zaloguj się, żeby zarezerwować samochód i śledzić swoje rezerwacje.",
+      "submit": "Zaloguj się",
+      "noAccount": "Nie masz konta?",
+      "toRegister": "Zarejestruj się"
     },
     "register": {
-      "title": "Rejestracja"
+      "title": "Rejestracja",
+      "heading": "Załóż konto",
+      "subtitle": "Konto pozwala rezerwować samochody i opłacać rezerwacje online.",
+      "passwordHint": "Co najmniej 8 znaków: wielka i mała litera, cyfra i znak specjalny.",
+      "terms": "Akceptuję",
+      "termsLink": "regulamin wypożyczalni",
+      "submit": "Załóż konto",
+      "hasAccount": "Masz już konto?",
+      "toLogin": "Zaloguj się",
+      "errors": {
+        "passwordMismatch": "Hasła się różnią.",
+        "termsRequired": "Zaakceptuj regulamin, żeby założyć konto."
+      }
     },
     "profile": {
       "title": "Moje konto"
@@ -227,6 +403,14 @@
     },
     "reservationDetails": {
       "title": "Szczegóły rezerwacji"
+    },
+    "fields": {
+      "email": "Adres e-mail",
+      "password": "Hasło",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "phoneNumber": "Telefon",
+      "confirmPassword": "Powtórz hasło"
     }
   },
   "staff": {

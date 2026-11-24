@@ -1,0 +1,157 @@
+<div class="container page">
+  <app-page-header
+    [title]="'public.cars.heading' | transloco"
+    [subtitle]="'public.cars.subtitle' | transloco"
+  />
+
+  <app-period-search
+    [period]="period()"
+    [serverError]="periodError()"
+    [showPlace]="false"
+    [submitLabel]="'public.search.update' | transloco"
+    (searched)="searchPeriod($event)"
+  />
+
+  @if (!period()) {
+    <app-empty-state
+      icon="calendar"
+      [title]="'public.cars.noPeriod.title' | transloco"
+      [description]="'public.cars.noPeriod.description' | transloco"
+    />
+  } @else {
+    <div class="layout">
+      <form class="filters" [formGroup]="form" (ngSubmit)="applyFilters()">
+        <app-filters-panel (cleared)="clearFilters()">
+          @let options = filters.value();
+          <app-form-field [label]="'public.cars.filters.category' | transloco">
+            <select appInput formControlName="categoryId">
+              <option value="">{{ 'public.cars.filters.any' | transloco }}</option>
+              @for (category of options?.categories ?? []; track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'public.cars.filters.make' | transloco">
+            <select appInput formControlName="makeId">
+              <option value="">{{ 'public.cars.filters.anyMake' | transloco }}</option>
+              @for (make of options?.makes ?? []; track make.id) {
+                <option [value]="make.id">{{ make.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          @if (options && options.maxDailyRate > options.minDailyRate) {
+            <app-range-slider
+              formControlName="price"
+              [label]="'public.cars.filters.price' | transloco"
+              [min]="options.minDailyRate"
+              [max]="options.maxDailyRate"
+              [step]="10"
+            />
+          }
+          <app-form-field [label]="'public.cars.filters.transmission' | transloco">
+            <select appInput formControlName="transmission">
+              <option value="">{{ 'public.cars.filters.any' | transloco }}</option>
+              @for (value of options?.transmissions ?? []; track value) {
+                <option [value]="value">{{ 'enums.Transmission.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'public.cars.filters.seats' | transloco">
+            <select appInput formControlName="seats">
+              <option value="">{{ 'public.cars.filters.anySeats' | transloco }}</option>
+              @for (count of seats; track count) {
+                <option [value]="count">
+                  {{ 'public.cars.filters.seatsAtLeast' | transloco: { count } }}
+                </option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'public.cars.filters.drivetrain' | transloco">
+            <select appInput formControlName="drivetrain">
+              <option value="">{{ 'public.cars.filters.any' | transloco }}</option>
+              @for (value of options?.drivetrains ?? []; track value) {
+                <option [value]="value">{{ 'enums.Drivetrain.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'public.cars.filters.fuelType' | transloco">
+            <select appInput formControlName="fuelType">
+              <option value="">{{ 'public.cars.filters.any' | transloco }}</option>
+              @for (value of options?.fuelTypes ?? []; track value) {
+                <option [value]="value">{{ 'enums.FuelType.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+        </app-filters-panel>
+      </form>
+
+      <section class="results" [attr.aria-busy]="results.isLoading() || null">
+        <div class="toolbar">
+          <p class="toolbar__count" role="status">
+            @if (results.value(); as page) {
+              {{ 'public.cars.results' | transloco: { count: page.totalCount } }}
+            }
+          </p>
+          @if (periodLabel(); as label) {
+            <app-badge tone="neutral" [dot]="false">
+              <app-icon name="calendar" [size]="14" />
+              {{ label }}
+            </app-badge>
+          }
+          <app-form-field class="toolbar__sort" [label]="'public.cars.sortLabel' | transloco">
+            <select appInput [formControl]="sortControl" (change)="changeSort()">
+              @for (sort of sorts; track sort) {
+                <option [value]="sort">{{ 'public.cars.sort.' + sort | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+
+        @if (failed()) {
+          <app-error-state (retry)="results.reload()" />
+        } @else if (results.value(); as page) {
+          @if (page.items.length) {
+            <ul class="grid" role="list">
+              @for (car of page.items; track car.id) {
+                <li>
+                  <app-car-card
+                    [name]="car.name"
+                    [category]="car.category"
+                    [specs]="car | carSpecs"
+                    [price]="car.dailyRate"
+                    [priceNote]="priceNote(car)"
+                    [photoUrl]="car.photoUrl"
+                    [link]="['/samochody', car.id]"
+                    [queryParams]="periodParams()"
+                  />
+                </li>
+              }
+            </ul>
+            <app-pagination
+              [page]="page.page"
+              [pageSize]="page.pageSize"
+              [totalCount]="page.totalCount"
+              (pageChange)="changePage($event)"
+            />
+          } @else {
+            <app-empty-state
+              icon="car"
+              [title]="'public.cars.empty.title' | transloco"
+              [description]="'public.cars.empty.description' | transloco"
+            >
+              <button app-button variant="secondary" type="button" (click)="clearFilters()">
+                {{ 'public.cars.empty.clear' | transloco }}
+              </button>
+            </app-empty-state>
+          }
+        } @else if (results.isLoading()) {
+          <div class="grid">
+            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+              <app-skeleton height="400px" />
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>
