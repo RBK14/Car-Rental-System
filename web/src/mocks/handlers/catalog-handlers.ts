@@ -1,6 +1,7 @@
-import type { CatalogCarDetails, CatalogFiltersResponse } from '@api/draft/model';
+import type { CatalogFiltersResponse } from '@api/draft/model';
+import type { CatalogCarDetailsResponse } from '@api/generated/model';
 import { HttpResponse } from 'msw';
-import { toCatalogCarItem } from '../db/mappers';
+import { toCatalogCarResponse, toFeaturedCarResponse } from '../db/mappers';
 import { mockDb } from '../db/mock-db';
 import { mock, paginate, parseDate, problem, sortBy, validationProblem } from '../http/mock-http';
 import { quote } from '../rules/pricing';
@@ -15,8 +16,98 @@ export function periodOf(url: URL): { from: Date; to: Date } | null {
 
 const invalidDateRange = () => validationProblem({ to: 'Catalog.InvalidDateRange' });
 
-/** Public catalog (CRS-104, CRS-108): filters, featured cars, search, car details and price preview. */
+/** Validation of the search filters, with the backend's codes. */
+function invalidFilters(url: URL) {
+  const positive = (name: string) => {
+    const value = url.searchParams.get(name);
+    return value === null || Number(value) > 0;
+  };
+  const oneOf = (name: string, values: readonly string[]) => {
+    const value = url.searchParams.get(name);
+    return value === null || values.includes(value);
+  };
+  if (!positive('priceMax')) {
+    return validationProblem({ priceMax: 'Catalog.InvalidPriceMax' });
+  }
+  if (!positive('seats')) {
+    return validationProblem({ seats: 'Catalog.InvalidSeats' });
+  }
+  if (!oneOf('transmission', ['Manual', 'Automatic'])) {
+    return validationProblem({ transmission: 'Catalog.InvalidTransmission' });
+  }
+  if (!oneOf('drivetrain', ['Fwd', 'Rwd', 'Awd'])) {
+    return validationProblem({ drivetrain: 'Catalog.InvalidDrivetrain' });
+  }
+  if (!oneOf('fuelType', ['Petrol', 'Diesel', 'Hybrid', 'Electric'])) {
+    return validationProblem({ fuelType: 'Catalog.InvalidFuelType' });
+  }
+  return null;
+}
+
+/** Car search and details, as in the backend (CRS-104). */
 export const catalogHandlers = [
+  mock('get', '/api/catalog/cars', ({ request }) => {
+    const db = mockDb();
+    const url = new URL(request.url);
+    const period = periodOf(url);
+    if (!period) {
+      return invalidDateRange();
+    }
+    const invalid = invalidFilters(url);
+    if (invalid) {
+      return invalid;
+    }
+
+    const now = new Date();
+    const param = (name: string) => url.searchParams.get(name);
+    const number = (name: string) => (param(name) === null ? null : Number(param(name)));
+
+    const items = db.cars
+      .filter((car) => isCarFree(car, db.reservations, period.from, period.to, now))
+      .map((car) => toCatalogCarResponse(db, car, period))
+      .filter((car) => number('categoryId') === null || car.categoryId === number('categoryId'))
+      .filter((car) => number('makeId') === null || car.makeId === number('makeId'))
+      .filter((car) => !param('transmission') || car.transmission === param('transmission'))
+      .filter((car) => !param('drivetrain') || car.drivetrain === param('drivetrain'))
+      .filter((car) => !param('fuelType') || car.fuelType === param('fuelType'))
+      .filter((car) => car.seats >= (number('seats') ?? 0))
+      .filter((car) => car.dailyRate <= (number('priceMax') ?? Infinity));
+
+    const sorted = sortBy(
+      items,
+      param('sort'),
+      {
+        price: (car) => car.dailyRate,
+        make: (car) => car.make,
+        model: (car) => car.model,
+        seats: (car) => car.seats,
+      },
+      'price',
+    );
+    return HttpResponse.json(paginate(sorted, url));
+  }),
+
+  mock('get', '/api/catalog/cars/:id', ({ request, params }) => {
+    const db = mockDb();
+    const period = periodOf(new URL(request.url));
+    if (!period) {
+      return invalidDateRange();
+    }
+    const car = db.cars.find((item) => item.id === Number(params['id']));
+    if (!car || car.status === 'Retired') {
+      return problem(404, 'Catalog.CarNotFound');
+    }
+
+    const body: CatalogCarDetailsResponse = {
+      car: toCatalogCarResponse(db, car, period),
+      available: isCarFree(car, db.reservations, period.from, period.to, new Date()),
+    };
+    return HttpResponse.json(body);
+  }),
+];
+
+/** What CRS-108 adds to the catalog: search filters, featured cars and the price preview. */
+export const catalogExtrasHandlers = [
   mock('get', '/api/catalog/filters', () => {
     const db = mockDb();
     const rates = db.categories.map((category) => category.dailyRate);
@@ -38,66 +129,8 @@ export const catalogHandlers = [
     return HttpResponse.json(
       db.cars
         .filter((car) => featured.includes(car.registrationNumber))
-        .map((car) => toCatalogCarItem(db, car, null)),
+        .map((car) => toFeaturedCarResponse(db, car)),
     );
-  }),
-
-  mock('get', '/api/catalog/cars', ({ request }) => {
-    const db = mockDb();
-    const url = new URL(request.url);
-    const period = periodOf(url);
-    if (!period) {
-      return invalidDateRange();
-    }
-
-    const now = new Date();
-    const categories = url.searchParams.getAll('category').map(Number);
-    const makes = url.searchParams.getAll('make').map(Number);
-    const transmission = url.searchParams.get('transmission');
-    const drivetrain = url.searchParams.get('drivetrain');
-    const fuelType = url.searchParams.get('fuelType');
-    const seats = Number(url.searchParams.get('seats') ?? 0);
-    const priceMax = Number(url.searchParams.get('priceMax') ?? Infinity);
-
-    const items = db.cars
-      .filter((car) => isCarFree(car, db.reservations, period.from, period.to, now))
-      .filter((car) => {
-        const makeId = db.models.find((model) => model.id === car.modelId)!.makeId;
-        return makes.length === 0 || makes.includes(makeId);
-      })
-      .map((car) => toCatalogCarItem(db, car, period))
-      .filter((car) => categories.length === 0 || categories.includes(car.categoryId))
-      .filter((car) => !transmission || car.transmission === transmission)
-      .filter((car) => !drivetrain || car.drivetrain === drivetrain)
-      .filter((car) => !fuelType || car.fuelType === fuelType)
-      .filter((car) => car.seats >= seats && car.dailyRate <= priceMax);
-
-    const sorted = sortBy(
-      items,
-      url.searchParams.get('sort'),
-      { price: (car) => car.dailyRate, name: (car) => `${car.make} ${car.model}` },
-      'price,name',
-    );
-    return HttpResponse.json(paginate(sorted, url));
-  }),
-
-  mock('get', '/api/catalog/cars/:id', ({ request, params }) => {
-    const db = mockDb();
-    const car = db.cars.find((item) => item.id === Number(params['id']));
-    if (!car || car.status === 'Retired') {
-      return problem(404, 'Fleet.CarNotFound');
-    }
-    const period = periodOf(new URL(request.url));
-    if (!period) {
-      return invalidDateRange();
-    }
-
-    const body: CatalogCarDetails = {
-      ...toCatalogCarItem(db, car, period),
-      equipment: car.equipmentIds.map((id) => db.equipment.find((item) => item.id === id)!.name),
-      available: isCarFree(car, db.reservations, period.from, period.to, new Date()),
-    };
-    return HttpResponse.json(body);
   }),
 
   mock('get', '/api/catalog/price', ({ request }) => {

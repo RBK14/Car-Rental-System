@@ -5,14 +5,10 @@
  * OpenAPI spec version: 0.3.0
  */
 import type {
-  CatalogCarDetails,
-  CatalogCarItem,
   CatalogFiltersResponse,
-  GetCatalogCarParams,
+  FeaturedCarResponse,
   GetPricePreviewParams,
-  PagedResultOfCatalogCarItem,
-  Quote,
-  SearchCatalogCarsParams
+  Quote
 } from '../model';
 
 import {
@@ -191,52 +187,10 @@ export function getCatalogFiltersResource(options?: OrvalHttpResourceOptions<Cat
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
-export function getFeaturedCarsResource(options: OrvalHttpResourceOptions<CatalogCarItem[], unknown> & { defaultValue: NoInfer<CatalogCarItem[]> }): HttpResourceRef<CatalogCarItem[]>;
-export function getFeaturedCarsResource(options?: OrvalHttpResourceOptions<CatalogCarItem[], unknown>): HttpResourceRef<CatalogCarItem[] | undefined>;
-export function getFeaturedCarsResource(options?: OrvalHttpResourceOptions<CatalogCarItem[], unknown>): HttpResourceRef<CatalogCarItem[] | undefined> {
-  return httpResource<CatalogCarItem[]>(() => applyOrvalRequestExtension(`/api/catalog/featured`, options), options);
-}
-
-/**
- * @remarks httpResource is available in Angular 19.2 and later.
- */
-export function searchCatalogCarsResource(params: Signal<SearchCatalogCarsParams | undefined>,
-  options: OrvalHttpResourceOptions<PagedResultOfCatalogCarItem, unknown> & { defaultValue: NoInfer<PagedResultOfCatalogCarItem> }): HttpResourceRef<PagedResultOfCatalogCarItem>;
-export function searchCatalogCarsResource(params: Signal<SearchCatalogCarsParams | undefined>,
-  options?: OrvalHttpResourceOptions<PagedResultOfCatalogCarItem, unknown>): HttpResourceRef<PagedResultOfCatalogCarItem | undefined>;
-export function searchCatalogCarsResource(params: Signal<SearchCatalogCarsParams | undefined>,
-  options?: OrvalHttpResourceOptions<PagedResultOfCatalogCarItem, unknown>): HttpResourceRef<PagedResultOfCatalogCarItem | undefined> {
-  return httpResource<PagedResultOfCatalogCarItem>(() => {
-    if (params() === undefined) return undefined;
-    const request = ({
-      url: `/api/catalog/cars`,
-      params: filterParams(params?.() ?? {}, new Set<string>([]))
-    });
-    return applyOrvalRequestExtension(request, options);
-  }, options);
-}
-
-/**
- * @remarks httpResource is available in Angular 19.2 and later.
- */
-export function getCatalogCarResource(id: Signal<number | undefined>,
-    params: Signal<GetCatalogCarParams | undefined>,
-  options: OrvalHttpResourceOptions<CatalogCarDetails, unknown> & { defaultValue: NoInfer<CatalogCarDetails> }): HttpResourceRef<CatalogCarDetails>;
-export function getCatalogCarResource(id: Signal<number | undefined>,
-    params: Signal<GetCatalogCarParams | undefined>,
-  options?: OrvalHttpResourceOptions<CatalogCarDetails, unknown>): HttpResourceRef<CatalogCarDetails | undefined>;
-export function getCatalogCarResource(id: Signal<number | undefined>,
-    params: Signal<GetCatalogCarParams | undefined>,
-  options?: OrvalHttpResourceOptions<CatalogCarDetails, unknown>): HttpResourceRef<CatalogCarDetails | undefined> {
-  return httpResource<CatalogCarDetails>(() => {
-    if (id() === undefined) return undefined;
-    if (params() === undefined) return undefined;
-    const request = ({
-      url: `/api/catalog/cars/${id()}`,
-      params: filterParams(params?.() ?? {}, new Set<string>([]))
-    });
-    return applyOrvalRequestExtension(request, options);
-  }, options);
+export function getFeaturedCarsResource(options: OrvalHttpResourceOptions<FeaturedCarResponse[], unknown> & { defaultValue: NoInfer<FeaturedCarResponse[]> }): HttpResourceRef<FeaturedCarResponse[]>;
+export function getFeaturedCarsResource(options?: OrvalHttpResourceOptions<FeaturedCarResponse[], unknown>): HttpResourceRef<FeaturedCarResponse[] | undefined>;
+export function getFeaturedCarsResource(options?: OrvalHttpResourceOptions<FeaturedCarResponse[], unknown>): HttpResourceRef<FeaturedCarResponse[] | undefined> {
+  return httpResource<FeaturedCarResponse[]>(() => applyOrvalRequestExtension(`/api/catalog/featured`, options), options);
 }
 
 /**
@@ -259,9 +213,7 @@ export function getPricePreviewResource(params: Signal<GetPricePreviewParams | u
 }
 
 export type GetCatalogFiltersResourceResult = NonNullable<CatalogFiltersResponse>
-export type GetFeaturedCarsResourceResult = NonNullable<CatalogCarItem[]>
-export type SearchCatalogCarsResourceResult = NonNullable<PagedResultOfCatalogCarItem>
-export type GetCatalogCarResourceResult = NonNullable<CatalogCarDetails>
+export type GetFeaturedCarsResourceResult = NonNullable<FeaturedCarResponse[]>
 export type GetPricePreviewResourceResult = NonNullable<Quote>
 
 /**

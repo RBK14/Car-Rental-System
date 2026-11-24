@@ -23,14 +23,10 @@ import type {
 } from 'rxjs';
 
 import type {
-  CatalogCarDetails,
-  CatalogCarItem,
   CatalogFiltersResponse,
-  GetCatalogCarParams,
+  FeaturedCarResponse,
   GetPricePreviewParams,
-  PagedResultOfCatalogCarItem,
-  Quote,
-  SearchCatalogCarsParams
+  Quote
 } from '../model';
 
 import type {
@@ -191,12 +187,13 @@ export class CatalogService {
     );
   }
 /**
+ * Assumption - the car fields of CatalogCarResponse (CRS-104) without the price of a period, which the featured list does not have.
  * @summary Featured cars for the home page, without a rental period.
  */
- getFeaturedCars<TData = CatalogCarItem[]>( options?: HttpClientBodyOptions): Observable<TData>;
- getFeaturedCars<TData = CatalogCarItem[]>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- getFeaturedCars<TData = CatalogCarItem[]>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
-  getFeaturedCars<TData = CatalogCarItem[]>(
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientBodyOptions): Observable<TData>;
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getFeaturedCars<TData = FeaturedCarResponse[]>(
      options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
       return this.http.get<TData>(
@@ -221,82 +218,6 @@ export class CatalogService {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'body',
       }
-    );
-  }
-/**
- * Available cars without an active reservation overlapping the period and without an ongoing late return. Assumption - sort fields price and name. Error codes: Validation.Failed (Catalog.InvalidDateRange, Paging.*).
- * @summary Cars available in [from, to) with the price of the rental (RB-01, RB-03, RB-04, RB-06).
- */
- searchCatalogCars<TData = PagedResultOfCatalogCarItem>(params: SearchCatalogCarsParams, options?: HttpClientBodyOptions): Observable<TData>;
- searchCatalogCars<TData = PagedResultOfCatalogCarItem>(params: SearchCatalogCarsParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- searchCatalogCars<TData = PagedResultOfCatalogCarItem>(params: SearchCatalogCarsParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
-  searchCatalogCars<TData = PagedResultOfCatalogCarItem>(
-    params: SearchCatalogCarsParams, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({...params, ...options?.params}, new Set<string>([]));
-
-    if (options?.observe === 'events') {
-      return this.http.get<TData>(
-      `/api/catalog/cars`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'events',
-        params: filteredParams,}
-    );
-    }
-
-    if (options?.observe === 'response') {
-      return this.http.get<TData>(
-      `/api/catalog/cars`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'response',
-        params: filteredParams,}
-    );
-    }
-
-    return this.http.get<TData>(
-      `/api/catalog/cars`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'body',
-        params: filteredParams,}
-    );
-  }
-/**
- * Error codes: Validation.Failed (Catalog.InvalidDateRange), Fleet.CarNotFound.
- * @summary Car details with its availability and price in [from, to).
- */
- getCatalogCar<TData = CatalogCarDetails>(id: number,
-    params: GetCatalogCarParams, options?: HttpClientBodyOptions): Observable<TData>;
- getCatalogCar<TData = CatalogCarDetails>(id: number,
-    params: GetCatalogCarParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- getCatalogCar<TData = CatalogCarDetails>(id: number,
-    params: GetCatalogCarParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
-  getCatalogCar<TData = CatalogCarDetails>(
-    id: number,
-    params: GetCatalogCarParams, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
-    const filteredParams = filterParams({...params, ...options?.params}, new Set<string>([]));
-
-    if (options?.observe === 'events') {
-      return this.http.get<TData>(
-      `/api/catalog/cars/${id}`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'events',
-        params: filteredParams,}
-    );
-    }
-
-    if (options?.observe === 'response') {
-      return this.http.get<TData>(
-      `/api/catalog/cars/${id}`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'response',
-        params: filteredParams,}
-    );
-    }
-
-    return this.http.get<TData>(
-      `/api/catalog/cars/${id}`,{
-    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'body',
-        params: filteredParams,}
     );
   }
 /**
@@ -338,7 +259,5 @@ export class CatalogService {
 };
 
 export type GetCatalogFiltersClientResult = NonNullable<CatalogFiltersResponse>
-export type GetFeaturedCarsClientResult = NonNullable<CatalogCarItem[]>
-export type SearchCatalogCarsClientResult = NonNullable<PagedResultOfCatalogCarItem>
-export type GetCatalogCarClientResult = NonNullable<CatalogCarDetails>
+export type GetFeaturedCarsClientResult = NonNullable<FeaturedCarResponse[]>
 export type GetPricePreviewClientResult = NonNullable<Quote>

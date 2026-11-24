@@ -479,12 +479,18 @@
       "UnsupportedPhotoType": "Zdjęcie musi być w formacie JPEG, PNG lub WebP."
     },
     "Catalog": {
+      "CarNotFound": "Nie znaleziono samochodu.",
       "CategoryInUse": "Nie można usunąć kategorii, do której są przypisane samochody.",
       "CategoryNameTaken": "Kategoria o tej nazwie już istnieje.",
       "CategoryNotFound": "Nie znaleziono kategorii.",
       "DailyRateRequired": "Podaj stawkę dobową.",
       "InvalidDailyRate": "Stawka dobowa musi być większa od zera, najwyżej 10 000 zł, z dokładnością do groszy.",
       "InvalidDateRange": "Data zwrotu musi być późniejsza niż data odbioru.",
+      "InvalidDrivetrain": "Nieprawidłowy rodzaj napędu.",
+      "InvalidFuelType": "Nieprawidłowy rodzaj paliwa.",
+      "InvalidPriceMax": "Cena maksymalna musi być większa od zera.",
+      "InvalidSeats": "Liczba miejsc musi być większa od zera.",
+      "InvalidTransmission": "Nieprawidłowa skrzynia biegów.",
       "NameRequired": "Podaj nazwę kategorii.",
       "NameTooLong": "Nazwa kategorii jest za długa."
     }

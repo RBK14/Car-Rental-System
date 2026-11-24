@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'msw';
 import { accountExtrasHandlers, authHandlers } from './handlers/auth-handlers';
-import { catalogHandlers } from './handlers/catalog-handlers';
+import { catalogExtrasHandlers, catalogHandlers } from './handlers/catalog-handlers';
 import { categoriesHandlers } from './handlers/categories-handlers';
 import { dictionariesHandlers } from './handlers/dictionaries-handlers';
 import { fleetExtrasHandlers, fleetHandlers } from './handlers/fleet-handlers';
@@ -22,7 +22,8 @@ import { setAuthMocked } from './http/session';
 export const mockDomains = {
   auth: { mockedByDefault: false, handlers: authHandlers },
   accountExtras: { mockedByDefault: true, handlers: accountExtrasHandlers },
-  catalog: { mockedByDefault: true, handlers: catalogHandlers },
+  catalogExtras: { mockedByDefault: true, handlers: catalogExtrasHandlers },
+  catalog: { mockedByDefault: false, handlers: catalogHandlers },
   reservationExtras: { mockedByDefault: true, handlers: reservationExtrasHandlers },
   reservations: { mockedByDefault: false, handlers: reservationsHandlers },
   staffSearch: { mockedByDefault: true, handlers: staffSearchHandlers },

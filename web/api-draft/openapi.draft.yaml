@@ -3,7 +3,7 @@
 # The frontend is built against it (generated client in src/app/api/draft, MSW mocks in src/mocks) until the backend
 # implements an endpoint; then the endpoint is removed from this file (procedure: .plan/README.md).
 #
-# Source of truth: the open backend tasks on the Scrum board in Notion (CRS-104, CRS-108, CRS-111 to CRS-113), the business
+# Source of truth: the open backend tasks on the Scrum board in Notion (CRS-108, CRS-111 to CRS-113), the business
 # rules RB-01 to RB-31 and "Architektura i decyzje techniczne". Paths, parameters and error codes follow them; where a
 # task leaves a detail open, the description says "Assumption" and the backend may change it.
 # Conventions of the existing API: route groups /api/auth, /api/catalog (public), /api/reservations (customer),
@@ -73,7 +73,7 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
 
-  # --- Catalog (CRS-104, CRS-108) --------------------------------------------------------------------------------
+  # --- Catalog (CRS-108) --------------------------------------------------------------------------------
 
   /api/catalog/filters:
     get:
@@ -99,76 +99,8 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/CatalogCarItem' }
-
-  /api/catalog/cars:
-    get:
-      tags: [Catalog]
-      operationId: SearchCatalogCars
-      summary: Cars available in [from, to) with the price of the rental (RB-01, RB-03, RB-04, RB-06).
-      description: >-
-        Available cars without an active reservation overlapping the period and without an ongoing late return. Assumption - sort fields price and name. Error codes: Validation.Failed (Catalog.InvalidDateRange, Paging.*).
-      parameters:
-        - $ref: '#/components/parameters/From'
-        - $ref: '#/components/parameters/To'
-        - name: category
-          in: query
-          description: Category ids.
-          style: form
-          explode: true
-          schema: { type: array, items: { type: integer, format: int64 } }
-        - name: make
-          in: query
-          description: Make ids.
-          style: form
-          explode: true
-          schema: { type: array, items: { type: integer, format: int64 } }
-        - name: priceMax
-          in: query
-          description: Highest daily rate.
-          schema: { type: number, format: double }
-        - name: transmission
-          in: query
-          schema: { $ref: '#/components/schemas/Transmission' }
-        - name: seats
-          in: query
-          description: Assumption - minimum number of seats.
-          schema: { type: integer, format: int32 }
-        - name: drivetrain
-          in: query
-          schema: { $ref: '#/components/schemas/Drivetrain' }
-        - name: fuelType
-          in: query
-          schema: { $ref: '#/components/schemas/FuelType' }
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/Sort'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PagedResultOfCatalogCarItem' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-
-  /api/catalog/cars/{id}:
-    get:
-      tags: [Catalog]
-      operationId: GetCatalogCar
-      summary: Car details with its availability and price in [from, to).
-      description: 'Error codes: Validation.Failed (Catalog.InvalidDateRange), Fleet.CarNotFound.'
-      parameters:
-        - $ref: '#/components/parameters/Id'
-        - $ref: '#/components/parameters/From'
-        - $ref: '#/components/parameters/To'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CatalogCarDetails' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-        '404': { $ref: '#/components/responses/Problem' }
+                items: { $ref: '#/components/schemas/FeaturedCarResponse' }
+      description: Assumption - the car fields of CatalogCarResponse (CRS-104) without the price of a period, which the featured list does not have.
 
   /api/catalog/price:
     get:
@@ -200,8 +132,7 @@ paths:
       operationId: GetMyReservationCounts
       summary: Numbers for the tabs Active, History and Cancelled (CRS-112).
       description: >-
-        CRS-112 also adds a status group filter to GET /api/reservations/mine and the car and history to
-        GET /api/reservations/{id} (existing endpoints, so they are not repeated here).
+        CRS-112 also adds a status group filter to GET /api/reservations/mine and the car and history to GET /api/reservations/{id} (existing endpoints, so they are not repeated here).
       security: [{ cookie: [] }]
       responses:
         '200':
@@ -218,8 +149,7 @@ paths:
       operationId: SearchStaff
       summary: Global search of the panel - reservations, customers and cars, a few of each.
       description: >-
-        Open - no backend task covers it any more (it was CRS-114). The result items have the shapes of the
-        backend's lists, so the views can reuse their mappers.
+        Open - no backend task covers it any more (it was CRS-114). The result items have the shapes of the backend's lists, so the views can reuse their mappers.
       security: [{ cookie: [] }]
       parameters:
         - name: q
@@ -262,18 +192,6 @@ components:
       in: path
       required: true
       schema: { type: integer, format: int64 }
-    Page:
-      name: page
-      in: query
-      schema: { type: integer, format: int32, default: 1 }
-    PageSize:
-      name: pageSize
-      in: query
-      schema: { type: integer, format: int32, default: 20 }
-    Sort:
-      name: sort
-      in: query
-      schema: { type: string }
     From:
       name: from
       in: query
@@ -407,63 +325,6 @@ components:
         fuelTypes: { type: array, items: { $ref: '#/components/schemas/FuelType' } }
         minDailyRate: { type: number, format: double }
         maxDailyRate: { type: number, format: double }
-
-    CatalogCarItem:
-      type: object
-      required:
-        [
-          id,
-          make,
-          model,
-          categoryId,
-          categoryName,
-          transmission,
-          drivetrain,
-          fuelType,
-          seats,
-          photoUrl,
-          dailyRate,
-          quote,
-        ]
-      properties:
-        id: { type: integer, format: int64 }
-        make: { type: string }
-        model: { type: string }
-        categoryId: { type: integer, format: int64 }
-        categoryName: { type: string }
-        transmission: { $ref: '#/components/schemas/Transmission' }
-        drivetrain: { $ref: '#/components/schemas/Drivetrain' }
-        fuelType: { $ref: '#/components/schemas/FuelType' }
-        seats: { type: integer, format: int32 }
-        photoUrl:
-          type: [string, 'null']
-          description: URL under /media.
-        dailyRate: { type: number, format: double }
-        quote:
-          description: Price for the searched period; null without a period (featured cars).
-          oneOf:
-            - $ref: '#/components/schemas/Quote'
-            - type: 'null'
-
-    CatalogCarDetails:
-      allOf:
-        - $ref: '#/components/schemas/CatalogCarItem'
-        - type: object
-          required: [equipment, available]
-          properties:
-            equipment: { type: array, items: { type: string } }
-            available:
-              type: boolean
-              description: Whether the car is free in the period.
-
-    PagedResultOfCatalogCarItem:
-      type: object
-      required: [items, page, pageSize, totalCount]
-      properties:
-        items: { type: array, items: { $ref: '#/components/schemas/CatalogCarItem' } }
-        page: { type: integer, format: int32 }
-        pageSize: { type: integer, format: int32 }
-        totalCount: { type: integer, format: int32 }
 
     ReservationGroupCounts:
       type: object
@@ -602,8 +463,7 @@ components:
     FleetSummary:
       type: object
       description: >-
-        Assumption - the same tiles as `fleet` of GET /api/staff/dashboard (StaffDashboardFleet), so the backend can
-        reuse one query (CRS-111).
+        Assumption - the same tiles as `fleet` of GET /api/staff/dashboard (StaffDashboardFleet), so the backend can reuse one query (CRS-111).
       required: [total, available, reserved, rented, lateReturn, unavailable, inService]
       properties:
         total: { type: integer, format: int32 }
@@ -616,3 +476,70 @@ components:
           type: integer
           format: int32
           description: Unavailable cars with the reason "Service" (a part of unavailable).
+    FeaturedCarResponse:
+      type: object
+      required:
+        - id
+        - makeId
+        - make
+        - modelId
+        - model
+        - categoryId
+        - category
+        - transmission
+        - drivetrain
+        - fuelType
+        - seats
+        - photoUrl
+        - equipment
+        - dailyRate
+      properties:
+        id:
+          type: integer
+          format: int64
+        makeId:
+          type: integer
+          format: int64
+        make:
+          type: string
+        modelId:
+          type: integer
+          format: int64
+        model:
+          type: string
+        categoryId:
+          type: integer
+          format: int64
+        category:
+          type: string
+        transmission:
+          $ref: '#/components/schemas/Transmission'
+        drivetrain:
+          $ref: '#/components/schemas/Drivetrain'
+        fuelType:
+          $ref: '#/components/schemas/FuelType'
+        seats:
+          type: integer
+          format: int32
+        photoUrl:
+          type:
+            - string
+            - 'null'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogCarEquipmentResponse'
+        dailyRate:
+          type: number
+          format: double
+    CatalogCarEquipmentResponse:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string

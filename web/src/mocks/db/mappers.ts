@@ -1,6 +1,7 @@
-import type { CatalogCarItem } from '@api/draft/model';
+import type { FeaturedCarResponse } from '@api/draft/model';
 import type {
   CarResponse,
+  CatalogCarResponse,
   CarUpcomingReservationItem,
   CategoryResponse,
   ReplacementCarItem,
@@ -37,26 +38,38 @@ function iso(date: Date | null): string | null {
   return date?.toISOString() ?? null;
 }
 
-export function toCatalogCarItem(
-  db: MockDb,
-  car: CarRecord,
-  period: { from: Date; to: Date } | null,
-): CatalogCarItem {
+/** A car of the public catalogue without the price of a period (featured cars, CRS-108). */
+export function toFeaturedCarResponse(db: MockDb, car: CarRecord): FeaturedCarResponse {
   const { make, model, category } = carNames(db, car);
   return {
     id: car.id,
+    makeId: make.id,
     make: make.name,
+    modelId: model.id,
     model: model.name,
     categoryId: category.id,
-    categoryName: category.name,
+    category: category.name,
     transmission: car.transmission,
     drivetrain: car.drivetrain,
     fuelType: car.fuelType,
     seats: car.seats,
     photoUrl: car.photoUrl,
+    equipment: car.equipmentIds.map((id) => ({
+      id,
+      name: db.equipment.find((item) => item.id === id)!.name,
+    })),
     dailyRate: category.dailyRate,
-    quote: period ? quote(category.dailyRate, period.from, period.to) : null,
   };
+}
+
+/** A car of the search results with the price of the period (CRS-104). */
+export function toCatalogCarResponse(
+  db: MockDb,
+  car: CarRecord,
+  period: { from: Date; to: Date },
+): CatalogCarResponse {
+  const price = quote(carNames(db, car).category.dailyRate, period.from, period.to);
+  return { ...toFeaturedCarResponse(db, car), days: price.days, totalPrice: price.totalPrice };
 }
 
 export function toCustomer(user: UserRecord): StaffReservationCustomer {

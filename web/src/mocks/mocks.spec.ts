@@ -1,6 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { CatalogService } from '@api/draft/catalog/catalog.service';
+import { CatalogService as CatalogExtrasService } from '@api/draft/catalog/catalog.service';
+import { CatalogService } from '@api/generated/catalog/catalog.service';
 import { CategoriesService } from '@api/generated/categories/categories.service';
 import { ReservationsService } from '@api/generated/reservations/reservations.service';
 import { firstValueFrom, type Observable } from 'rxjs';
@@ -47,12 +48,14 @@ describe('API mocks', () => {
 
   it('lists only cars free in [from, to), with the price (RB-01, RB-03, RB-06)', async () => {
     const result = await call(
-      catalog.searchCatalogCars({ from: inDays(4), to: inDays(5), pageSize: 100 }),
+      catalog.searchCars({ from: inDays(4), to: inDays(5), pageSize: 100 }),
     );
 
     expect(result.items.some((car) => car.id === carId('WA 105AA'))).toBe(false);
     expect(result.items.some((car) => car.model === 'Touran')).toBe(false);
-    expect(result.items.every((car) => car.quote?.days === 1)).toBe(true);
+    expect(result.items.every((car) => car.days === 1 && car.totalPrice === car.dailyRate)).toBe(
+      true,
+    );
   });
 
   it('creates a reservation once per period and requires the terms (RB-04, RB-28)', async () => {
@@ -209,7 +212,11 @@ describe('API mocks', () => {
 
     const updated = await call(categories.changeCategoryDailyRate(suv.id, { dailyRate: 300 }));
     const preview = await call(
-      catalog.getPricePreview({ categoryId: suv.id, from: inDays(1), to: inDays(3) }),
+      TestBed.inject(CatalogExtrasService).getPricePreview({
+        categoryId: suv.id,
+        from: inDays(1),
+        to: inDays(3),
+      }),
     );
 
     expect(updated.dailyRate).toBe(300);

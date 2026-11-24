@@ -126,26 +126,27 @@ Gdy backend zmerguje endpoint:
 
 ## Status podpięcia API
 
-Stan na 23.11.2026. „Klient” to wygenerowany klient (`@api/generated` albo `@api/draft`), „Mock” to domena w
+Stan na 24.11.2026. „Klient” to wygenerowany klient (`@api/generated` albo `@api/draft`), „Mock” to domena w
 `src/mocks/handlers.ts` (`tak` – włączona domyślnie w dev, `testy` – tylko testy i praca bez backendu), „Ekrany” to
 widoki korzystające z prawdziwego API.
 
-| Domena                                 | Klient    | Mock  | Backend          | Ekrany |
-| -------------------------------------- | --------- | ----- | ---------------- | ------ |
-| Auth (logowanie, rejestracja, sesja)   | generated | testy | tak              | –      |
-| Profil, liczniki i odblokowanie kont   | draft     | tak   | CRS-113          | –      |
-| Użytkownicy (admin)                    | generated | –     | tak              | –      |
-| Klienci (staff)                        | generated | –     | tak              | –      |
-| Katalog publiczny                      | draft     | tak   | CRS-104, CRS-108 | –      |
-| Rezerwacje i płatność klienta          | generated | testy | tak              | –      |
-| Liczniki zakładek „Moje rezerwacje”    | draft     | tak   | CRS-112          | –      |
-| Rezerwacje pracownika, wydania, zwroty | generated | testy | tak              | –      |
-| Dashboard i konflikty                  | generated | testy | tak              | –      |
-| Wyszukiwanie w panelu                  | draft     | tak   | brak zadania     | –      |
-| Flota                                  | generated | testy | tak              | –      |
-| Kafelki floty                          | draft     | tak   | CRS-111          | –      |
-| Słowniki floty                         | generated | testy | tak              | –      |
-| Kategorie i cennik                     | generated | testy | tak              | –      |
+| Domena                                 | Klient    | Mock  | Backend      | Ekrany |
+| -------------------------------------- | --------- | ----- | ------------ | ------ |
+| Auth (logowanie, rejestracja, sesja)   | generated | testy | tak          | –      |
+| Profil, liczniki i odblokowanie kont   | draft     | tak   | CRS-113      | –      |
+| Użytkownicy (admin)                    | generated | –     | tak          | –      |
+| Klienci (staff)                        | generated | –     | tak          | –      |
+| Wyszukiwarka i szczegóły auta          | generated | testy | tak          | –      |
+| Filtry, polecane auta, podgląd ceny    | draft     | tak   | CRS-108      | –      |
+| Rezerwacje i płatność klienta          | generated | testy | tak          | –      |
+| Liczniki zakładek „Moje rezerwacje”    | draft     | tak   | CRS-112      | –      |
+| Rezerwacje pracownika, wydania, zwroty | generated | testy | tak          | –      |
+| Dashboard i konflikty                  | generated | testy | tak          | –      |
+| Wyszukiwanie w panelu                  | draft     | tak   | brak zadania | –      |
+| Flota                                  | generated | testy | tak          | –      |
+| Kafelki floty                          | draft     | tak   | CRS-111      | –      |
+| Słowniki floty                         | generated | testy | tak          | –      |
+| Kategorie i cennik                     | generated | testy | tak          | –      |
 
 Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez zmian w drafcie: telefon w
 `GET /api/auth/me` i liczba rezerwacji w `GET /api/staff/customers` (CRS-113), filtr grupy w
@@ -187,8 +188,8 @@ Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez
    (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
 4. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
-5. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie),
-   parametry i sortowanie katalogu, nazwy pól `CatalogCarItem` (`categoryName`, a backend w innych DTO używa
-   `category`). Backend potwierdza je, implementując endpoint.
+5. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
+   polecanych aut (`FeaturedCarResponse`: pola `CatalogCarResponse` z CRS-104 bez ceny okresu). Backend potwierdza je,
+   implementując endpoint.
 6. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
    `CRS-27-web-public`, `CRS-17-web-client`, `CRS-22-web-staff`, `CRS-24-web-management`) niż tabela wyżej.

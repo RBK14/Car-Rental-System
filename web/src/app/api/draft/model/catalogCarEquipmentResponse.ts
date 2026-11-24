@@ -5,4 +5,7 @@
  * OpenAPI spec version: 0.3.0
  */
 
-export type PageSizeParameter = number;
+export interface CatalogCarEquipmentResponse {
+  id: number;
+  name: string;
+}
