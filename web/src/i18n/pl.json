@@ -5,7 +5,15 @@
   "common": {
     "close": "Zamknij",
     "cancel": "Anuluj",
-    "confirm": "Zatwierdź"
+    "confirm": "Zatwierdź",
+    "save": "Zapisz",
+    "loading": "Wczytywanie…",
+    "unsavedChanges": {
+      "title": "Opuścić formularz?",
+      "message": "Masz niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
+      "leave": "Wyjdź bez zapisu",
+      "stay": "Zostań"
+    }
   },
   "enums": {
     "ReservationStatus": {
@@ -29,6 +37,21 @@
       "Customer": "Klient",
       "Staff": "Pracownik",
       "Admin": "Administrator"
+    },
+    "Transmission": {
+      "Manual": "Manualna",
+      "Automatic": "Automatyczna"
+    },
+    "Drivetrain": {
+      "Fwd": "Przedni (FWD)",
+      "Rwd": "Tylny (RWD)",
+      "Awd": "4×4 (AWD)"
+    },
+    "FuelType": {
+      "Petrol": "Benzyna",
+      "Diesel": "Diesel",
+      "Hybrid": "Hybryda",
+      "Electric": "Elektryczny"
     }
   },
   "ui": {
@@ -113,6 +136,13 @@
       "title": "Nie udało się wczytać danych",
       "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
+    },
+    "rentalPeriod": {
+      "errors": {
+        "required": "Wybierz datę i godzinę odbioru oraz zwrotu.",
+        "order": "Zwrot musi nastąpić po odbiorze.",
+        "past": "Odbiór nie może być w przeszłości."
+      }
     }
   },
   "layout": {
@@ -246,13 +276,95 @@
       "title": "Zwroty"
     },
     "cars": {
-      "title": "Samochody"
+      "title": "Samochody",
+      "heading": "Samochody",
+      "subtitle": "Flota wypożyczalni ze statusami i danymi technicznymi.",
+      "add": "Dodaj samochód",
+      "empty": "Brak samochodów spełniających kryteria.",
+      "editOf": "Edytuj samochód {{ name }}",
+      "summary": {
+        "total": "Wszystkie auta",
+        "available": "Dostępne",
+        "inRental": "W wynajmie",
+        "late": "opóźnione: {{ count }}",
+        "unavailable": "Niedostępne",
+        "inService": "w serwisie: {{ count }}"
+      },
+      "filters": {
+        "search": "Szukaj (rejestracja, marka, model)",
+        "status": "Status",
+        "category": "Kategoria",
+        "make": "Marka",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "all": "Wszystkie",
+        "clear": "Wyczyść filtry"
+      },
+      "table": {
+        "car": "Pojazd",
+        "category": "Kategoria",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "seats": "Miejsca",
+        "mileage": "Przebieg",
+        "status": "Status",
+        "actions": "Akcje"
+      }
     },
     "carDetails": {
       "title": "Szczegóły samochodu"
     },
     "fleet": {
-      "title": "Zarządzanie flotą"
+      "title": "Zarządzanie flotą",
+      "newTitle": "Nowy samochód",
+      "editTitle": "Edycja samochodu",
+      "subtitle": "Dane techniczne, wyposażenie, zdjęcie i status samochodu.",
+      "notFound": "Nie znaleziono samochodu",
+      "backToList": "Wróć do listy",
+      "data": "Dane samochodu",
+      "choose": "Wybierz",
+      "equipment": "Wyposażenie",
+      "create": "Dodaj samochód",
+      "save": "Zapisz zmiany",
+      "fields": {
+        "registrationNumber": "Numer rejestracyjny",
+        "category": "Kategoria",
+        "make": "Marka",
+        "model": "Model",
+        "transmission": "Skrzynia biegów",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo",
+        "seats": "Liczba miejsc",
+        "mileage": "Przebieg (km)"
+      },
+      "photo": {
+        "title": "Zdjęcie",
+        "hint": "JPEG, PNG lub WebP, do 5 MB.",
+        "upload": "Wgraj zdjęcie",
+        "afterCreate": "Zdjęcie dodasz po zapisaniu samochodu."
+      },
+      "status": {
+        "title": "Status",
+        "status": "Nowy status",
+        "reason": "Powód niedostępności",
+        "otherReason": "Opis powodu",
+        "currentReason": "Obecny powód: {{ reason }}",
+        "upcomingTitle": "Samochód ma nadchodzące rezerwacje",
+        "upcomingBody": "Po zmianie statusu trafią one do konfliktów do rozwiązania (zamiana auta lub anulowanie).",
+        "submit": "Zmień status"
+      },
+      "reasons": {
+        "Service": "Serwis",
+        "Damage": "Uszkodzenie",
+        "Cleaning": "Czyszczenie",
+        "Other": "Inny powód"
+      },
+      "toast": {
+        "created": "Dodano samochód. Możesz teraz wgrać zdjęcie.",
+        "saved": "Zapisano zmiany.",
+        "statusChanged": "Zmieniono status samochodu.",
+        "photoUploaded": "Wgrano zdjęcie."
+      }
     },
     "customers": {
       "title": "Klienci"
@@ -263,13 +375,163 @@
   },
   "admin": {
     "categories": {
-      "title": "Kategorie i stawki"
+      "title": "Kategorie i stawki",
+      "heading": "Kategorie i stawki",
+      "subtitle": "Kategorie aut i ich stawki dobowe. Cena rezerwacji to stawka × liczba rozpoczętych dób.",
+      "add": "Nowa kategoria",
+      "empty": "Brak kategorii.",
+      "table": {
+        "name": "Nazwa",
+        "dailyRate": "Stawka dobowa",
+        "carCount": "Liczba aut",
+        "actions": "Akcje"
+      },
+      "editOf": "Edytuj kategorię {{ name }}",
+      "deleteOf": "Usuń kategorię {{ name }}",
+      "fields": {
+        "name": "Nazwa kategorii",
+        "dailyRate": "Stawka dobowa (zł)",
+        "dailyRateHint": "Kwota dodatnia, najwyżej dwa miejsca po przecinku."
+      },
+      "edit": {
+        "title": "Edycja: {{ name }}",
+        "saveName": "Zapisz nazwę",
+        "saveRate": "Zmień stawkę",
+        "rateNotice": "Nowa stawka dotyczy tylko nowych rezerwacji. Istniejące zachowują stawkę z chwili rezerwacji."
+      },
+      "create": {
+        "title": "Nowa kategoria",
+        "submit": "Dodaj kategorię"
+      },
+      "deleteDialog": {
+        "title": "Usunąć kategorię {{ name }}?",
+        "message": "Kategorii przypisanej do samochodów nie można usunąć.",
+        "confirm": "Usuń kategorię"
+      },
+      "toast": {
+        "created": "Dodano kategorię.",
+        "renamed": "Zapisano nazwę kategorii.",
+        "rateChanged": "Zmieniono stawkę. Dotyczy nowych rezerwacji.",
+        "deleted": "Usunięto kategorię."
+      },
+      "calculator": {
+        "title": "Kalkulator ceny",
+        "subtitle": "Cena okresu wyliczona przez system: stawka × rozpoczęte doby.",
+        "category": "Kategoria",
+        "choose": "Wybierz kategorię",
+        "pickupDate": "Data odbioru",
+        "pickupTime": "Godzina odbioru",
+        "returnDate": "Data zwrotu",
+        "returnTime": "Godzina zwrotu",
+        "rate": "Stawka dobowa",
+        "days": "Liczba dób",
+        "total": "Cena"
+      }
     },
     "dictionaries": {
-      "title": "Słowniki"
+      "title": "Słowniki",
+      "heading": "Słowniki",
+      "subtitle": "Marki, modele i wyposażenie używane w formularzu samochodu.",
+      "add": "Dodaj",
+      "empty": "Brak pozycji.",
+      "newName": "Nowa nazwa: {{ name }}",
+      "renameOf": "Zmień nazwę: {{ name }}",
+      "deleteOf": "Usuń: {{ name }}",
+      "makes": {
+        "title": "Marki",
+        "subtitle": "Wybierz markę, żeby zobaczyć jej modele.",
+        "add": "Nowa marka",
+        "usage": "modele: {{ count }}"
+      },
+      "models": {
+        "title": "Modele",
+        "titleOf": "Modele marki {{ make }}",
+        "add": "Nowy model",
+        "usage": "auta: {{ count }}",
+        "chooseMake": "Wybierz markę z listy obok."
+      },
+      "equipment": {
+        "title": "Wyposażenie",
+        "subtitle": "Elementy wyposażenia do zaznaczenia przy samochodzie.",
+        "add": "Nowe wyposażenie",
+        "usage": "auta: {{ count }}"
+      },
+      "deleteDialog": {
+        "title": "Usunąć „{{ name }}”?",
+        "message": "Pozycji używanej przez samochody lub modele nie można usunąć.",
+        "confirm": "Usuń"
+      },
+      "toast": {
+        "added": "Dodano pozycję.",
+        "renamed": "Zmieniono nazwę.",
+        "deleted": "Usunięto pozycję."
+      }
     },
     "users": {
-      "title": "Użytkownicy i role"
+      "title": "Użytkownicy i role",
+      "heading": "Użytkownicy i role",
+      "subtitle": "Konta klientów i pracowników, role i blokady.",
+      "tabsLabel": "Filtr ról",
+      "tabs": {
+        "all": "Wszyscy",
+        "Staff": "Pracownicy",
+        "Admin": "Administratorzy",
+        "Customer": "Klienci"
+      },
+      "search": "Szukaj po imieniu, nazwisku lub e-mailu",
+      "empty": "Brak kont spełniających kryteria.",
+      "table": {
+        "user": "Użytkownik",
+        "phone": "Telefon",
+        "role": "Rola",
+        "status": "Status",
+        "actions": "Akcje"
+      },
+      "status": {
+        "active": "Aktywne",
+        "locked": "Zablokowane"
+      },
+      "self": "Twoje konto",
+      "makeAdmin": "Nadaj rolę administratora",
+      "makeStaff": "Zmień na pracownika",
+      "lock": "Zablokuj",
+      "lockOf": "Zablokuj konto {{ name }}",
+      "unlock": "Odblokuj",
+      "lockDialog": {
+        "title": "Zablokować konto {{ name }}?",
+        "message": "Zablokowany użytkownik nie zaloguje się, dopóki konto nie zostanie odblokowane.",
+        "confirm": "Zablokuj konto"
+      },
+      "toast": {
+        "created": "Konto zostało utworzone.",
+        "roleChanged": "Zmieniono rolę: {{ name }}.",
+        "locked": "Zablokowano konto: {{ name }}.",
+        "unlocked": "Odblokowano konto: {{ name }}."
+      },
+      "create": {
+        "title": "Nowe konto pracownika",
+        "subtitle": "Klienci zakładają konta sami. Tu tworzysz konta pracowników i administratorów.",
+        "passwordHint": "Hasło początkowe: co najmniej 8 znaków, wielka i mała litera, cyfra i znak specjalny.",
+        "submit": "Utwórz konto"
+      },
+      "fields": {
+        "firstName": "Imię",
+        "lastName": "Nazwisko",
+        "email": "Adres e-mail",
+        "phoneNumber": "Telefon (opcjonalnie)",
+        "role": "Rola",
+        "password": "Hasło początkowe"
+      },
+      "roles": {
+        "Staff": {
+          "tag": "Obsługa",
+          "body": "Obsługuje rezerwacje, wydania i zwroty, zarządza flotą i widzi klientów."
+        },
+        "Admin": {
+          "tag": "Pełny dostęp",
+          "body": "Ma uprawnienia pracownika, a do tego zarządza kategoriami, stawkami, słownikami i kontami."
+        }
+      }
     }
   },
   "designSystem": {
