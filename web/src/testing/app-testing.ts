@@ -33,7 +33,14 @@ export const TEST_USERS = {
  * A session for tests without the auth API: `null` is a guest. `login` and `register` sign the user in as a customer
  * unless a test replaces them.
  */
-export function fakeAuthStore(roles: readonly Role[] | null, user = TEST_USERS.customer) {
+export function fakeAuthStore(
+  roles: readonly Role[] | null,
+  user: (typeof TEST_USERS)[keyof typeof TEST_USERS] = roles?.includes('Admin')
+    ? TEST_USERS.admin
+    : roles?.includes('Staff')
+      ? TEST_USERS.staff
+      : TEST_USERS.customer,
+) {
   const current = signal<CurrentUser | null>(
     roles && { ...user, fullName: `${user.firstName} ${user.lastName}`, roles },
   );

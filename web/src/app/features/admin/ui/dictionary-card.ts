@@ -39,7 +39,7 @@ export interface RenameEvent {
     @if (disabled()) {
       <p class="muted">{{ disabledText() }}</p>
     } @else {
-      <form class="form__inline" (ngSubmit)="add()" novalidate>
+      <form class="form__inline" (submit)="$event.preventDefault(); add()" novalidate>
         <app-form-field [label]="addLabel()">
           <input appInput [formControl]="newName" autocomplete="off" />
         </app-form-field>
@@ -65,7 +65,11 @@ export interface RenameEvent {
           @for (item of items(); track item.id) {
             <li class="item" [class.item--selected]="item.id === selectedId()">
               @if (editingId() === item.id) {
-                <form class="form__inline item__edit" (ngSubmit)="saveRename(item)" novalidate>
+                <form
+                  class="form__inline item__edit"
+                  (submit)="$event.preventDefault(); saveRename(item)"
+                  novalidate
+                >
                   <app-form-field
                     [label]="'admin.dictionaries.newName' | transloco: { name: item.name }"
                   >

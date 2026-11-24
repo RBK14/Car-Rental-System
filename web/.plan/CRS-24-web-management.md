@@ -49,71 +49,81 @@ przeładowanie. Kody błędów mają już teksty w `pl.json`.
 
 ### 1. Wzorzec listy (tworzy to zadanie, używa CRS-22)
 
-- [ ] `shared/util/list/list-query.ts`: `ListQuery<TFilters>` (page, pageSize, sort, filtry) ↔ query params, reset
+- [x] `shared/util/list/list-query.ts`: `ListQuery<TFilters>` (page, pageSize, sort, filtry) ↔ query params, reset
       strony przy zmianie filtra, odrzucanie nieznanych kluczy sortowania (biała lista z backendu).
-- [ ] Wzorzec strony listy: `httpResource` sterowany parametrami z `input()` trasy, `app-data-table` z `[(sort)]`,
+- [x] Wzorzec strony listy: `httpResource` sterowany parametrami z `input()` trasy, `app-data-table` z `[(sort)]`,
       `app-pagination`, wyszukiwarka z debounce 300 ms, stany ładowania, pusty i błąd. Pierwszy ekran: użytkownicy.
-- [ ] Wzorzec formularza w dialogu (CDK Dialog, `app-dialog-header|body|footer`): `applyServerErrors` dla 400,
+- [x] Wzorzec formularza w dialogu (CDK Dialog, `app-dialog-header|body|footer`): `applyServerErrors` dla 400,
       `app-alert` dla 409, po sukcesie toast i `reload()` listy.
 
 ### 2. Użytkownicy i role (`features/admin`)
 
-- [ ] Zakładki (Wszyscy, Pracownicy, Administratorzy, Zablokowani) jako filtr w URL z licznikami z
+- [x] Zakładki (Wszyscy, Pracownicy, Administratorzy, Zablokowani) jako filtr w URL z licznikami z
       `/api/admin/users/counts` (draft).
-- [ ] Tabela: użytkownik (`app-cell-stack` z awatarem, e-mail), telefon, rola (badge), status, akcje.
-- [ ] Karta „Nowe konto” (formularz obok tabeli jak w Figmie): imię, nazwisko, e-mail, telefon, rola (Staff/Admin),
+- [x] Tabela: użytkownik (`app-cell-stack` z awatarem, e-mail), telefon, rola (badge), status, akcje.
+- [x] Karta „Nowe konto” (formularz obok tabeli jak w Figmie): imię, nazwisko, e-mail, telefon, rola (Staff/Admin),
       hasło początkowe z podpowiedzią polityki.
-- [ ] Zmiana roli (`Identity.NotStaffAccount`, `Identity.CannotModifyOwnAccount`), blokada przez `ConfirmDialog`,
+- [x] Zmiana roli (`Identity.NotStaffAccount`, `Identity.CannotModifyOwnAccount`), blokada przez `ConfirmDialog`,
       odblokowanie (draft `unlock`). Akcje niedostępne na własnym koncie.
-- [ ] Karty ról „Pracownik” i „Administrator” z uprawnieniami (treść statyczna zgodna z RB-18 i WN-05).
+- [x] Karty ról „Pracownik” i „Administrator” z uprawnieniami (treść statyczna zgodna z RB-18 i WN-05).
 
 ### 3. Kategorie i stawki (`features/admin`)
 
-- [ ] Tabela kategorii (nazwa, stawka dobowa, liczba aut, akcje), sortowanie `name` i `dailyRate`.
-- [ ] Karta edycji (wybrany wiersz lub nowa kategoria): nazwa (`PUT /{id}`), stawka osobno (`PUT /{id}/rate`) z alertem,
+- [x] Tabela kategorii (nazwa, stawka dobowa, liczba aut, akcje), sortowanie `name` i `dailyRate`.
+- [x] Karta edycji (wybrany wiersz lub nowa kategoria): nazwa (`PUT /{id}`), stawka osobno (`PUT /{id}/rate`) z alertem,
       że zmiana dotyczy tylko nowych rezerwacji (RB-07). Usuwanie przez `ConfirmDialog`; 409 `Catalog.CategoryInUse`
       jako komunikat.
-- [ ] Karta „Kalkulator”: kategoria + odbiór i zwrot → wiersze stawki, liczby dób i ceny z `/api/catalog/price`
+- [x] Karta „Kalkulator”: kategoria + odbiór i zwrot → wiersze stawki, liczby dób i ceny z `/api/catalog/price`
       (draft). Front tylko prezentuje wynik (RB-06). Walidator terminu z `shared/util/dates/rental-period.ts` (CRS-27);
       jeśli CRS-27 nie będzie jeszcze w `main`, wziąć jego plik bez zmian.
 
 ### 4. Słowniki (`features/admin`)
 
-- [ ] Trzy karty jak w Figmie: marki, modele wybranej marki, wyposażenie. Każda: pole „Dodaj”, lista z liczbą użyć
+- [x] Trzy karty jak w Figmie: marki, modele wybranej marki, wyposażenie. Każda: pole „Dodaj”, lista z liczbą użyć
       (`modelCount`, `carCount`), zmiana nazwy i usuwanie (`ConfirmDialog`).
-- [ ] Błędy: nazwa zajęta (`Fleet.MakeNameTaken`, `ModelNameTaken`, `EquipmentNameTaken`), 409
+- [x] Błędy: nazwa zajęta (`Fleet.MakeNameTaken`, `ModelNameTaken`, `EquipmentNameTaken`), 409
       `Fleet.DictionaryItemInUse` przy usuwaniu używanej pozycji (alert z Figmy w karcie modeli).
 
 ### 5. Lista samochodów (`features/staff`)
 
-- [ ] Kafelki: wszystkie, dostępne, w wynajmie, niedostępne (z liczbą w serwisie) z `/api/staff/cars/summary` (draft).
-- [ ] Tabela: pojazd (`app-cell-stack` ze zdjęciem SM, rejestracja), kategoria, skrzynia, paliwo, miejsca, przebieg,
+- [x] Kafelki: wszystkie, dostępne, w wynajmie, niedostępne (z liczbą w serwisie) z `/api/staff/cars/summary` (draft).
+- [x] Tabela: pojazd (`app-cell-stack` ze zdjęciem SM, rejestracja), kategoria, skrzynia, paliwo, miejsca, przebieg,
       status (`app-car-status`), akcje. Filtry w URL: wyszukiwarka, status, kategoria, marka, skrzynia, paliwo.
       Sortowanie: `registrationNumber`, `make`, `model`, `category`, `seats`, `mileage`.
-- [ ] Do czasu CRS-111 lista pokazuje statusy zapisane (Dostępny, Niedostępny, Wycofany); wyliczane dojdą po
+- [x] Do czasu CRS-111 lista pokazuje statusy zapisane (Dostępny, Niedostępny, Wycofany); wyliczane dojdą po
       regeneracji klienta bez zmian w widoku (`app-car-status` je zna).
 
 ### 6. Zarządzanie flotą (`features/staff`)
 
-- [ ] Formularz dodania i edycji: rejestracja, marka → model (`linkedSignal` czyści model po zmianie marki), kategoria
+- [x] Formularz dodania i edycji: rejestracja, marka → model (`linkedSignal` czyści model po zmianie marki), kategoria
       (`/api/staff/categories`), skrzynia, napęd, paliwo, miejsca (1–9), przebieg, wyposażenie (checkboxy ze słownika).
       Bez pól spoza MVP (rok, VIN, stawka per auto). `CanDeactivate` przy niezapisanych zmianach.
-- [ ] Błędy: `Fleet.DuplicateRegistration`, `Fleet.CarHasReservations` (zmiana kategorii lub skrzyni auta z
+- [x] Błędy: `Fleet.DuplicateRegistration`, `Fleet.CarHasReservations` (zmiana kategorii lub skrzyni auta z
       rezerwacjami), `Fleet.ConcurrentModification`.
-- [ ] Zdjęcie: upload JPEG/PNG/WebP do 5 MB z podglądem (`Fleet.UnsupportedPhotoType`, `Fleet.PhotoTooLarge`).
-- [ ] Zmiana statusu: Dostępny, Niedostępny (wymagany powód, np. „Service”, RB-11), Wycofany. Przed zmianą ostrzeżenie z
+- [x] Zdjęcie: upload JPEG/PNG/WebP do 5 MB z podglądem (`Fleet.UnsupportedPhotoType`, `Fleet.PhotoTooLarge`).
+- [x] Zmiana statusu: Dostępny, Niedostępny (wymagany powód, np. „Service”, RB-11), Wycofany. Przed zmianą ostrzeżenie z
       listą nadchodzących rezerwacji (`upcoming-reservations`); po zmianie trafiają one do konfliktów (CRS-122).
 
 ## Testy
 
-- [ ] `list-query`: query params ↔ zapytanie, reset strony, nieznane sortowanie.
-- [ ] Użytkownicy: zakładki, dodanie konta z `EmailTaken`, blokada z potwierdzeniem.
-- [ ] Kategorie: zmiana stawki (dodatnia, dwa miejsca po przecinku), 409 przy usuwaniu, kalkulator.
-- [ ] Słowniki: dodanie, duplikat, usuwanie używanej pozycji.
-- [ ] Formularz auta: marka → model, `CanDeactivate`, upload, powód niedostępności.
+- [x] `list-query`: query params ↔ zapytanie, reset strony, nieznane sortowanie.
+- [x] Użytkownicy: zakładki, dodanie konta z `EmailTaken`, blokada z potwierdzeniem.
+- [x] Kategorie: zmiana stawki (dodatnia, dwa miejsca po przecinku), 409 przy usuwaniu, kalkulator.
+- [x] Słowniki: dodanie, duplikat, usuwanie używanej pozycji.
+- [x] Formularz auta: marka → model, `CanDeactivate`, upload, powód niedostępności.
 
 ## Definition of Done
 
 - Administrator zarządza kontami, kategoriami, stawkami i słownikami; pracownik flotą. Wszystko na prawdziwym backendzie
   poza kafelkami floty, licznikami i odblokowaniem kont oraz kalkulatorem (mock do czasu CRS-111, CRS-113, CRS-108).
 - `lint`, `format:check`, `test`, `build` przechodzą; wygenerowany klient aktualny względem `main`.
+
+## Realizacja
+
+- Wzorzec listy: `shared/util/list/list-query.ts` (`injectListQuery`, filtry `textFilter`/`idFilter`/`enumFilter`,
+  biała lista sortowania) i `shared/util/http/run-action.ts` (błędy mutacji: pola formularza albo tekst kodu).
+- Zakładki użytkowników to role (Wszyscy, Pracownicy, Administratorzy, Klienci): `GET /api/admin/users` filtruje po
+  `role`, ale nie po blokadzie, więc „Zablokowani” z Figmy czekają na filtr w backendzie. Status blokady jest w tabeli.
+- Mock `/api/admin/users` (domena `users`, w dev domyślnie backend) do testów i pracy bez backendu.
+- Trasy floty: `/panel/flota` → `/panel/flota/nowy`, edycja `/panel/flota/:id` (`/panel/samochody/:id` przekierowuje),
+  `unsavedChangesGuard` przy niezapisanych zmianach. Powód niedostępności: Serwis, Uszkodzenie, Czyszczenie albo opis.
