@@ -1,0 +1,261 @@
+<div class="page">
+  <app-page-header
+    [title]="'staff.dashboard.heading' | transloco"
+    [subtitle]="'staff.dashboard.subtitle' | transloco"
+  >
+    <button
+      app-button
+      variant="secondary"
+      type="button"
+      [loading]="dashboard.isLoading()"
+      (click)="dashboard.reload()"
+    >
+      <app-icon name="rotate-ccw" [size]="18" />
+      {{ 'staff.dashboard.refresh' | transloco }}
+    </button>
+  </app-page-header>
+
+  @if (dashboard.error() && !dashboard.value()) {
+    <app-error-state (retry)="dashboard.reload()" />
+  } @else if (dashboard.value(); as data) {
+    <ul class="metrics" role="list">
+      <li>
+        <app-metric-card
+          [label]="'staff.dashboard.metrics.pickups' | transloco"
+          [value]="data.pickups.count"
+          icon="key"
+        />
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.dashboard.metrics.returns' | transloco"
+          [value]="data.returns.count"
+          icon="rotate-ccw"
+        />
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.dashboard.metrics.active' | transloco"
+          [value]="data.activeRentals.count"
+          icon="car"
+        />
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.dashboard.metrics.available' | transloco"
+          [value]="data.fleet.available + ' / ' + data.fleet.total"
+          icon="layers"
+        >
+          {{
+            'staff.dashboard.metrics.fleetDetail'
+              | transloco
+                : {
+                    reserved: data.fleet.reserved,
+                    rented: data.fleet.rented,
+                    late: data.fleet.lateReturn,
+                    unavailable: data.fleet.unavailable,
+                    service: data.fleet.inService,
+                  }
+          }}
+        </app-metric-card>
+      </li>
+    </ul>
+
+    <div class="page__grid">
+      <div class="column">
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">
+              {{ 'staff.dashboard.pickups' | transloco }}
+              <app-badge tone="info" [dot]="false">{{ data.pickups.count }}</app-badge>
+            </h2>
+            <a app-button variant="ghost" size="sm" [routerLink]="paths.issues">{{
+              'staff.dashboard.all' | transloco
+            }}</a>
+          </div>
+          <ul class="section-list" role="list">
+            @for (item of data.pickups.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <span class="section-list__title"
+                    >{{ item.number }} · {{ item.customer.fullName }}</span
+                  >
+                  <span class="section-list__meta">
+                    {{ item.startAt | businessDate: 'HH:mm' }} · {{ item.car.name }} ·
+                    {{ item.car.registrationNumber }}
+                  </span>
+                </span>
+                <a app-button size="sm" [routerLink]="[paths.reservations, item.id, 'wydanie']">
+                  {{ 'staff.reservations.issue' | transloco }}
+                </a>
+              </li>
+            } @empty {
+              <li class="muted">{{ 'staff.dashboard.noPickups' | transloco }}</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">
+              {{ 'staff.dashboard.returns' | transloco }}
+              <app-badge tone="info" [dot]="false">{{ data.returns.count }}</app-badge>
+            </h2>
+            <a app-button variant="ghost" size="sm" [routerLink]="paths.returns">{{
+              'staff.dashboard.all' | transloco
+            }}</a>
+          </div>
+          <ul class="section-list" role="list">
+            @for (item of data.returns.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <span class="section-list__title"
+                    >{{ item.number }} · {{ item.customer.fullName }}</span
+                  >
+                  <span class="section-list__meta">
+                    {{ item.endAt | businessDate: 'HH:mm' }} · {{ item.car.name }} ·
+                    {{ item.car.registrationNumber }}
+                  </span>
+                </span>
+                <a app-button size="sm" [routerLink]="[paths.reservations, item.id, 'zwrot']">
+                  {{ 'staff.reservations.return' | transloco }}
+                </a>
+              </li>
+            } @empty {
+              <li class="muted">{{ 'staff.dashboard.noReturns' | transloco }}</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">
+              {{ 'staff.dashboard.active' | transloco }}
+              <app-badge tone="neutral" [dot]="false">{{ data.activeRentals.count }}</app-badge>
+            </h2>
+          </div>
+          <ul class="section-list" role="list">
+            @for (item of data.activeRentals.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <a class="strong-link" [routerLink]="[paths.reservations, item.id]">{{
+                    item.number
+                  }}</a>
+                  <span class="section-list__meta">
+                    {{ item.customer.fullName }} · {{ item.car.name }} ·
+                    {{
+                      'staff.dashboard.until'
+                        | transloco: { date: (item.endAt | businessDate: 'd MMM, HH:mm') }
+                    }}
+                  </span>
+                </span>
+                <app-reservation-status [status]="item.status" />
+              </li>
+            } @empty {
+              <li class="muted">{{ 'staff.dashboard.noActive' | transloco }}</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="column">
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.dashboard.attention' | transloco }}</h2>
+
+          <h3 class="section-list__title">
+            {{ 'staff.dashboard.lateReturns' | transloco: { count: data.lateReturns.count } }}
+          </h3>
+          <ul class="section-list" role="list">
+            @for (item of data.lateReturns.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <a class="strong-link" [routerLink]="[paths.reservations, item.id]">{{
+                    item.number
+                  }}</a>
+                  <span class="section-list__meta"
+                    >{{ item.customer.fullName }} · {{ item.car.registrationNumber }}</span
+                  >
+                </span>
+              </li>
+            }
+          </ul>
+
+          <h3 class="section-list__title">
+            {{ 'staff.dashboard.conflicts' | transloco: { count: data.conflicts.count } }}
+          </h3>
+          <ul class="section-list" role="list">
+            @for (conflict of data.conflicts.items; track conflict.reservation.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <a
+                    class="strong-link"
+                    [routerLink]="[paths.reservations, conflict.reservation.id]"
+                  >
+                    {{ conflict.reservation.number }}
+                  </a>
+                  <span class="section-list__meta">
+                    {{
+                      'staff.dashboard.conflictKind.' + conflict.kind
+                        | transloco: { number: conflict.blockingNumber }
+                    }}
+                    · {{ conflict.reservation.car.registrationNumber }}
+                  </span>
+                </span>
+                <a
+                  app-button
+                  variant="secondary"
+                  size="sm"
+                  [routerLink]="[paths.reservations, conflict.reservation.id]"
+                >
+                  {{ 'staff.dashboard.resolve' | transloco }}
+                </a>
+              </li>
+            }
+          </ul>
+
+          <h3 class="section-list__title">
+            {{
+              'staff.dashboard.pendingPayments' | transloco: { count: data.pendingPayments.count }
+            }}
+          </h3>
+          <ul class="section-list" role="list">
+            @for (item of data.pendingPayments.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <a class="strong-link" [routerLink]="[paths.reservations, item.id]">{{
+                    item.number
+                  }}</a>
+                  <span class="section-list__meta">{{ item.customer.fullName }}</span>
+                </span>
+                <span class="due">{{ item.balance | currency: 'PLN' : 'symbol' : '1.2-2' }}</span>
+              </li>
+            }
+          </ul>
+
+          <h3 class="section-list__title">
+            {{ 'staff.dashboard.balances' | transloco: { count: data.outstandingBalances.count } }}
+          </h3>
+          <ul class="section-list" role="list">
+            @for (item of data.outstandingBalances.items; track item.id) {
+              <li class="section-list__item">
+                <span class="section-list__text">
+                  <a class="strong-link" [routerLink]="[paths.reservations, item.id]">{{
+                    item.number
+                  }}</a>
+                  <span class="section-list__meta">{{ item.customer.fullName }}</span>
+                </span>
+                <span class="due">{{ item.balance | currency: 'PLN' : 'symbol' : '1.2-2' }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div class="metrics" role="status" [attr.aria-label]="'common.loading' | transloco">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <app-skeleton height="120px" />
+      }
+    </div>
+  }
+</div>
