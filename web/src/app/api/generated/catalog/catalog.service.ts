@@ -24,8 +24,12 @@ import type {
 
 import type {
   CatalogCarDetailsResponse,
+  CatalogFiltersResponse,
+  FeaturedCarResponse,
   GetCatalogCarParams,
+  GetPricePreviewParams,
   PagedResultOfCatalogCarResponse,
+  PricePreviewResponse,
   SearchCarsParams
 } from '../model';
 
@@ -221,7 +225,102 @@ export class CatalogService {
         params: filteredParams,}
     );
   }
+ getCatalogFilters<TData = CatalogFiltersResponse>( options?: HttpClientBodyOptions): Observable<TData>;
+ getCatalogFilters<TData = CatalogFiltersResponse>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getCatalogFilters<TData = CatalogFiltersResponse>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getCatalogFilters<TData = CatalogFiltersResponse>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/catalog/filters`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/catalog/filters`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/catalog/filters`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientBodyOptions): Observable<TData>;
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getFeaturedCars<TData = FeaturedCarResponse[]>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getFeaturedCars<TData = FeaturedCarResponse[]>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/catalog/featured`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/catalog/featured`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/catalog/featured`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+ getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientBodyOptions): Observable<TData>;
+ getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getPricePreview<TData = PricePreviewResponse>(
+    params?: GetPricePreviewParams, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    const filteredParams = filterParams({...params, ...options?.params}, new Set<string>([]));
+
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+        params: filteredParams,}
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+        params: filteredParams,}
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/catalog/price`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+        params: filteredParams,}
+    );
+  }
 };
 
 export type SearchCarsClientResult = NonNullable<PagedResultOfCatalogCarResponse>
 export type GetCatalogCarClientResult = NonNullable<CatalogCarDetailsResponse>
+export type GetCatalogFiltersClientResult = NonNullable<CatalogFiltersResponse>
+export type GetFeaturedCarsClientResult = NonNullable<FeaturedCarResponse[]>
+export type GetPricePreviewClientResult = NonNullable<PricePreviewResponse>
