@@ -43,6 +43,7 @@ import { Icon } from '../icon/icon';
           <span class="reservation-card__note">{{ note }}</span>
         }
       </p>
+      <ng-content select="[cardActions]" />
       <a
         app-button
         variant="secondary"

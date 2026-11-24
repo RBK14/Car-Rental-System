@@ -10,6 +10,8 @@ export interface CurrentUser {
   readonly firstName: string;
   readonly lastName: string;
   readonly fullName: string;
+  /** Phone of the account; `GET /api/auth/me` returns it after CRS-113, until then it may be missing. */
+  readonly phoneNumber: string | null;
   readonly roles: readonly Role[];
 }
 
@@ -18,6 +20,7 @@ export function toCurrentUser(dto: {
   email: string;
   firstName: string;
   lastName: string;
+  phoneNumber?: string | null;
   roles: readonly string[];
 }): CurrentUser {
   return {
@@ -26,6 +29,7 @@ export function toCurrentUser(dto: {
     firstName: dto.firstName,
     lastName: dto.lastName,
     fullName: `${dto.firstName} ${dto.lastName}`.trim(),
+    phoneNumber: dto.phoneNumber ?? null,
     roles: dto.roles.filter((role): role is Role => (ROLES as readonly string[]).includes(role)),
   };
 }
