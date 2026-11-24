@@ -6,8 +6,8 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "confirm": "Zatwierdź",
-    "save": "Zapisz",
     "loading": "Wczytywanie…",
+    "save": "Zapisz",
     "unsavedChanges": {
       "title": "Opuścić formularz?",
       "message": "Masz niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
@@ -43,16 +43,31 @@
       "Manual": "Manualna",
       "Automatic": "Automatyczna"
     },
-    "Drivetrain": {
-      "Fwd": "Przedni (FWD)",
-      "Rwd": "Tylny (RWD)",
-      "Awd": "4×4 (AWD)"
-    },
     "FuelType": {
       "Petrol": "Benzyna",
       "Diesel": "Diesel",
       "Hybrid": "Hybryda",
       "Electric": "Elektryczny"
+    },
+    "ReservationEvent": {
+      "Created": "Utworzono rezerwację",
+      "Paid": "Opłacono",
+      "Cancelled": "Anulowano",
+      "Issued": "Wydano samochód",
+      "Returned": "Zwrócono samochód",
+      "MarkedLate": "Oznaczono opóźniony zwrot",
+      "MarkedNoShow": "Oznaczono jako nieodebraną",
+      "CarReplaced": "Zamieniono samochód",
+      "TermExtended": "Wydłużono termin"
+    },
+    "HandoverKind": {
+      "Issue": "Protokół wydania",
+      "Return": "Protokół zwrotu"
+    },
+    "Drivetrain": {
+      "Fwd": "Przedni (FWD)",
+      "Rwd": "Tylny (RWD)",
+      "Awd": "4×4 (AWD)"
     }
   },
   "ui": {
@@ -137,6 +152,22 @@
       "title": "Nie udało się wczytać danych",
       "message": "Sprawdź połączenie z internetem i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
+    },
+    "reservationHistory": {
+      "label": "Historia rezerwacji",
+      "empty": "Brak operacji."
+    },
+    "paymentSummary": {
+      "rate": "Stawka dobowa",
+      "days": "Liczba dób",
+      "daysValue": "× {{ count }}",
+      "price": "Cena wynajmu",
+      "penalty": "Kara",
+      "penaltyWithReason": "Kara: {{ reason }}",
+      "payment": "Wpłata {{ date }}",
+      "balance": "Saldo do zapłaty",
+      "due": "Do dopłaty",
+      "settled": "Rozliczona"
     },
     "rentalPeriod": {
       "errors": {
@@ -418,13 +449,135 @@
   },
   "staff": {
     "dashboard": {
-      "title": "Dashboard"
+      "title": "Dashboard",
+      "heading": "Dashboard",
+      "subtitle": "Dzisiejsze odbiory i zwroty oraz sprawy wymagające uwagi.",
+      "refresh": "Odśwież",
+      "all": "Zobacz wszystkie",
+      "metrics": {
+        "pickups": "Odbiory dziś",
+        "returns": "Zwroty dziś",
+        "active": "Aktywne wynajmy",
+        "available": "Dostępne auta",
+        "fleetDetail": "zarezerwowane {{ reserved }} · wynajęte {{ rented }} · opóźnione {{ late }} · niedostępne {{ unavailable }} (serwis {{ service }})"
+      },
+      "pickups": "Dzisiejsze odbiory",
+      "returns": "Dzisiejsze zwroty",
+      "active": "Aktywne wynajmy",
+      "until": "do {{ date }}",
+      "noPickups": "Brak odbiorów na dziś.",
+      "noReturns": "Brak zwrotów na dziś.",
+      "noActive": "Brak aktywnych wynajmów.",
+      "attention": "Wymaga uwagi",
+      "lateReturns": "Opóźnione zwroty: {{ count }}",
+      "conflicts": "Konflikty: {{ count }}",
+      "pendingPayments": "Oczekujące płatności: {{ count }}",
+      "balances": "Zaległe salda: {{ count }}",
+      "resolve": "Rozwiąż",
+      "conflictKind": {
+        "BlockingRental": "auto wciąż w wynajmie {{ number }}",
+        "CarUnavailable": "auto niedostępne",
+        "CarRetired": "auto wycofane"
+      }
     },
     "reservations": {
-      "title": "Rezerwacje"
+      "title": "Rezerwacje",
+      "tabsLabel": "Statusy rezerwacji",
+      "all": "Wszystkie",
+      "search": "Szukaj (numer, imię, nazwisko, e-mail)",
+      "from": "Od dnia",
+      "to": "Do dnia",
+      "empty": "Brak rezerwacji spełniających kryteria.",
+      "details": "Szczegóły",
+      "issue": "Wydaj",
+      "return": "Przyjmij zwrot",
+      "views": {
+        "all": {
+          "title": "Rezerwacje",
+          "subtitle": "Wszystkie rezerwacje z filtrami statusu, terminu i wyszukiwaniem."
+        },
+        "issues": {
+          "title": "Wydania",
+          "subtitle": "Potwierdzone rezerwacje czekające na wydanie samochodu."
+        },
+        "returns": {
+          "title": "Zwroty",
+          "subtitle": "Wydane samochody i opóźnione zwroty."
+        }
+      },
+      "table": {
+        "number": "Numer",
+        "customer": "Klient",
+        "car": "Pojazd",
+        "term": "Termin",
+        "total": "Kwota",
+        "balance": "Saldo",
+        "status": "Status",
+        "actions": "Akcje"
+      }
     },
     "reservationDetails": {
-      "title": "Szczegóły rezerwacji"
+      "title": "Szczegóły rezerwacji",
+      "heading": "Rezerwacja {{ number }}",
+      "created": "Utworzona {{ date }}",
+      "notFound": "Nie znaleziono rezerwacji",
+      "backToList": "Wróć do listy rezerwacji",
+      "actionsLabel": "Akcje rezerwacji",
+      "term": "Termin",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "days": "Liczba dób",
+      "customer": "Klient",
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "car": "Samochód",
+      "model": "Model",
+      "registration": "Rejestracja",
+      "category": "Kategoria",
+      "mileage": "Przebieg",
+      "protocols": "Protokoły",
+      "notes": "Notatki",
+      "notesLabel": "Notatka wewnętrzna",
+      "notesHint": "Widoczna tylko dla pracowników, do 1000 znaków.",
+      "saveNotes": "Zapisz notatkę",
+      "payment": "Płatność i saldo",
+      "historyTitle": "Historia",
+      "history": {
+        "newEnd": "nowy zwrot: {{ date }}",
+        "penalty": "kara {{ amount }}: {{ reason }}"
+      },
+      "actions": {
+        "issue": "Wydaj samochód",
+        "return": "Przyjmij zwrot",
+        "extend": "Wydłuż termin",
+        "replaceCar": "Zamień auto",
+        "markLate": "Oznacz opóźniony zwrot",
+        "markNoShow": "Oznacz jako nieodebraną",
+        "cancel": "Anuluj rezerwację"
+      },
+      "confirm": {
+        "cancel": {
+          "title": "Anulować rezerwację {{ number }}?",
+          "message": "Rezerwacja zostanie anulowana bez zwrotu płatności testowej. Tej operacji nie można cofnąć."
+        },
+        "markLate": {
+          "title": "Oznaczyć opóźniony zwrot {{ number }}?",
+          "message": "Samochód nie został zwrócony w terminie. Potem możesz przyjąć zwrot albo wydłużyć termin z karą."
+        },
+        "markNoShow": {
+          "title": "Oznaczyć rezerwację {{ number }} jako nieodebraną?",
+          "message": "Klient nie odebrał samochodu. Samochód wróci do puli dostępnych aut."
+        }
+      },
+      "toast": {
+        "cancel": "Anulowano rezerwację.",
+        "markLate": "Oznaczono opóźniony zwrot.",
+        "markNoShow": "Oznaczono rezerwację jako nieodebraną.",
+        "replaceCar": "Zamieniono samochód.",
+        "extend": "Wydłużono termin.",
+        "notes": "Zapisano notatkę."
+      }
     },
     "issues": {
       "title": "Wydania"
@@ -524,10 +677,83 @@
       }
     },
     "customers": {
-      "title": "Klienci"
+      "title": "Klienci",
+      "heading": "Klienci",
+      "subtitle": "Klienci wypożyczalni i ich rezerwacje.",
+      "search": "Szukaj (imię, nazwisko, e-mail, telefon)",
+      "empty": "Brak klientów spełniających kryteria.",
+      "details": "Szczegóły",
+      "table": {
+        "name": "Klient",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "actions": "Akcje"
+      }
     },
     "customerDetails": {
-      "title": "Szczegóły klienta"
+      "title": "Szczegóły klienta",
+      "notFound": "Nie znaleziono klienta",
+      "back": "Wróć do listy klientów",
+      "contact": "Dane kontaktowe",
+      "reservations": "Rezerwacje ({{ count }})",
+      "noReservations": "Klient nie ma rezerwacji."
+    },
+    "handover": {
+      "protocol": "Protokół",
+      "mileage": "Przebieg (km)",
+      "mileageHint": "Ostatni zapisany przebieg: {{ mileage }} km.",
+      "fuel": "Poziom paliwa",
+      "battery": "Poziom naładowania baterii",
+      "note": "Uwagi (stan auta, uszkodzenia)",
+      "requiresService": "Samochód wymaga serwisu",
+      "balanceTitle": "Nieopłacone saldo",
+      "replaceCar": "Przejdź do zamiany auta",
+      "issue": {
+        "pageTitle": "Wydanie samochodu",
+        "title": "Wydanie samochodu – {{ number }}",
+        "subtitle": "Zapisz przebieg i poziom paliwa przy wydaniu.",
+        "crumb": "Wydanie",
+        "submit": "Wydaj samochód",
+        "done": "Wydano samochód.",
+        "balanceBody": "Klient ma do zapłaty {{ amount }}. Upewnij się, że płatność została rozliczona.",
+        "wrongStatus": "Tej rezerwacji nie można teraz wydać."
+      },
+      "return": {
+        "pageTitle": "Zwrot samochodu",
+        "title": "Zwrot samochodu – {{ number }}",
+        "subtitle": "Zapisz przebieg, poziom paliwa i stan auta przy zwrocie.",
+        "crumb": "Zwrot",
+        "submit": "Przyjmij zwrot",
+        "done": "Przyjęto zwrot samochodu.",
+        "balanceBody": "Po zwrocie zostaje do zapłaty {{ amount }}. Rezerwacja zakończy się z widoczną zaległością.",
+        "wrongStatus": "Tej rezerwacji nie można teraz zwrócić."
+      }
+    },
+    "replaceCar": {
+      "title": "Zamiana auta – {{ number }}",
+      "subtitle": "Wolne auta tej samej kategorii i ze skrzynią tego samego rodzaju. Cena się nie zmienia.",
+      "choose": "Wybierz samochód zastępczy",
+      "confirm": "Zamień auto",
+      "loadError": "Nie udało się wczytać aut zastępczych.",
+      "noneTitle": "Brak auta zastępczego",
+      "noneBody": "W tym terminie nie ma wolnego auta tej samej kategorii i skrzyni. Pozostaje anulowanie rezerwacji."
+    },
+    "extend": {
+      "title": "Wydłużenie terminu – {{ number }}",
+      "subtitle": "Nowy termin zwrotu i opcjonalna kara za opóźnienie.",
+      "date": "Nowa data zwrotu",
+      "time": "Godzina zwrotu",
+      "penaltyAmount": "Kara (zł, opcjonalnie)",
+      "penaltyReason": "Powód kary",
+      "preview": "Szacunek (ostateczną kwotę wyliczy system)",
+      "days": "Liczba dób",
+      "price": "Cena wynajmu",
+      "balance": "Saldo po zmianie",
+      "submit": "Wydłuż termin",
+      "errors": {
+        "later": "Nowy zwrot musi być później niż obecny i w przyszłości.",
+        "penaltyPair": "Podaj kwotę i powód kary albo zostaw oba pola puste."
+      }
     }
   },
   "admin": {

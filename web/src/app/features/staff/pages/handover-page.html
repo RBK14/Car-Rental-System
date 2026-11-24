@@ -1,0 +1,97 @@
+<div class="page">
+  @if (reservation.errorStatus() === 404) {
+    <app-empty-state icon="clipboard" [title]="'staff.reservationDetails.notFound' | transloco">
+      <a app-button variant="secondary" [routerLink]="paths.reservations">
+        {{ 'staff.reservationDetails.backToList' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (reservation.error() && !reservation.value()) {
+    <app-error-state (retry)="reservation.reload()" />
+  } @else if (reservation.value(); as details) {
+    <app-page-header
+      [title]="text('title') | transloco: { number: details.number }"
+      [subtitle]="text('subtitle') | transloco"
+      [breadcrumbs]="[
+        { label: 'staff.reservations.views.all.title' | transloco, link: paths.reservations },
+        { label: details.number, link: paths.reservations + '/' + details.id },
+        { label: text('crumb') | transloco },
+      ]"
+    />
+
+    <div class="page__grid">
+      <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2 class="card__title">{{ 'staff.handover.protocol' | transloco }}</h2>
+        @if (details.figures.balance > 0) {
+          <app-alert tone="warning" [title]="'staff.handover.balanceTitle' | transloco">
+            {{
+              text('balanceBody')
+                | transloco
+                  : { amount: (details.figures.balance | currency: 'PLN' : 'symbol' : '1.2-2') }
+            }}
+          </app-alert>
+        }
+        @if (error(); as message) {
+          <app-alert tone="danger">
+            {{ message }}
+            @if (carStillRented()) {
+              <a class="strong-link" [routerLink]="[paths.reservations, details.id]">
+                {{ 'staff.handover.replaceCar' | transloco }}
+              </a>
+            }
+          </app-alert>
+        }
+        <app-form-field
+          [label]="'staff.handover.mileage' | transloco"
+          [hint]="
+            'staff.handover.mileageHint' | transloco: { mileage: (details.car.mileage | number) }
+          "
+        >
+          <input appInput type="number" min="0" formControlName="mileage" />
+        </app-form-field>
+        <app-level-slider formControlName="energyLevel" [label]="energyLabel() | transloco" />
+        <app-form-field [label]="'staff.handover.note' | transloco">
+          <textarea appInput formControlName="note"></textarea>
+        </app-form-field>
+        @if (kind() === 'return') {
+          <app-checkbox formControlName="requiresService">
+            {{ 'staff.handover.requiresService' | transloco }}
+          </app-checkbox>
+        }
+        <div class="form__actions">
+          <a app-button variant="secondary" [routerLink]="[paths.reservations, details.id]">
+            {{ 'common.cancel' | transloco }}
+          </a>
+          <button app-button type="submit" [loading]="saving()">
+            {{ text('submit') | transloco }}
+          </button>
+        </div>
+      </form>
+
+      <aside class="column">
+        <section class="card">
+          <h2 class="card__title">
+            {{ 'staff.reservationDetails.heading' | transloco: { number: details.number } }}
+          </h2>
+          <app-key-value
+            [label]="'staff.reservationDetails.customer' | transloco"
+            [value]="details.customer.fullName"
+          />
+          <app-key-value
+            [label]="'staff.reservationDetails.car' | transloco"
+            [value]="details.car.name + ' · ' + details.car.registrationNumber"
+          />
+          <app-key-value
+            [label]="'staff.reservationDetails.pickup' | transloco"
+            [value]="details.startAt | businessDate"
+          />
+          <app-key-value
+            [label]="'staff.reservationDetails.return' | transloco"
+            [value]="details.endAt | businessDate"
+          />
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <app-skeleton height="480px" />
+  }
+</div>

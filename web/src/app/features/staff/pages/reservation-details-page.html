@@ -1,0 +1,217 @@
+<div class="page">
+  @if (notFound()) {
+    <app-empty-state icon="clipboard" [title]="'staff.reservationDetails.notFound' | transloco">
+      <a app-button variant="secondary" [routerLink]="paths.reservations">
+        {{ 'staff.reservationDetails.backToList' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (reservation.error() && !reservation.value()) {
+    <app-error-state (retry)="reservation.reload()" />
+  } @else if (reservation.value(); as details) {
+    <app-page-header
+      [title]="'staff.reservationDetails.heading' | transloco: { number: details.number }"
+      [subtitle]="
+        'staff.reservationDetails.created' | transloco: { date: (details.createdAt | businessDate) }
+      "
+      [breadcrumbs]="[
+        { label: 'staff.reservations.views.all.title' | transloco, link: paths.reservations },
+        { label: details.number },
+      ]"
+    >
+      <app-reservation-status [status]="details.status" />
+    </app-page-header>
+
+    @if (details.actions.length) {
+      <div
+        class="actions"
+        role="group"
+        [attr.aria-label]="'staff.reservationDetails.actionsLabel' | transloco"
+      >
+        @if (has(details, 'issue')) {
+          <a app-button [routerLink]="[paths.reservations, details.id, 'wydanie']">
+            {{ 'staff.reservationDetails.actions.issue' | transloco }}
+          </a>
+        }
+        @if (has(details, 'return')) {
+          <a app-button [routerLink]="[paths.reservations, details.id, 'zwrot']">
+            {{ 'staff.reservationDetails.actions.return' | transloco }}
+          </a>
+        }
+        @if (has(details, 'extend')) {
+          <button app-button variant="secondary" type="button" (click)="extend(details)">
+            {{ 'staff.reservationDetails.actions.extend' | transloco }}
+          </button>
+        }
+        @if (has(details, 'replaceCar')) {
+          <button app-button variant="secondary" type="button" (click)="replaceCar(details)">
+            {{ 'staff.reservationDetails.actions.replaceCar' | transloco }}
+          </button>
+        }
+        @if (has(details, 'markLate')) {
+          <button
+            app-button
+            variant="secondary"
+            type="button"
+            [loading]="busy() === 'markLate'"
+            (click)="run(details, 'markLate')"
+          >
+            {{ 'staff.reservationDetails.actions.markLate' | transloco }}
+          </button>
+        }
+        @if (has(details, 'markNoShow')) {
+          <button
+            app-button
+            variant="secondary"
+            type="button"
+            [loading]="busy() === 'markNoShow'"
+            (click)="run(details, 'markNoShow')"
+          >
+            {{ 'staff.reservationDetails.actions.markNoShow' | transloco }}
+          </button>
+        }
+        @if (has(details, 'cancel')) {
+          <button
+            app-button
+            variant="danger"
+            type="button"
+            [loading]="busy() === 'cancel'"
+            (click)="run(details, 'cancel')"
+          >
+            {{ 'staff.reservationDetails.actions.cancel' | transloco }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (actionError(); as message) {
+      <app-alert tone="danger">{{ message }}</app-alert>
+    }
+
+    <div class="page__grid">
+      <div class="column">
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.term' | transloco }}</h2>
+          <div class="facts">
+            <app-key-value
+              [label]="'staff.reservationDetails.pickup' | transloco"
+              [value]="details.startAt | businessDate"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.return' | transloco"
+              [value]="details.endAt | businessDate"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.days' | transloco"
+              [value]="details.figures.days"
+            />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.customer' | transloco }}</h2>
+          <div class="facts">
+            <app-key-value [label]="'staff.reservationDetails.name' | transloco">
+              <a class="strong-link" [routerLink]="[paths.customers, details.customer.id]">
+                {{ details.customer.fullName }}
+              </a>
+            </app-key-value>
+            <app-key-value
+              [label]="'staff.reservationDetails.email' | transloco"
+              [value]="details.customer.email"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.phone' | transloco"
+              [value]="details.customer.phoneNumber ?? '—'"
+            />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.car' | transloco }}</h2>
+          <div class="facts">
+            <app-key-value
+              [label]="'staff.reservationDetails.model' | transloco"
+              [value]="details.car.name"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.registration' | transloco"
+              [value]="details.car.registrationNumber"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.category' | transloco"
+              [value]="details.car.category"
+            />
+            <app-key-value
+              [label]="'staff.reservationDetails.mileage' | transloco"
+              [value]="(details.car.mileage | number) + ' km'"
+            />
+          </div>
+        </section>
+
+        @if (details.handovers.length) {
+          <section class="card">
+            <h2 class="card__title">{{ 'staff.reservationDetails.protocols' | transloco }}</h2>
+            <ul class="section-list" role="list">
+              @for (protocol of details.handovers; track protocol.id) {
+                <li class="section-list__item">
+                  <span class="section-list__text">
+                    <span class="section-list__title">{{
+                      'enums.HandoverKind.' + protocol.kind | transloco
+                    }}</span>
+                    <span class="section-list__meta">
+                      {{ protocol.occurredAt | businessDate }}
+                      @if (protocol.note) {
+                        · {{ protocol.note }}
+                      }
+                    </span>
+                  </span>
+                  <span class="section-list__meta">
+                    {{ protocol.mileage | number }} km · {{ protocol.energyLevel }}%
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.notes' | transloco }}</h2>
+          <app-form-field
+            [label]="'staff.reservationDetails.notesLabel' | transloco"
+            [hint]="'staff.reservationDetails.notesHint' | transloco"
+          >
+            <textarea appInput [formControl]="notes"></textarea>
+          </app-form-field>
+          <div class="form__actions">
+            <button
+              app-button
+              variant="secondary"
+              type="button"
+              [disabled]="!notes.dirty"
+              [loading]="busy() === 'notes'"
+              (click)="saveNotes(details)"
+            >
+              {{ 'staff.reservationDetails.saveNotes' | transloco }}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="column">
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.payment' | transloco }}</h2>
+          <app-payment-summary [figures]="details.figures" />
+        </section>
+        <section class="card">
+          <h2 class="card__title">{{ 'staff.reservationDetails.historyTitle' | transloco }}</h2>
+          <app-reservation-history [entries]="details.history" />
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div class="page__grid" role="status" [attr.aria-label]="'common.loading' | transloco">
+      <app-skeleton height="480px" />
+      <app-skeleton height="480px" />
+    </div>
+  }
+</div>
