@@ -1,0 +1,122 @@
+<div class="container page">
+  @if (reservation.errorStatus() === 404) {
+    <app-empty-state
+      icon="clipboard"
+      [title]="'account.reservationDetails.notFound' | transloco"
+      [description]="'account.reservationDetails.notFoundBody' | transloco"
+    >
+      <a app-button variant="secondary" [routerLink]="paths.myReservations">
+        {{ 'account.reservationDetails.back' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (reservation.error() && !reservation.value()) {
+    <app-error-state (retry)="reservation.reload()" />
+  } @else if (reservation.value(); as details) {
+    <app-page-header
+      [title]="'account.reservationDetails.heading' | transloco: { number: details.number }"
+      [subtitle]="
+        'account.reservationDetails.created'
+          | transloco: { date: (details.createdAt | businessDate) }
+      "
+      [breadcrumbs]="[
+        { label: 'account.reservations.heading' | transloco, link: paths.myReservations },
+        { label: details.number },
+      ]"
+    >
+      <app-reservation-status [status]="details.status" />
+    </app-page-header>
+
+    @if (created && details.status === 'PendingPayment') {
+      <app-alert
+        tone="success"
+        [title]="'account.reservationDetails.createdTitle' | transloco: { number: details.number }"
+      >
+        {{ 'account.reservationDetails.createdBody' | transloco }}
+      </app-alert>
+    }
+    @if (error(); as message) {
+      <app-alert tone="danger">{{ message }}</app-alert>
+    }
+
+    @if (details.actions.length) {
+      <div class="actions">
+        @if (details.actions.includes('pay')) {
+          <a app-button [routerLink]="['/rezerwacja/platnosc', details.id]">
+            <app-icon name="credit-card" [size]="18" />
+            {{
+              (topUp() ? 'account.reservationDetails.topUp' : 'account.reservationDetails.pay')
+                | transloco
+            }}
+          </a>
+        }
+        @if (details.actions.includes('cancel')) {
+          <button
+            app-button
+            variant="danger"
+            type="button"
+            [loading]="cancelling()"
+            (click)="cancel(details)"
+          >
+            {{ 'account.reservationDetails.cancel' | transloco }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="layout">
+      <div class="column">
+        <section class="card">
+          <h2 class="card__title">{{ 'account.reservationDetails.car' | transloco }}</h2>
+          <div class="car">
+            <app-car-photo
+              class="car__photo"
+              size="sm"
+              [src]="car()?.photoUrl ?? null"
+              [alt]="car()?.name ?? ('account.reservations.carPending' | transloco)"
+            />
+            <div>
+              <p class="car__name">
+                {{ car()?.name ?? ('account.reservations.carPending' | transloco) }}
+              </p>
+              @if (car(); as assigned) {
+                <app-badge tone="brand" [dot]="false">{{ assigned.category }}</app-badge>
+              }
+            </div>
+          </div>
+          <p class="muted">{{ 'account.reservationDetails.similar' | transloco }}</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'account.reservationDetails.term' | transloco }}</h2>
+          <div class="facts">
+            <app-key-value
+              [label]="'account.reservationDetails.pickup' | transloco"
+              [value]="details.startAt | businessDate"
+            />
+            <app-key-value
+              [label]="'account.reservationDetails.return' | transloco"
+              [value]="details.endAt | businessDate"
+            />
+            <app-key-value
+              [label]="'account.reservationDetails.days' | transloco"
+              [value]="details.figures.days"
+            />
+            <app-key-value
+              [label]="'account.reservationDetails.place' | transloco"
+              [value]="'account.reservations.place' | transloco"
+            />
+          </div>
+        </section>
+      </div>
+
+      <aside class="column">
+        <section class="card">
+          <h2 class="card__title">{{ 'account.reservationDetails.payment' | transloco }}</h2>
+          <app-payment-summary [figures]="details.figures" />
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <app-skeleton height="420px" />
+  }
+</div>
