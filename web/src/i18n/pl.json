@@ -6,12 +6,9 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "confirm": "Zatwierdź",
-    "back": "Wróć",
     "save": "Zapisz",
     "loading": "Wczytywanie…",
-    "perDay": "{{ price }} / doba",
-    "seatsCount": "{{ count }}-osobowy",
-    "requiredMark": "wymagane"
+    "seatsCount": "{{ count }}-osobowy"
   },
   "enums": {
     "ReservationStatus": {
