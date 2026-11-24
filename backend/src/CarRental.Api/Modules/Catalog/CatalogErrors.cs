@@ -41,5 +41,36 @@ internal static partial class Errors
         public static readonly Error InvalidDailyRate = Error.Validation(
             "Catalog.InvalidDailyRate",
             $"Daily rate must be greater than 0, at most {Category.MaxDailyRate:0} PLN, with at most 2 decimal places.");
+
+        public static readonly Error CarNotFound = Error.NotFound(
+            "Catalog.CarNotFound",
+            "Car not found.");
+
+        /// <summary>
+        /// RB-02: the return date and time must be later than the pickup date and time.
+        /// </summary>
+        public static readonly Error InvalidDateRange = Error.Validation(
+            "Catalog.InvalidDateRange",
+            "The return date and time must be later than the pickup date and time.");
+
+        public static readonly Error InvalidPriceMax = Error.Validation(
+            "Catalog.InvalidPriceMax",
+            "The maximum price must be greater than 0.");
+
+        public static readonly Error InvalidSeats = Error.Validation(
+            "Catalog.InvalidSeats",
+            "The number of seats must be greater than 0.");
+
+        public static readonly Error InvalidTransmission = Error.Validation(
+            "Catalog.InvalidTransmission",
+            "Unknown transmission.");
+
+        public static readonly Error InvalidDrivetrain = Error.Validation(
+            "Catalog.InvalidDrivetrain",
+            "Unknown drivetrain.");
+
+        public static readonly Error InvalidFuelType = Error.Validation(
+            "Catalog.InvalidFuelType",
+            "Unknown fuel type.");
     }
 }
