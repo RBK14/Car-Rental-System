@@ -188,8 +188,8 @@ Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez
    (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
 2. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
-5. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
+3. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
    polecanych aut (`FeaturedCarResponse`: pola `CatalogCarResponse` z CRS-104 bez ceny okresu). Backend potwierdza je,
    implementując endpoint.
-6. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
+4. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
    `CRS-27-web-public`, `CRS-17-web-client`, `CRS-22-web-staff`, `CRS-24-web-management`) niż tabela wyżej.
