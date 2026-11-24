@@ -7,6 +7,7 @@ import { dictionariesHandlers } from './handlers/dictionaries-handlers';
 import { fleetExtrasHandlers, fleetHandlers } from './handlers/fleet-handlers';
 import { reservationExtrasHandlers, reservationsHandlers } from './handlers/reservations-handlers';
 import { staffReservationsHandlers } from './handlers/staff-reservations-handlers';
+import { usersHandlers } from './handlers/users-handlers';
 import { readJsonSettingDomains } from './http/mock-http';
 import { setAuthMocked } from './http/session';
 
@@ -22,6 +23,7 @@ import { setAuthMocked } from './http/session';
 export const mockDomains = {
   auth: { mockedByDefault: false, handlers: authHandlers },
   accountExtras: { mockedByDefault: true, handlers: accountExtrasHandlers },
+  users: { mockedByDefault: false, handlers: usersHandlers },
   catalogExtras: { mockedByDefault: true, handlers: catalogExtrasHandlers },
   catalog: { mockedByDefault: false, handlers: catalogHandlers },
   reservationExtras: { mockedByDefault: true, handlers: reservationExtrasHandlers },

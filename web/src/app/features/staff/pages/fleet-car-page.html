@@ -1,0 +1,222 @@
+<div class="page">
+  <app-page-header
+    [title]="(isNew() ? 'staff.fleet.newTitle' : 'staff.fleet.editTitle') | transloco"
+    [subtitle]="'staff.fleet.subtitle' | transloco"
+    [breadcrumbs]="[
+      { label: 'staff.cars.heading' | transloco, link: paths.cars },
+      { label: (isNew() ? 'staff.fleet.newTitle' : 'staff.fleet.editTitle') | transloco },
+    ]"
+  >
+    @if (car.value(); as current) {
+      <app-car-status [status]="current.status" />
+    }
+  </app-page-header>
+
+  @if (!isNew() && car.errorStatus() === 404) {
+    <app-empty-state icon="car" [title]="'staff.fleet.notFound' | transloco">
+      <a app-button variant="secondary" [routerLink]="paths.cars">{{
+        'staff.fleet.backToList' | transloco
+      }}</a>
+    </app-empty-state>
+  } @else if (!isNew() && car.error()) {
+    <app-error-state (retry)="car.reload()" />
+  } @else if (!isNew() && !car.value()) {
+    <div class="page__grid" role="status" [attr.aria-label]="'common.loading' | transloco">
+      <app-skeleton height="520px" />
+      <app-skeleton height="320px" />
+    </div>
+  } @else {
+    <div class="page__grid">
+      <form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h2 class="card__title">{{ 'staff.fleet.data' | transloco }}</h2>
+        @if (formError(); as message) {
+          <app-alert tone="danger">{{ message }}</app-alert>
+        }
+        <div class="form__row">
+          <app-form-field [label]="'staff.fleet.fields.registrationNumber' | transloco">
+            <input appInput formControlName="registrationNumber" autocomplete="off" />
+          </app-form-field>
+          <app-form-field [label]="'staff.fleet.fields.category' | transloco">
+            <select appInput formControlName="categoryId">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (item of categories.value() ?? []; track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+        <div class="form__row">
+          <app-form-field [label]="'staff.fleet.fields.make' | transloco">
+            <select appInput formControlName="makeId">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (item of makes.value() ?? []; track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'staff.fleet.fields.model' | transloco">
+            <select appInput formControlName="modelId">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (item of models.value() ?? []; track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+        <div class="form__row">
+          <app-form-field [label]="'staff.fleet.fields.transmission' | transloco">
+            <select appInput formControlName="transmission">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (value of transmissions; track value) {
+                <option [value]="value">{{ 'enums.Transmission.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'staff.fleet.fields.drivetrain' | transloco">
+            <select appInput formControlName="drivetrain">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (value of drivetrains; track value) {
+                <option [value]="value">{{ 'enums.Drivetrain.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field [label]="'staff.fleet.fields.fuelType' | transloco">
+            <select appInput formControlName="fuelType">
+              <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+              @for (value of fuelTypes; track value) {
+                <option [value]="value">{{ 'enums.FuelType.' + value | transloco }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+        <div class="form__row">
+          <app-form-field [label]="'staff.fleet.fields.seats' | transloco">
+            <input appInput type="number" min="1" max="9" formControlName="seats" />
+          </app-form-field>
+          <app-form-field [label]="'staff.fleet.fields.mileage' | transloco">
+            <input appInput type="number" min="0" formControlName="mileage" />
+          </app-form-field>
+        </div>
+
+        <fieldset class="form">
+          <legend class="card__title">{{ 'staff.fleet.equipment' | transloco }}</legend>
+          @if (equipment.value(); as items) {
+            <div class="checks">
+              @for (item of items; track item.id) {
+                <app-checkbox [formControl]="equipmentControl(item.id)">{{
+                  item.name
+                }}</app-checkbox>
+              }
+            </div>
+          }
+        </fieldset>
+
+        <div class="form__actions">
+          <a app-button variant="secondary" [routerLink]="paths.cars">{{
+            'common.cancel' | transloco
+          }}</a>
+          <button app-button type="submit" [loading]="saving()">
+            {{ (isNew() ? 'staff.fleet.create' : 'staff.fleet.save') | transloco }}
+          </button>
+        </div>
+      </form>
+
+      <aside class="column">
+        @if (car.value(); as current) {
+          <section class="card">
+            <h2 class="card__title">{{ 'staff.fleet.photo.title' | transloco }}</h2>
+            <app-car-photo
+              class="photo"
+              [src]="photoPreview() ?? current.photoUrl"
+              [alt]="current.name"
+            />
+            <label class="muted" for="car-photo-file">{{
+              'staff.fleet.photo.hint' | transloco
+            }}</label>
+            <input
+              id="car-photo-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="choosePhoto($event)"
+            />
+            @if (photoError(); as message) {
+              <app-alert tone="danger">{{ message }}</app-alert>
+            }
+            <button
+              app-button
+              variant="secondary"
+              type="button"
+              [disabled]="!photo()"
+              [loading]="uploading()"
+              (click)="uploadPhoto()"
+            >
+              {{ 'staff.fleet.photo.upload' | transloco }}
+            </button>
+          </section>
+
+          <section class="card">
+            <h2 class="card__title">{{ 'staff.fleet.status.title' | transloco }}</h2>
+            @if (current.unavailableReason) {
+              <p class="muted">
+                {{
+                  'staff.fleet.status.currentReason'
+                    | transloco: { reason: reasonLabel(current.unavailableReason) }
+                }}
+              </p>
+            }
+            <form class="form" [formGroup]="statusForm" (ngSubmit)="changeStatus()" novalidate>
+              <app-form-field [label]="'staff.fleet.status.status' | transloco">
+                <select appInput formControlName="status">
+                  @for (status of statuses; track status) {
+                    <option [value]="status">{{ 'enums.CarStatus.' + status | transloco }}</option>
+                  }
+                </select>
+              </app-form-field>
+              @if (needsReason()) {
+                <app-form-field [label]="'staff.fleet.status.reason' | transloco">
+                  <select appInput formControlName="reason">
+                    <option value="">{{ 'staff.fleet.choose' | transloco }}</option>
+                    @for (reason of reasons; track reason) {
+                      <option [value]="reason">
+                        {{ 'staff.fleet.reasons.' + reason | transloco }}
+                      </option>
+                    }
+                  </select>
+                </app-form-field>
+              }
+              @if (otherReason()) {
+                <app-form-field [label]="'staff.fleet.status.otherReason' | transloco">
+                  <input appInput formControlName="otherReason" autocomplete="off" />
+                </app-form-field>
+              }
+              @if (warnUpcoming()) {
+                <app-alert tone="warning" [title]="'staff.fleet.status.upcomingTitle' | transloco">
+                  {{ 'staff.fleet.status.upcomingBody' | transloco }}
+                  <ul class="list">
+                    @for (item of upcoming.value() ?? []; track item.id) {
+                      <li class="list__item">
+                        <span>{{ item.number }} · {{ item.customer }}</span>
+                        <span>{{ item.startAt | businessDate: 'd MMM, HH:mm' }}</span>
+                      </li>
+                    }
+                  </ul>
+                </app-alert>
+              }
+              @if (statusError(); as message) {
+                <app-alert tone="danger">{{ message }}</app-alert>
+              }
+              <button app-button variant="dark" type="submit" [loading]="changingStatus()">
+                {{ 'staff.fleet.status.submit' | transloco }}
+              </button>
+            </form>
+          </section>
+        } @else {
+          <section class="card">
+            <h2 class="card__title">{{ 'staff.fleet.photo.title' | transloco }}</h2>
+            <p class="muted">{{ 'staff.fleet.photo.afterCreate' | transloco }}</p>
+          </section>
+        }
+      </aside>
+    </div>
+  }
+</div>

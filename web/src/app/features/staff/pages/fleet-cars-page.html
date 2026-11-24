@@ -1,0 +1,156 @@
+<div class="page">
+  <app-page-header
+    [title]="'staff.cars.heading' | transloco"
+    [subtitle]="'staff.cars.subtitle' | transloco"
+  >
+    <a app-button [routerLink]="paths.fleet + '/nowy'">
+      <app-icon name="plus" [size]="18" />
+      {{ 'staff.cars.add' | transloco }}
+    </a>
+  </app-page-header>
+
+  @if (summary.value(); as tiles) {
+    <ul class="metrics" role="list">
+      <li>
+        <app-metric-card
+          [label]="'staff.cars.summary.total' | transloco"
+          [value]="tiles.total"
+          icon="car"
+        />
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.cars.summary.available' | transloco"
+          [value]="tiles.available"
+          icon="check-circle"
+        />
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.cars.summary.inRental' | transloco"
+          [value]="tiles.rented + tiles.lateReturn"
+          icon="key"
+        >
+          {{ 'staff.cars.summary.late' | transloco: { count: tiles.lateReturn } }}
+        </app-metric-card>
+      </li>
+      <li>
+        <app-metric-card
+          [label]="'staff.cars.summary.unavailable' | transloco"
+          [value]="tiles.unavailable"
+          icon="wrench"
+        >
+          {{ 'staff.cars.summary.inService' | transloco: { count: tiles.inService } }}
+        </app-metric-card>
+      </li>
+    </ul>
+  }
+
+  <section class="card card--flush">
+    <div class="filters">
+      <app-form-field
+        class="filters__search"
+        [label]="'staff.cars.filters.search' | transloco"
+        leadingIcon="search"
+      >
+        <input appInput type="search" [formControl]="search" />
+      </app-form-field>
+      <app-form-field [label]="'staff.cars.filters.status' | transloco">
+        <select appInput [value]="filterValue('status')" (change)="setFilter('status', $event)">
+          <option value="">{{ 'staff.cars.filters.all' | transloco }}</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ 'enums.CarStatus.' + status | transloco }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field [label]="'staff.cars.filters.category' | transloco">
+        <select
+          appInput
+          [value]="filterValue('categoryId')"
+          (change)="setFilter('categoryId', $event)"
+        >
+          <option value="">{{ 'staff.cars.filters.all' | transloco }}</option>
+          @for (category of categories.value() ?? []; track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field [label]="'staff.cars.filters.make' | transloco">
+        <select appInput [value]="filterValue('makeId')" (change)="setFilter('makeId', $event)">
+          <option value="">{{ 'staff.cars.filters.all' | transloco }}</option>
+          @for (make of makes.value() ?? []; track make.id) {
+            <option [value]="make.id">{{ make.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field [label]="'staff.cars.filters.transmission' | transloco">
+        <select
+          appInput
+          [value]="filterValue('transmission')"
+          (change)="setFilter('transmission', $event)"
+        >
+          <option value="">{{ 'staff.cars.filters.all' | transloco }}</option>
+          @for (value of transmissions; track value) {
+            <option [value]="value">{{ 'enums.Transmission.' + value | transloco }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field [label]="'staff.cars.filters.fuelType' | transloco">
+        <select appInput [value]="filterValue('fuelType')" (change)="setFilter('fuelType', $event)">
+          <option value="">{{ 'staff.cars.filters.all' | transloco }}</option>
+          @for (value of fuelTypes; track value) {
+            <option [value]="value">{{ 'enums.FuelType.' + value | transloco }}</option>
+          }
+        </select>
+      </app-form-field>
+      <button app-button variant="ghost" type="button" (click)="clearFilters()">
+        {{ 'staff.cars.filters.clear' | transloco }}
+      </button>
+    </div>
+
+    @if (cars.error()) {
+      <app-error-state (retry)="cars.reload()" />
+    } @else {
+      <app-data-table
+        [label]="'staff.cars.heading' | transloco"
+        [data]="cars.value()?.items ?? []"
+        [columns]="columns()"
+        [loading]="cars.isLoading()"
+        [emptyText]="'staff.cars.empty' | transloco"
+        [sort]="query().sort"
+        (sortChange)="setSort($event)"
+      >
+        <ng-template appCell="registrationNumber" let-car>
+          <app-cell-stack [title]="car.name" [subtitle]="car.registrationNumber">
+            <app-car-photo class="thumb" size="sm" [src]="car.photoUrl" [alt]="car.name" />
+          </app-cell-stack>
+        </ng-template>
+        <ng-template appCell="transmission" let-car>{{
+          'enums.Transmission.' + car.transmission | transloco
+        }}</ng-template>
+        <ng-template appCell="fuelType" let-car>{{
+          'enums.FuelType.' + car.fuelType | transloco
+        }}</ng-template>
+        <ng-template appCell="mileage" let-car>{{ car.mileage | number }} km</ng-template>
+        <ng-template appCell="status" let-car>
+          <app-car-status [status]="car.status" />
+        </ng-template>
+        <ng-template appCell="actions" let-car>
+          <a app-icon-button icon="pencil" variant="ghost" [routerLink]="[paths.fleet, car.id]">
+            {{ 'staff.cars.editOf' | transloco: { name: car.registrationNumber } }}
+          </a>
+        </ng-template>
+      </app-data-table>
+      @if (cars.value(); as page) {
+        <div class="card__footer">
+          <app-pagination
+            [page]="page.page"
+            [pageSize]="page.pageSize"
+            [totalCount]="page.totalCount"
+            (pageChange)="setPage($event)"
+          />
+        </div>
+      }
+    }
+  </section>
+</div>

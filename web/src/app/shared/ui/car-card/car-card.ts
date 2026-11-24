@@ -38,6 +38,9 @@ export interface CarSpec {
         <p class="car-card__price">
           <span class="car-card__amount">{{ price() | currency: 'PLN' : 'symbol' : '1.0-2' }}</span>
           <span class="car-card__unit">{{ priceUnit() ?? ('ui.carCard.perDay' | transloco) }}</span>
+          @if (priceNote(); as note) {
+            <span class="car-card__note">{{ note }}</span>
+          }
         </p>
         <a
           app-button
@@ -105,6 +108,7 @@ export interface CarSpec {
 
     .car-card__price {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       gap: var(--space-4);
     }
@@ -118,6 +122,12 @@ export interface CarSpec {
       font: var(--font-body-sm);
       color: var(--color-text-tertiary);
     }
+
+    .car-card__note {
+      flex-basis: 100%;
+      font: var(--font-body-sm-medium);
+      color: var(--color-text-secondary);
+    }
   `,
 })
 export class CarCard {
@@ -127,6 +137,8 @@ export class CarCard {
   readonly price = input.required<number>();
   /** Text after the price; defaults to "/ doba". With a searched period the page passes e.g. "za 3 doby". */
   readonly priceUnit = input<string | null>(null);
+  /** Line under the price, e.g. the price of the whole searched period (RB-06). */
+  readonly priceNote = input<string | null>(null);
   readonly photoUrl = input<string | null>(null);
   readonly link = input.required<string | readonly unknown[]>();
   readonly queryParams = input<Record<string, string> | null>(null);

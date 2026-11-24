@@ -6,7 +6,15 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "confirm": "Zatwierdź",
-    "loading": "Wczytywanie…"
+    "loading": "Wczytywanie…",
+    "save": "Zapisz",
+    "unsavedChanges": {
+      "title": "Opuścić formularz?",
+      "message": "Masz niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
+      "leave": "Wyjdź bez zapisu",
+      "stay": "Zostań"
+    },
+    "seatsCount": "{{ count }}-osobowy"
   },
   "enums": {
     "ReservationStatus": {
@@ -55,6 +63,11 @@
     "HandoverKind": {
       "Issue": "Protokół wydania",
       "Return": "Protokół zwrotu"
+    },
+    "Drivetrain": {
+      "Fwd": "Przedni (FWD)",
+      "Rwd": "Tylny (RWD)",
+      "Awd": "4×4 (AWD)"
     }
   },
   "ui": {
@@ -155,6 +168,13 @@
       "balance": "Saldo do zapłaty",
       "due": "Do dopłaty",
       "settled": "Rozliczona"
+    },
+    "rentalPeriod": {
+      "errors": {
+        "required": "Wybierz datę i godzinę odbioru oraz zwrotu.",
+        "order": "Zwrot musi nastąpić po odbiorze.",
+        "past": "Odbiór nie może być w przeszłości."
+      }
     }
   },
   "layout": {
@@ -234,16 +254,147 @@
   },
   "public": {
     "home": {
-      "title": "Strona główna"
+      "title": "Strona główna",
+      "eyebrow": "Wynajem samochodów we Wrocławiu",
+      "headline": "Wynajmij samochód w kilka minut",
+      "lead": "Wybierz termin, porównaj dostępne auta i zarezerwuj online. Płacisz za rozpoczęte doby, bez ukrytych opłat.",
+      "popular": {
+        "title": "Popularne samochody",
+        "subtitle": "Auta, które klienci wybierają najczęściej.",
+        "all": "Zobacz wszystkie",
+        "empty": "Wkrótce pokażemy tu polecane samochody."
+      },
+      "howItWorks": {
+        "title": "Jak to działa",
+        "subtitle": "Od wyboru terminu do odbioru kluczyków.",
+        "steps": {
+          "search": {
+            "title": "Wybierz termin",
+            "body": "Podaj datę odbioru i zwrotu. Pokażemy tylko auta wolne w tym czasie."
+          },
+          "book": {
+            "title": "Zarezerwuj i zapłać",
+            "body": "Potwierdź dane z konta, zaakceptuj regulamin i opłać rezerwację online."
+          },
+          "drive": {
+            "title": "Odbierz i jedź",
+            "body": "Odbierz samochód w naszym punkcie we Wrocławiu i zwróć go w tym samym miejscu."
+          }
+        }
+      }
     },
     "cars": {
-      "title": "Samochody"
+      "title": "Samochody",
+      "heading": "Dostępne samochody",
+      "subtitle": "Auta wolne w wybranym terminie. Cena obejmuje wszystkie rozpoczęte doby.",
+      "results": "Znalezione samochody: {{ count }}",
+      "period": "{{ from }} – {{ to }}",
+      "sortLabel": "Sortuj",
+      "sort": {
+        "price": "Cena: od najniższej",
+        "-price": "Cena: od najwyższej",
+        "make": "Marka: A–Z",
+        "model": "Model: A–Z",
+        "-seats": "Liczba miejsc: od największej"
+      },
+      "filters": {
+        "category": "Kategoria",
+        "make": "Marka",
+        "price": "Cena za dobę",
+        "transmission": "Skrzynia biegów",
+        "seats": "Liczba miejsc",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo",
+        "any": "Dowolna",
+        "anyMake": "Wszystkie marki",
+        "anySeats": "Dowolna",
+        "seatsAtLeast": "co najmniej {{ count }}"
+      },
+      "totalFor": "{{ days }} × doba, razem {{ total }}",
+      "noPeriod": {
+        "title": "Wybierz termin wynajmu",
+        "description": "Podaj datę i godzinę odbioru oraz zwrotu, a pokażemy samochody wolne w tym czasie."
+      },
+      "empty": {
+        "title": "Brak dostępnych samochodów w tym terminie",
+        "description": "Zmień termin albo wyczyść filtry, żeby zobaczyć więcej aut.",
+        "clear": "Wyczyść filtry"
+      }
     },
     "carDetails": {
-      "title": "Szczegóły samochodu"
+      "title": "Szczegóły samochodu",
+      "breadcrumb": "Samochody",
+      "specs": {
+        "seats": "Miejsca",
+        "transmission": "Skrzynia",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo"
+      },
+      "equipment": "Wyposażenie",
+      "noEquipment": "Ten samochód nie ma dodatkowego wyposażenia.",
+      "conditions": {
+        "title": "Warunki wynajmu",
+        "place": "Odbiór i zwrot w jednym punkcie: Wrocław, ul. Żmigrodzka 75A.",
+        "days": "Płacisz za każdą rozpoczętą dobę liczoną od godziny odbioru.",
+        "similar": "Gwarantujemy kategorię i skrzynię biegów; samochód może zostać zamieniony na podobny."
+      },
+      "rate": "Stawka za dobę",
+      "days": "Liczba dób",
+      "daysValue": "× {{ count }}",
+      "total": "Do zapłaty",
+      "orSimilar": "{{ name }} lub podobny",
+      "book": "Zarezerwuj",
+      "unavailable": {
+        "title": "Samochód jest zajęty w tym terminie",
+        "body": "Wybierz inny termin albo zobacz inne auta wolne w tym czasie.",
+        "link": "Pokaż dostępne samochody"
+      },
+      "noPeriod": {
+        "title": "Wybierz termin, żeby zobaczyć cenę",
+        "description": "Cena zależy od liczby rozpoczętych dób wynajmu."
+      },
+      "notFound": {
+        "title": "Nie znaleziono samochodu",
+        "description": "Ten samochód nie jest już dostępny w ofercie.",
+        "back": "Wróć do listy samochodów"
+      }
     },
     "terms": {
-      "title": "Regulamin"
+      "title": "Regulamin",
+      "heading": "Regulamin wypożyczalni",
+      "subtitle": "Najważniejsze zasady rezerwacji, płatności i zwrotu samochodu.",
+      "sections": {
+        "booking": {
+          "title": "Rezerwacja",
+          "body": "Rezerwacji dokonuje zalogowany klient na wybrany termin odbioru i zwrotu. Rezerwujesz konkretny samochód, ale gwarantujemy jego kategorię i rodzaj skrzyni biegów: w razie potrzeby wypożyczalnia może przydzielić podobny samochód tej samej kategorii z taką samą skrzynią."
+        },
+        "price": {
+          "title": "Cena",
+          "body": "Cena to stawka dobowa kategorii pomnożona przez liczbę rozpoczętych dób wynajmu. Stawka zapisana w rezerwacji nie zmienia się, nawet gdy cennik zostanie później zmieniony."
+        },
+        "payment": {
+          "title": "Płatność",
+          "body": "Rezerwacja czeka na płatność i zostaje potwierdzona po jej opłaceniu. Płatność w systemie jest testowa: środki nie są pobierane."
+        },
+        "cancellation": {
+          "title": "Anulowanie",
+          "body": "Rezerwację można anulować bez opłat do chwili wydania samochodu. Płatność testowa nie jest zwracana."
+        },
+        "return": {
+          "title": "Zwrot i opóźnienia",
+          "body": "Samochód zwracasz w tym samym punkcie. Przy zwrocie po terminie wypożyczalnia może wydłużyć wynajem i naliczyć karę, którą należy dopłacić."
+        }
+      }
+    },
+    "search": {
+      "pickupDate": "Data odbioru",
+      "pickupTime": "Godzina odbioru",
+      "returnDate": "Data zwrotu",
+      "returnTime": "Godzina zwrotu",
+      "place": "Miejsce odbioru i zwrotu",
+      "address": "Wrocław, ul. Żmigrodzka 75A",
+      "submit": "Szukaj",
+      "update": "Zmień termin"
     }
   },
   "booking": {
@@ -256,10 +407,27 @@
   },
   "account": {
     "login": {
-      "title": "Logowanie"
+      "title": "Logowanie",
+      "heading": "Zaloguj się",
+      "subtitle": "Zaloguj się, żeby zarezerwować samochód i śledzić swoje rezerwacje.",
+      "submit": "Zaloguj się",
+      "noAccount": "Nie masz konta?",
+      "toRegister": "Zarejestruj się"
     },
     "register": {
-      "title": "Rejestracja"
+      "title": "Rejestracja",
+      "heading": "Załóż konto",
+      "subtitle": "Konto pozwala rezerwować samochody i opłacać rezerwacje online.",
+      "passwordHint": "Co najmniej 8 znaków: wielka i mała litera, cyfra i znak specjalny.",
+      "terms": "Akceptuję",
+      "termsLink": "regulamin wypożyczalni",
+      "submit": "Załóż konto",
+      "hasAccount": "Masz już konto?",
+      "toLogin": "Zaloguj się",
+      "errors": {
+        "passwordMismatch": "Hasła się różnią.",
+        "termsRequired": "Zaakceptuj regulamin, żeby założyć konto."
+      }
     },
     "profile": {
       "title": "Moje konto"
@@ -269,6 +437,14 @@
     },
     "reservationDetails": {
       "title": "Szczegóły rezerwacji"
+    },
+    "fields": {
+      "email": "Adres e-mail",
+      "password": "Hasło",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "phoneNumber": "Telefon",
+      "confirmPassword": "Powtórz hasło"
     }
   },
   "staff": {
@@ -410,13 +586,95 @@
       "title": "Zwroty"
     },
     "cars": {
-      "title": "Samochody"
+      "title": "Samochody",
+      "heading": "Samochody",
+      "subtitle": "Flota wypożyczalni ze statusami i danymi technicznymi.",
+      "add": "Dodaj samochód",
+      "empty": "Brak samochodów spełniających kryteria.",
+      "editOf": "Edytuj samochód {{ name }}",
+      "summary": {
+        "total": "Wszystkie auta",
+        "available": "Dostępne",
+        "inRental": "W wynajmie",
+        "late": "opóźnione: {{ count }}",
+        "unavailable": "Niedostępne",
+        "inService": "w serwisie: {{ count }}"
+      },
+      "filters": {
+        "search": "Szukaj (rejestracja, marka, model)",
+        "status": "Status",
+        "category": "Kategoria",
+        "make": "Marka",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "all": "Wszystkie",
+        "clear": "Wyczyść filtry"
+      },
+      "table": {
+        "car": "Pojazd",
+        "category": "Kategoria",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "seats": "Miejsca",
+        "mileage": "Przebieg",
+        "status": "Status",
+        "actions": "Akcje"
+      }
     },
     "carDetails": {
       "title": "Szczegóły samochodu"
     },
     "fleet": {
-      "title": "Zarządzanie flotą"
+      "title": "Zarządzanie flotą",
+      "newTitle": "Nowy samochód",
+      "editTitle": "Edycja samochodu",
+      "subtitle": "Dane techniczne, wyposażenie, zdjęcie i status samochodu.",
+      "notFound": "Nie znaleziono samochodu",
+      "backToList": "Wróć do listy",
+      "data": "Dane samochodu",
+      "choose": "Wybierz",
+      "equipment": "Wyposażenie",
+      "create": "Dodaj samochód",
+      "save": "Zapisz zmiany",
+      "fields": {
+        "registrationNumber": "Numer rejestracyjny",
+        "category": "Kategoria",
+        "make": "Marka",
+        "model": "Model",
+        "transmission": "Skrzynia biegów",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo",
+        "seats": "Liczba miejsc",
+        "mileage": "Przebieg (km)"
+      },
+      "photo": {
+        "title": "Zdjęcie",
+        "hint": "JPEG, PNG lub WebP, do 5 MB.",
+        "upload": "Wgraj zdjęcie",
+        "afterCreate": "Zdjęcie dodasz po zapisaniu samochodu."
+      },
+      "status": {
+        "title": "Status",
+        "status": "Nowy status",
+        "reason": "Powód niedostępności",
+        "otherReason": "Opis powodu",
+        "currentReason": "Obecny powód: {{ reason }}",
+        "upcomingTitle": "Samochód ma nadchodzące rezerwacje",
+        "upcomingBody": "Po zmianie statusu trafią one do konfliktów do rozwiązania (zamiana auta lub anulowanie).",
+        "submit": "Zmień status"
+      },
+      "reasons": {
+        "Service": "Serwis",
+        "Damage": "Uszkodzenie",
+        "Cleaning": "Czyszczenie",
+        "Other": "Inny powód"
+      },
+      "toast": {
+        "created": "Dodano samochód. Możesz teraz wgrać zdjęcie.",
+        "saved": "Zapisano zmiany.",
+        "statusChanged": "Zmieniono status samochodu.",
+        "photoUploaded": "Wgrano zdjęcie."
+      }
     },
     "customers": {
       "title": "Klienci",
@@ -500,13 +758,163 @@
   },
   "admin": {
     "categories": {
-      "title": "Kategorie i stawki"
+      "title": "Kategorie i stawki",
+      "heading": "Kategorie i stawki",
+      "subtitle": "Kategorie aut i ich stawki dobowe. Cena rezerwacji to stawka × liczba rozpoczętych dób.",
+      "add": "Nowa kategoria",
+      "empty": "Brak kategorii.",
+      "table": {
+        "name": "Nazwa",
+        "dailyRate": "Stawka dobowa",
+        "carCount": "Liczba aut",
+        "actions": "Akcje"
+      },
+      "editOf": "Edytuj kategorię {{ name }}",
+      "deleteOf": "Usuń kategorię {{ name }}",
+      "fields": {
+        "name": "Nazwa kategorii",
+        "dailyRate": "Stawka dobowa (zł)",
+        "dailyRateHint": "Kwota dodatnia, najwyżej dwa miejsca po przecinku."
+      },
+      "edit": {
+        "title": "Edycja: {{ name }}",
+        "saveName": "Zapisz nazwę",
+        "saveRate": "Zmień stawkę",
+        "rateNotice": "Nowa stawka dotyczy tylko nowych rezerwacji. Istniejące zachowują stawkę z chwili rezerwacji."
+      },
+      "create": {
+        "title": "Nowa kategoria",
+        "submit": "Dodaj kategorię"
+      },
+      "deleteDialog": {
+        "title": "Usunąć kategorię {{ name }}?",
+        "message": "Kategorii przypisanej do samochodów nie można usunąć.",
+        "confirm": "Usuń kategorię"
+      },
+      "toast": {
+        "created": "Dodano kategorię.",
+        "renamed": "Zapisano nazwę kategorii.",
+        "rateChanged": "Zmieniono stawkę. Dotyczy nowych rezerwacji.",
+        "deleted": "Usunięto kategorię."
+      },
+      "calculator": {
+        "title": "Kalkulator ceny",
+        "subtitle": "Cena okresu wyliczona przez system: stawka × rozpoczęte doby.",
+        "category": "Kategoria",
+        "choose": "Wybierz kategorię",
+        "pickupDate": "Data odbioru",
+        "pickupTime": "Godzina odbioru",
+        "returnDate": "Data zwrotu",
+        "returnTime": "Godzina zwrotu",
+        "rate": "Stawka dobowa",
+        "days": "Liczba dób",
+        "total": "Cena"
+      }
     },
     "dictionaries": {
-      "title": "Słowniki"
+      "title": "Słowniki",
+      "heading": "Słowniki",
+      "subtitle": "Marki, modele i wyposażenie używane w formularzu samochodu.",
+      "add": "Dodaj",
+      "empty": "Brak pozycji.",
+      "newName": "Nowa nazwa: {{ name }}",
+      "renameOf": "Zmień nazwę: {{ name }}",
+      "deleteOf": "Usuń: {{ name }}",
+      "makes": {
+        "title": "Marki",
+        "subtitle": "Wybierz markę, żeby zobaczyć jej modele.",
+        "add": "Nowa marka",
+        "usage": "modele: {{ count }}"
+      },
+      "models": {
+        "title": "Modele",
+        "titleOf": "Modele marki {{ make }}",
+        "add": "Nowy model",
+        "usage": "auta: {{ count }}",
+        "chooseMake": "Wybierz markę z listy obok."
+      },
+      "equipment": {
+        "title": "Wyposażenie",
+        "subtitle": "Elementy wyposażenia do zaznaczenia przy samochodzie.",
+        "add": "Nowe wyposażenie",
+        "usage": "auta: {{ count }}"
+      },
+      "deleteDialog": {
+        "title": "Usunąć „{{ name }}”?",
+        "message": "Pozycji używanej przez samochody lub modele nie można usunąć.",
+        "confirm": "Usuń"
+      },
+      "toast": {
+        "added": "Dodano pozycję.",
+        "renamed": "Zmieniono nazwę.",
+        "deleted": "Usunięto pozycję."
+      }
     },
     "users": {
-      "title": "Użytkownicy i role"
+      "title": "Użytkownicy i role",
+      "heading": "Użytkownicy i role",
+      "subtitle": "Konta klientów i pracowników, role i blokady.",
+      "tabsLabel": "Filtr ról",
+      "tabs": {
+        "all": "Wszyscy",
+        "Staff": "Pracownicy",
+        "Admin": "Administratorzy",
+        "Customer": "Klienci"
+      },
+      "search": "Szukaj po imieniu, nazwisku lub e-mailu",
+      "empty": "Brak kont spełniających kryteria.",
+      "table": {
+        "user": "Użytkownik",
+        "phone": "Telefon",
+        "role": "Rola",
+        "status": "Status",
+        "actions": "Akcje"
+      },
+      "status": {
+        "active": "Aktywne",
+        "locked": "Zablokowane"
+      },
+      "self": "Twoje konto",
+      "makeAdmin": "Nadaj rolę administratora",
+      "makeStaff": "Zmień na pracownika",
+      "lock": "Zablokuj",
+      "lockOf": "Zablokuj konto {{ name }}",
+      "unlock": "Odblokuj",
+      "lockDialog": {
+        "title": "Zablokować konto {{ name }}?",
+        "message": "Zablokowany użytkownik nie zaloguje się, dopóki konto nie zostanie odblokowane.",
+        "confirm": "Zablokuj konto"
+      },
+      "toast": {
+        "created": "Konto zostało utworzone.",
+        "roleChanged": "Zmieniono rolę: {{ name }}.",
+        "locked": "Zablokowano konto: {{ name }}.",
+        "unlocked": "Odblokowano konto: {{ name }}."
+      },
+      "create": {
+        "title": "Nowe konto pracownika",
+        "subtitle": "Klienci zakładają konta sami. Tu tworzysz konta pracowników i administratorów.",
+        "passwordHint": "Hasło początkowe: co najmniej 8 znaków, wielka i mała litera, cyfra i znak specjalny.",
+        "submit": "Utwórz konto"
+      },
+      "fields": {
+        "firstName": "Imię",
+        "lastName": "Nazwisko",
+        "email": "Adres e-mail",
+        "phoneNumber": "Telefon (opcjonalnie)",
+        "role": "Rola",
+        "password": "Hasło początkowe"
+      },
+      "roles": {
+        "Staff": {
+          "tag": "Obsługa",
+          "body": "Obsługuje rezerwacje, wydania i zwroty, zarządza flotą i widzi klientów."
+        },
+        "Admin": {
+          "tag": "Pełny dostęp",
+          "body": "Ma uprawnienia pracownika, a do tego zarządza kategoriami, stawkami, słownikami i kontami."
+        }
+      }
     }
   },
   "designSystem": {
