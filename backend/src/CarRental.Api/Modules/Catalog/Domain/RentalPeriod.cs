@@ -1,7 +1,7 @@
-namespace CarRental.Api.Modules.Catalog.Cars;
+namespace CarRental.Api.Modules.Catalog.Domain;
 
 /// <summary>
-/// The rental period shared by the car search and the car details.
+/// The rental period shared by the car search, the car details and the price preview.
 /// </summary>
 internal static class RentalPeriod
 {

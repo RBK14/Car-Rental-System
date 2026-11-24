@@ -1,3 +1,4 @@
+using CarRental.Api.Modules.Catalog.Domain;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Validation;
 
