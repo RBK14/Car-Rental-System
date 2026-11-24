@@ -1,0 +1,57 @@
+// Shared look of the sign-in and registration forms in the auth layout.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.auth__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.auth__title {
+  font: var(--font-h1);
+  letter-spacing: var(--tracking-h1);
+}
+
+.auth__subtitle {
+  font: var(--font-body-md);
+  color: var(--color-text-secondary);
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.auth__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+@media (max-width: 520px) {
+  .auth__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.auth__error {
+  font: var(--font-body-sm-medium);
+  color: var(--color-text-danger);
+}
+
+.auth__switch {
+  font: var(--font-body-md);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.auth__switch a,
+.auth__terms a {
+  color: var(--color-text-brand);
+  font-weight: 600;
+}

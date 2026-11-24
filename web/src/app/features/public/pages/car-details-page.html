@@ -1,0 +1,168 @@
+<div class="container page">
+  @if (notFound()) {
+    <app-empty-state
+      icon="car"
+      [title]="'public.carDetails.notFound.title' | transloco"
+      [description]="'public.carDetails.notFound.description' | transloco"
+    >
+      <a app-button variant="secondary" [routerLink]="paths.cars" [queryParams]="periodParams()">
+        <app-icon name="arrow-left" [size]="18" />
+        {{ 'public.carDetails.notFound.back' | transloco }}
+      </a>
+    </app-empty-state>
+  } @else if (!period()) {
+    <app-empty-state
+      icon="calendar"
+      [title]="'public.carDetails.noPeriod.title' | transloco"
+      [description]="'public.carDetails.noPeriod.description' | transloco"
+    />
+    <app-period-search [showPlace]="false" (searched)="searchPeriod($event)" />
+  } @else if (failed()) {
+    <app-error-state (retry)="details.reload()" />
+  } @else if (periodError(); as code) {
+    <app-period-search
+      [period]="period()"
+      [serverError]="code"
+      [showPlace]="false"
+      (searched)="searchPeriod($event)"
+    />
+  } @else if (details.value(); as value) {
+    @let car = value.car;
+    <app-page-header
+      [title]="car.name"
+      [breadcrumbs]="[
+        { label: 'public.carDetails.breadcrumb' | transloco, link: paths.cars },
+        { label: car.name },
+      ]"
+    >
+      <app-badge tone="brand" [dot]="false">{{ car.category }}</app-badge>
+    </app-page-header>
+
+    <div class="layout">
+      <div class="main">
+        <app-car-photo class="photo" [src]="car.photoUrl" [alt]="car.name" priority />
+
+        <ul class="specs" role="list">
+          <li>
+            <app-spec-tile
+              [icon]="icons.seats"
+              [label]="'public.carDetails.specs.seats' | transloco"
+              [value]="'common.seatsCount' | transloco: { count: car.seats }"
+            />
+          </li>
+          <li>
+            <app-spec-tile
+              [icon]="icons.transmission"
+              [label]="'public.carDetails.specs.transmission' | transloco"
+              [value]="'enums.Transmission.' + car.transmission | transloco"
+            />
+          </li>
+          <li>
+            <app-spec-tile
+              [icon]="icons.drivetrain"
+              [label]="'public.carDetails.specs.drivetrain' | transloco"
+              [value]="'enums.Drivetrain.' + car.drivetrain | transloco"
+            />
+          </li>
+          <li>
+            <app-spec-tile
+              [icon]="icons.fuelType"
+              [label]="'public.carDetails.specs.fuelType' | transloco"
+              [value]="'enums.FuelType.' + car.fuelType | transloco"
+            />
+          </li>
+        </ul>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'public.carDetails.equipment' | transloco }}</h2>
+          @if (car.equipment.length) {
+            <ul class="equipment" role="list">
+              @for (item of car.equipment; track item) {
+                <li>
+                  <app-check-item>{{ item }}</app-check-item>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">{{ 'public.carDetails.noEquipment' | transloco }}</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'public.carDetails.conditions.title' | transloco }}</h2>
+          <ul class="conditions" role="list">
+            <li>
+              <app-icon name="map-pin" [size]="18" />
+              {{ 'public.carDetails.conditions.place' | transloco }}
+            </li>
+            <li>
+              <app-icon name="clock" [size]="18" />
+              {{ 'public.carDetails.conditions.days' | transloco }}
+            </li>
+            <li>
+              <app-icon name="shield" [size]="18" />
+              {{ 'public.carDetails.conditions.similar' | transloco }}
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="aside">
+        @let moments = period()!;
+        <app-booking-summary
+          [carName]="'public.carDetails.orSimilar' | transloco: { name: car.name }"
+          [category]="car.category"
+          [photoUrl]="car.photoUrl"
+          [pickup]="format(moments.pickup)"
+          [returnAt]="format(moments.return)"
+          [place]="'public.search.address' | transloco"
+        >
+          <app-summary-row
+            [label]="'public.carDetails.rate' | transloco"
+            [value]="(car.dailyRate | currency: 'PLN' : 'symbol' : '1.0-2') ?? ''"
+          />
+          @if (car.quote; as quote) {
+            <app-summary-row
+              [label]="'public.carDetails.days' | transloco"
+              [value]="'public.carDetails.daysValue' | transloco: { count: quote.days }"
+            />
+          }
+          @if (car.quote; as quote) {
+            <app-summary-row
+              type="total"
+              [label]="'public.carDetails.total' | transloco"
+              [value]="(quote.totalPrice | currency: 'PLN' : 'symbol' : '1.0-2') ?? ''"
+            />
+          }
+          @if (value.available) {
+            <a
+              app-button
+              size="lg"
+              block
+              [routerLink]="['/rezerwacja', car.id]"
+              [queryParams]="periodParams()"
+            >
+              {{ 'public.carDetails.book' | transloco }}
+              <app-icon name="arrow-right" [size]="18" />
+            </a>
+          } @else {
+            <app-alert tone="warning" [title]="'public.carDetails.unavailable.title' | transloco">
+              {{ 'public.carDetails.unavailable.body' | transloco }}
+              <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+                {{ 'public.carDetails.unavailable.link' | transloco }}
+              </a>
+            </app-alert>
+            <button app-button size="lg" block type="button" disabled>
+              {{ 'public.carDetails.book' | transloco }}
+            </button>
+          }
+        </app-booking-summary>
+      </aside>
+    </div>
+  } @else {
+    <div class="layout" role="status" [attr.aria-label]="'common.loading' | transloco">
+      <app-skeleton height="420px" />
+      <app-skeleton height="420px" />
+    </div>
+  }
+</div>

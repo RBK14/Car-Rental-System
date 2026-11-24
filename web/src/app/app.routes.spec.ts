@@ -44,14 +44,14 @@ describe('route map', () => {
     expect(await open('/samochody')).toBe('/samochody');
 
     expect(screen.getByRole('navigation', { name: 'Nawigacja główna' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Samochody' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dostępne samochody' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Przejdź do treści' })).toBeInTheDocument();
   });
 
   it('shows the sign-in screen in the auth layout', async () => {
     expect(await open('/logowanie')).toBe('/logowanie');
 
-    expect(screen.getByRole('heading', { name: 'Logowanie' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Zaloguj się' })).toBeInTheDocument();
     expect(screen.getByText('Twoja podróż zaczyna się tutaj')).toBeInTheDocument();
   });
 

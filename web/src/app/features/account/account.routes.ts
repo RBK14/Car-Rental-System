@@ -4,7 +4,11 @@ const placeholder = () => import('@core/layout/placeholder-page').then((m) => m.
 
 /** Sign-in screen, in the auth layout (CRS-27). */
 export const loginRoutes: Routes = [
-  { path: '', title: 'account.login.title', loadComponent: placeholder, data: { task: 'CRS-27' } },
+  {
+    path: '',
+    title: 'account.login.title',
+    loadComponent: () => import('./pages/login-page').then((m) => m.LoginPage),
+  },
 ];
 
 /** Registration screen, in the auth layout (CRS-27). */
@@ -12,8 +16,7 @@ export const registerRoutes: Routes = [
   {
     path: '',
     title: 'account.register.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-27' },
+    loadComponent: () => import('./pages/register-page').then((m) => m.RegisterPage),
   },
 ];
 
