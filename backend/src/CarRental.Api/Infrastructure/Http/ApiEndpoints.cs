@@ -1,6 +1,7 @@
 using CarRental.Api.Infrastructure.Security;
 using CarRental.Api.Modules.Catalog.Cars;
 using CarRental.Api.Modules.Catalog.Categories;
+using CarRental.Api.Modules.Catalog.Offer;
 using CarRental.Api.Modules.Fleet.Cars;
 using CarRental.Api.Modules.Fleet.Dictionaries;
 using CarRental.Api.Modules.Identity.Auth;
@@ -21,7 +22,7 @@ internal static class ApiEndpoints
     public const string AuthPrefix = "/api/auth";
 
     /// <summary>
-    /// The public car offer (search and car details); no sign-in is needed.
+    /// The public car offer (search, car details, filter options, featured cars, price preview); no sign-in is needed.
     /// </summary>
     public const string CatalogPrefix = "/api/catalog";
 
@@ -56,6 +57,10 @@ internal static class ApiEndpoints
             .MapGroup("/cars")
             .WithTags("Catalog")
             .MapCatalogCarEndpoints();
+
+        app.MapGroup(CatalogPrefix)
+            .WithTags("Catalog")
+            .MapCatalogOfferEndpoints();
 
         app.MapGroup(CustomerReservationsPrefix)
             .RequireAuthorization(AuthPolicy.Customer)
