@@ -176,20 +176,20 @@ Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez
     `*.ConcurrentModification`; front pokazuje komunikat i przeładowuje dane.
 11. **Kody błędów i kształty DTO:** obowiązują te z `openapi.json` (kody ze wszystkich modułów mają teksty w
     `pl.json`). Mocki zwracają te same kody i kształty.
+12. **Dozwolone akcje rezerwacji (Notion):** bez pola `allowedActions`. Przyciski wynikają ze statusu według maszyny
+    stanów (mapa w `shared/util/reservations/reservation-actions.ts`), a backend rozstrzyga: 409 daje komunikat i
+    przeładowanie (CRS-22).
+13. **Bez globalnego wyszukiwania w panelu (Notion, Figma Topbar):** `GET /api/staff/search` usunięty z kontraktu
+    roboczego i mocków (CRS-22).
 
 ### Otwarte
 
-1. **Dozwolone akcje rezerwacji:** backend nie zwraca `allowedActions`. Bez tego pola front musiałby sam wybierać
-   przyciski na podstawie statusu (i terminu), czyli powielać reguły przejść, czego zabrania zasada 4. Do decyzji:
-   poprosić backend o pole (np. przy CRS-112) albo pokazywać akcje według statusu i polegać na błędach 409.
-2. **Wyszukiwanie w panelu** (`GET /api/staff/search`): po usunięciu CRS-114 żadne zadanie go nie obejmuje. Zostaje w
-   kontrakcie roboczym i mocku; do decyzji, czy topbar panelu ma globalne wyszukiwanie.
-3. **Treści marketingowe:** ocena i statystyki na ekranach logowania i strony głównej. Polecane auta są w API
+1. **Treści marketingowe:** ocena i statystyki na ekranach logowania i strony głównej. Polecane auta są w API
    (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
-4. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
+2. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
-5. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
+3. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
    polecanych aut (`FeaturedCarResponse`: pola `CatalogCarResponse` z CRS-104 bez ceny okresu). Backend potwierdza je,
    implementując endpoint.
-6. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
+4. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
    `CRS-27-web-public`, `CRS-17-web-client`, `CRS-22-web-staff`, `CRS-24-web-management`) niż tabela wyżej.

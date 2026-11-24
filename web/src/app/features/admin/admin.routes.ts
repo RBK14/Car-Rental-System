@@ -1,26 +1,21 @@
 import type { Routes } from '@angular/router';
 
-const placeholder = () => import('@core/layout/placeholder-page').then((m) => m.PlaceholderPage);
-
 /** Administrator panel: categories and daily rates, fleet dictionaries, users and roles (CRS-24). */
 export const adminRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'kategorie' },
   {
     path: 'kategorie',
     title: 'admin.categories.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-24' },
+    loadComponent: () => import('./pages/categories-page').then((m) => m.CategoriesPage),
   },
   {
     path: 'slowniki',
     title: 'admin.dictionaries.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-24' },
+    loadComponent: () => import('./pages/dictionaries-page').then((m) => m.DictionariesPage),
   },
   {
     path: 'uzytkownicy',
     title: 'admin.users.title',
-    loadComponent: placeholder,
-    data: { task: 'CRS-24' },
+    loadComponent: () => import('./pages/users-page').then((m) => m.UsersPage),
   },
 ];

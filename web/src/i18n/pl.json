@@ -6,8 +6,14 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "confirm": "Zatwierdź",
-    "save": "Zapisz",
     "loading": "Wczytywanie…",
+    "save": "Zapisz",
+    "unsavedChanges": {
+      "title": "Opuścić formularz?",
+      "message": "Masz niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
+      "leave": "Wyjdź bez zapisu",
+      "stay": "Zostań"
+    },
     "seatsCount": "{{ count }}-osobowy"
   },
   "enums": {
@@ -58,6 +64,10 @@
       "MarkedNoShow": "Oznaczono jako nieodebraną",
       "CarReplaced": "Zamieniono samochód",
       "TermExtended": "Wydłużono termin"
+    },
+    "HandoverKind": {
+      "Issue": "Protokół wydania",
+      "Return": "Protokół zwrotu"
     }
   },
   "ui": {
@@ -536,13 +546,135 @@
   },
   "staff": {
     "dashboard": {
-      "title": "Dashboard"
+      "title": "Dashboard",
+      "heading": "Dashboard",
+      "subtitle": "Dzisiejsze odbiory i zwroty oraz sprawy wymagające uwagi.",
+      "refresh": "Odśwież",
+      "all": "Zobacz wszystkie",
+      "metrics": {
+        "pickups": "Odbiory dziś",
+        "returns": "Zwroty dziś",
+        "active": "Aktywne wynajmy",
+        "available": "Dostępne auta",
+        "fleetDetail": "zarezerwowane {{ reserved }} · wynajęte {{ rented }} · opóźnione {{ late }} · niedostępne {{ unavailable }} (serwis {{ service }})"
+      },
+      "pickups": "Dzisiejsze odbiory",
+      "returns": "Dzisiejsze zwroty",
+      "active": "Aktywne wynajmy",
+      "until": "do {{ date }}",
+      "noPickups": "Brak odbiorów na dziś.",
+      "noReturns": "Brak zwrotów na dziś.",
+      "noActive": "Brak aktywnych wynajmów.",
+      "attention": "Wymaga uwagi",
+      "lateReturns": "Opóźnione zwroty: {{ count }}",
+      "conflicts": "Konflikty: {{ count }}",
+      "pendingPayments": "Oczekujące płatności: {{ count }}",
+      "balances": "Zaległe salda: {{ count }}",
+      "resolve": "Rozwiąż",
+      "conflictKind": {
+        "BlockingRental": "auto wciąż w wynajmie {{ number }}",
+        "CarUnavailable": "auto niedostępne",
+        "CarRetired": "auto wycofane"
+      }
     },
     "reservations": {
-      "title": "Rezerwacje"
+      "title": "Rezerwacje",
+      "tabsLabel": "Statusy rezerwacji",
+      "all": "Wszystkie",
+      "search": "Szukaj (numer, imię, nazwisko, e-mail)",
+      "from": "Od dnia",
+      "to": "Do dnia",
+      "empty": "Brak rezerwacji spełniających kryteria.",
+      "details": "Szczegóły",
+      "issue": "Wydaj",
+      "return": "Przyjmij zwrot",
+      "views": {
+        "all": {
+          "title": "Rezerwacje",
+          "subtitle": "Wszystkie rezerwacje z filtrami statusu, terminu i wyszukiwaniem."
+        },
+        "issues": {
+          "title": "Wydania",
+          "subtitle": "Potwierdzone rezerwacje czekające na wydanie samochodu."
+        },
+        "returns": {
+          "title": "Zwroty",
+          "subtitle": "Wydane samochody i opóźnione zwroty."
+        }
+      },
+      "table": {
+        "number": "Numer",
+        "customer": "Klient",
+        "car": "Pojazd",
+        "term": "Termin",
+        "total": "Kwota",
+        "balance": "Saldo",
+        "status": "Status",
+        "actions": "Akcje"
+      }
     },
     "reservationDetails": {
-      "title": "Szczegóły rezerwacji"
+      "title": "Szczegóły rezerwacji",
+      "heading": "Rezerwacja {{ number }}",
+      "created": "Utworzona {{ date }}",
+      "notFound": "Nie znaleziono rezerwacji",
+      "backToList": "Wróć do listy rezerwacji",
+      "actionsLabel": "Akcje rezerwacji",
+      "term": "Termin",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "days": "Liczba dób",
+      "customer": "Klient",
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "car": "Samochód",
+      "model": "Model",
+      "registration": "Rejestracja",
+      "category": "Kategoria",
+      "mileage": "Przebieg",
+      "protocols": "Protokoły",
+      "notes": "Notatki",
+      "notesLabel": "Notatka wewnętrzna",
+      "notesHint": "Widoczna tylko dla pracowników, do 1000 znaków.",
+      "saveNotes": "Zapisz notatkę",
+      "payment": "Płatność i saldo",
+      "historyTitle": "Historia",
+      "history": {
+        "newEnd": "nowy zwrot: {{ date }}",
+        "penalty": "kara {{ amount }}: {{ reason }}"
+      },
+      "actions": {
+        "issue": "Wydaj samochód",
+        "return": "Przyjmij zwrot",
+        "extend": "Wydłuż termin",
+        "replaceCar": "Zamień auto",
+        "markLate": "Oznacz opóźniony zwrot",
+        "markNoShow": "Oznacz jako nieodebraną",
+        "cancel": "Anuluj rezerwację"
+      },
+      "confirm": {
+        "cancel": {
+          "title": "Anulować rezerwację {{ number }}?",
+          "message": "Rezerwacja zostanie anulowana bez zwrotu płatności testowej. Tej operacji nie można cofnąć."
+        },
+        "markLate": {
+          "title": "Oznaczyć opóźniony zwrot {{ number }}?",
+          "message": "Samochód nie został zwrócony w terminie. Potem możesz przyjąć zwrot albo wydłużyć termin z karą."
+        },
+        "markNoShow": {
+          "title": "Oznaczyć rezerwację {{ number }} jako nieodebraną?",
+          "message": "Klient nie odebrał samochodu. Samochód wróci do puli dostępnych aut."
+        }
+      },
+      "toast": {
+        "cancel": "Anulowano rezerwację.",
+        "markLate": "Oznaczono opóźniony zwrot.",
+        "markNoShow": "Oznaczono rezerwację jako nieodebraną.",
+        "replaceCar": "Zamieniono samochód.",
+        "extend": "Wydłużono termin.",
+        "notes": "Zapisano notatkę."
+      }
     },
     "issues": {
       "title": "Wydania"
@@ -551,30 +683,335 @@
       "title": "Zwroty"
     },
     "cars": {
-      "title": "Samochody"
+      "title": "Samochody",
+      "heading": "Samochody",
+      "subtitle": "Flota wypożyczalni ze statusami i danymi technicznymi.",
+      "add": "Dodaj samochód",
+      "empty": "Brak samochodów spełniających kryteria.",
+      "editOf": "Edytuj samochód {{ name }}",
+      "summary": {
+        "total": "Wszystkie auta",
+        "available": "Dostępne",
+        "inRental": "W wynajmie",
+        "late": "opóźnione: {{ count }}",
+        "unavailable": "Niedostępne",
+        "inService": "w serwisie: {{ count }}"
+      },
+      "filters": {
+        "search": "Szukaj (rejestracja, marka, model)",
+        "status": "Status",
+        "category": "Kategoria",
+        "make": "Marka",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "all": "Wszystkie",
+        "clear": "Wyczyść filtry"
+      },
+      "table": {
+        "car": "Pojazd",
+        "category": "Kategoria",
+        "transmission": "Skrzynia",
+        "fuelType": "Paliwo",
+        "seats": "Miejsca",
+        "mileage": "Przebieg",
+        "status": "Status",
+        "actions": "Akcje"
+      }
     },
     "carDetails": {
       "title": "Szczegóły samochodu"
     },
     "fleet": {
-      "title": "Zarządzanie flotą"
+      "title": "Zarządzanie flotą",
+      "newTitle": "Nowy samochód",
+      "editTitle": "Edycja samochodu",
+      "subtitle": "Dane techniczne, wyposażenie, zdjęcie i status samochodu.",
+      "notFound": "Nie znaleziono samochodu",
+      "backToList": "Wróć do listy",
+      "data": "Dane samochodu",
+      "choose": "Wybierz",
+      "equipment": "Wyposażenie",
+      "create": "Dodaj samochód",
+      "save": "Zapisz zmiany",
+      "fields": {
+        "registrationNumber": "Numer rejestracyjny",
+        "category": "Kategoria",
+        "make": "Marka",
+        "model": "Model",
+        "transmission": "Skrzynia biegów",
+        "drivetrain": "Napęd",
+        "fuelType": "Paliwo",
+        "seats": "Liczba miejsc",
+        "mileage": "Przebieg (km)"
+      },
+      "photo": {
+        "title": "Zdjęcie",
+        "hint": "JPEG, PNG lub WebP, do 5 MB.",
+        "upload": "Wgraj zdjęcie",
+        "afterCreate": "Zdjęcie dodasz po zapisaniu samochodu."
+      },
+      "status": {
+        "title": "Status",
+        "status": "Nowy status",
+        "reason": "Powód niedostępności",
+        "otherReason": "Opis powodu",
+        "currentReason": "Obecny powód: {{ reason }}",
+        "upcomingTitle": "Samochód ma nadchodzące rezerwacje",
+        "upcomingBody": "Po zmianie statusu trafią one do konfliktów do rozwiązania (zamiana auta lub anulowanie).",
+        "submit": "Zmień status"
+      },
+      "reasons": {
+        "Service": "Serwis",
+        "Damage": "Uszkodzenie",
+        "Cleaning": "Czyszczenie",
+        "Other": "Inny powód"
+      },
+      "toast": {
+        "created": "Dodano samochód. Możesz teraz wgrać zdjęcie.",
+        "saved": "Zapisano zmiany.",
+        "statusChanged": "Zmieniono status samochodu.",
+        "photoUploaded": "Wgrano zdjęcie."
+      }
     },
     "customers": {
-      "title": "Klienci"
+      "title": "Klienci",
+      "heading": "Klienci",
+      "subtitle": "Klienci wypożyczalni i ich rezerwacje.",
+      "search": "Szukaj (imię, nazwisko, e-mail, telefon)",
+      "empty": "Brak klientów spełniających kryteria.",
+      "details": "Szczegóły",
+      "table": {
+        "name": "Klient",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "actions": "Akcje"
+      }
     },
     "customerDetails": {
-      "title": "Szczegóły klienta"
+      "title": "Szczegóły klienta",
+      "notFound": "Nie znaleziono klienta",
+      "back": "Wróć do listy klientów",
+      "contact": "Dane kontaktowe",
+      "reservations": "Rezerwacje ({{ count }})",
+      "noReservations": "Klient nie ma rezerwacji."
+    },
+    "handover": {
+      "protocol": "Protokół",
+      "mileage": "Przebieg (km)",
+      "mileageHint": "Ostatni zapisany przebieg: {{ mileage }} km.",
+      "fuel": "Poziom paliwa",
+      "battery": "Poziom naładowania baterii",
+      "note": "Uwagi (stan auta, uszkodzenia)",
+      "requiresService": "Samochód wymaga serwisu",
+      "balanceTitle": "Nieopłacone saldo",
+      "replaceCar": "Przejdź do zamiany auta",
+      "issue": {
+        "pageTitle": "Wydanie samochodu",
+        "title": "Wydanie samochodu – {{ number }}",
+        "subtitle": "Zapisz przebieg i poziom paliwa przy wydaniu.",
+        "crumb": "Wydanie",
+        "submit": "Wydaj samochód",
+        "done": "Wydano samochód.",
+        "balanceBody": "Klient ma do zapłaty {{ amount }}. Upewnij się, że płatność została rozliczona.",
+        "wrongStatus": "Tej rezerwacji nie można teraz wydać."
+      },
+      "return": {
+        "pageTitle": "Zwrot samochodu",
+        "title": "Zwrot samochodu – {{ number }}",
+        "subtitle": "Zapisz przebieg, poziom paliwa i stan auta przy zwrocie.",
+        "crumb": "Zwrot",
+        "submit": "Przyjmij zwrot",
+        "done": "Przyjęto zwrot samochodu.",
+        "balanceBody": "Po zwrocie zostaje do zapłaty {{ amount }}. Rezerwacja zakończy się z widoczną zaległością.",
+        "wrongStatus": "Tej rezerwacji nie można teraz zwrócić."
+      }
+    },
+    "replaceCar": {
+      "title": "Zamiana auta – {{ number }}",
+      "subtitle": "Wolne auta tej samej kategorii i ze skrzynią tego samego rodzaju. Cena się nie zmienia.",
+      "choose": "Wybierz samochód zastępczy",
+      "confirm": "Zamień auto",
+      "loadError": "Nie udało się wczytać aut zastępczych.",
+      "noneTitle": "Brak auta zastępczego",
+      "noneBody": "W tym terminie nie ma wolnego auta tej samej kategorii i skrzyni. Pozostaje anulowanie rezerwacji."
+    },
+    "extend": {
+      "title": "Wydłużenie terminu – {{ number }}",
+      "subtitle": "Nowy termin zwrotu i opcjonalna kara za opóźnienie.",
+      "date": "Nowa data zwrotu",
+      "time": "Godzina zwrotu",
+      "penaltyAmount": "Kara (zł, opcjonalnie)",
+      "penaltyReason": "Powód kary",
+      "preview": "Szacunek (ostateczną kwotę wyliczy system)",
+      "days": "Liczba dób",
+      "price": "Cena wynajmu",
+      "balance": "Saldo po zmianie",
+      "submit": "Wydłuż termin",
+      "errors": {
+        "later": "Nowy zwrot musi być później niż obecny i w przyszłości.",
+        "penaltyPair": "Podaj kwotę i powód kary albo zostaw oba pola puste."
+      }
     }
   },
   "admin": {
     "categories": {
-      "title": "Kategorie i stawki"
+      "title": "Kategorie i stawki",
+      "heading": "Kategorie i stawki",
+      "subtitle": "Kategorie aut i ich stawki dobowe. Cena rezerwacji to stawka × liczba rozpoczętych dób.",
+      "add": "Nowa kategoria",
+      "empty": "Brak kategorii.",
+      "table": {
+        "name": "Nazwa",
+        "dailyRate": "Stawka dobowa",
+        "carCount": "Liczba aut",
+        "actions": "Akcje"
+      },
+      "editOf": "Edytuj kategorię {{ name }}",
+      "deleteOf": "Usuń kategorię {{ name }}",
+      "fields": {
+        "name": "Nazwa kategorii",
+        "dailyRate": "Stawka dobowa (zł)",
+        "dailyRateHint": "Kwota dodatnia, najwyżej dwa miejsca po przecinku."
+      },
+      "edit": {
+        "title": "Edycja: {{ name }}",
+        "saveName": "Zapisz nazwę",
+        "saveRate": "Zmień stawkę",
+        "rateNotice": "Nowa stawka dotyczy tylko nowych rezerwacji. Istniejące zachowują stawkę z chwili rezerwacji."
+      },
+      "create": {
+        "title": "Nowa kategoria",
+        "submit": "Dodaj kategorię"
+      },
+      "deleteDialog": {
+        "title": "Usunąć kategorię {{ name }}?",
+        "message": "Kategorii przypisanej do samochodów nie można usunąć.",
+        "confirm": "Usuń kategorię"
+      },
+      "toast": {
+        "created": "Dodano kategorię.",
+        "renamed": "Zapisano nazwę kategorii.",
+        "rateChanged": "Zmieniono stawkę. Dotyczy nowych rezerwacji.",
+        "deleted": "Usunięto kategorię."
+      },
+      "calculator": {
+        "title": "Kalkulator ceny",
+        "subtitle": "Cena okresu wyliczona przez system: stawka × rozpoczęte doby.",
+        "category": "Kategoria",
+        "choose": "Wybierz kategorię",
+        "pickupDate": "Data odbioru",
+        "pickupTime": "Godzina odbioru",
+        "returnDate": "Data zwrotu",
+        "returnTime": "Godzina zwrotu",
+        "rate": "Stawka dobowa",
+        "days": "Liczba dób",
+        "total": "Cena"
+      }
     },
     "dictionaries": {
-      "title": "Słowniki"
+      "title": "Słowniki",
+      "heading": "Słowniki",
+      "subtitle": "Marki, modele i wyposażenie używane w formularzu samochodu.",
+      "add": "Dodaj",
+      "empty": "Brak pozycji.",
+      "newName": "Nowa nazwa: {{ name }}",
+      "renameOf": "Zmień nazwę: {{ name }}",
+      "deleteOf": "Usuń: {{ name }}",
+      "makes": {
+        "title": "Marki",
+        "subtitle": "Wybierz markę, żeby zobaczyć jej modele.",
+        "add": "Nowa marka",
+        "usage": "modele: {{ count }}"
+      },
+      "models": {
+        "title": "Modele",
+        "titleOf": "Modele marki {{ make }}",
+        "add": "Nowy model",
+        "usage": "auta: {{ count }}",
+        "chooseMake": "Wybierz markę z listy obok."
+      },
+      "equipment": {
+        "title": "Wyposażenie",
+        "subtitle": "Elementy wyposażenia do zaznaczenia przy samochodzie.",
+        "add": "Nowe wyposażenie",
+        "usage": "auta: {{ count }}"
+      },
+      "deleteDialog": {
+        "title": "Usunąć „{{ name }}”?",
+        "message": "Pozycji używanej przez samochody lub modele nie można usunąć.",
+        "confirm": "Usuń"
+      },
+      "toast": {
+        "added": "Dodano pozycję.",
+        "renamed": "Zmieniono nazwę.",
+        "deleted": "Usunięto pozycję."
+      }
     },
     "users": {
-      "title": "Użytkownicy i role"
+      "title": "Użytkownicy i role",
+      "heading": "Użytkownicy i role",
+      "subtitle": "Konta klientów i pracowników, role i blokady.",
+      "tabsLabel": "Filtr ról",
+      "tabs": {
+        "all": "Wszyscy",
+        "Staff": "Pracownicy",
+        "Admin": "Administratorzy",
+        "Customer": "Klienci"
+      },
+      "search": "Szukaj po imieniu, nazwisku lub e-mailu",
+      "empty": "Brak kont spełniających kryteria.",
+      "table": {
+        "user": "Użytkownik",
+        "phone": "Telefon",
+        "role": "Rola",
+        "status": "Status",
+        "actions": "Akcje"
+      },
+      "status": {
+        "active": "Aktywne",
+        "locked": "Zablokowane"
+      },
+      "self": "Twoje konto",
+      "makeAdmin": "Nadaj rolę administratora",
+      "makeStaff": "Zmień na pracownika",
+      "lock": "Zablokuj",
+      "lockOf": "Zablokuj konto {{ name }}",
+      "unlock": "Odblokuj",
+      "lockDialog": {
+        "title": "Zablokować konto {{ name }}?",
+        "message": "Zablokowany użytkownik nie zaloguje się, dopóki konto nie zostanie odblokowane.",
+        "confirm": "Zablokuj konto"
+      },
+      "toast": {
+        "created": "Konto zostało utworzone.",
+        "roleChanged": "Zmieniono rolę: {{ name }}.",
+        "locked": "Zablokowano konto: {{ name }}.",
+        "unlocked": "Odblokowano konto: {{ name }}."
+      },
+      "create": {
+        "title": "Nowe konto pracownika",
+        "subtitle": "Klienci zakładają konta sami. Tu tworzysz konta pracowników i administratorów.",
+        "passwordHint": "Hasło początkowe: co najmniej 8 znaków, wielka i mała litera, cyfra i znak specjalny.",
+        "submit": "Utwórz konto"
+      },
+      "fields": {
+        "firstName": "Imię",
+        "lastName": "Nazwisko",
+        "email": "Adres e-mail",
+        "phoneNumber": "Telefon (opcjonalnie)",
+        "role": "Rola",
+        "password": "Hasło początkowe"
+      },
+      "roles": {
+        "Staff": {
+          "tag": "Obsługa",
+          "body": "Obsługuje rezerwacje, wydania i zwroty, zarządza flotą i widzi klientów."
+        },
+        "Admin": {
+          "tag": "Pełny dostęp",
+          "body": "Ma uprawnienia pracownika, a do tego zarządza kategoriami, stawkami, słownikami i kontami."
+        }
+      }
     }
   },
   "designSystem": {

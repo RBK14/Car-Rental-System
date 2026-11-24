@@ -18,7 +18,6 @@ tags:
   - name: Users
   - name: Catalog
   - name: Reservations
-  - name: StaffSearch
   - name: Fleet
 
 paths:
@@ -141,29 +140,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ReservationGroupCounts' }
 
-  # --- Staff search (no task) -----------------------------------------------------------------------------------
-
-  /api/staff/search:
-    get:
-      tags: [StaffSearch]
-      operationId: SearchStaff
-      summary: Global search of the panel - reservations, customers and cars, a few of each.
-      description: >-
-        Open - no backend task covers it any more (it was CRS-114). The result items have the shapes of the backend's lists, so the views can reuse their mappers.
-      security: [{ cookie: [] }]
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema: { type: string }
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/StaffSearchResponse' }
-        '400': { $ref: '#/components/responses/ValidationProblem' }
-
   # --- Fleet (CRS-111) ------------------------------------------------------------------------------------------
 
   /api/staff/cars/summary:
@@ -246,13 +222,6 @@ components:
     Transmission: { type: string, enum: [Manual, Automatic] }
     Drivetrain: { type: string, enum: [Fwd, Rwd, Awd] }
     FuelType: { type: string, enum: [Petrol, Diesel, Hybrid, Electric] }
-    CarStatus:
-      type: string
-      description: Status set by staff and stored on the car (as in the backend).
-      enum: [Available, Unavailable, Retired]
-    ReservationStatus:
-      type: string
-      enum: [PendingPayment, Confirmed, CarIssued, LateReturn, Completed, Cancelled, NoShow]
 
     # Common
 
@@ -333,132 +302,6 @@ components:
         active: { type: integer, format: int32 }
         history: { type: integer, format: int32 }
         cancelled: { type: integer, format: int32 }
-
-    # Staff search: the backend's list item shapes (StaffReservationListItem, CustomerListItem, CarResponse).
-
-    StaffSearchResponse:
-      type: object
-      required: [reservations, customers, cars]
-      properties:
-        reservations:
-          { type: array, items: { $ref: '#/components/schemas/StaffReservationListItem' } }
-        customers: { type: array, items: { $ref: '#/components/schemas/CustomerListItem' } }
-        cars: { type: array, items: { $ref: '#/components/schemas/CarResponse' } }
-
-    StaffReservationListItem:
-      type: object
-      required:
-        [
-          id,
-          number,
-          status,
-          startAt,
-          endAt,
-          dailyRate,
-          days,
-          totalPrice,
-          penaltyAmount,
-          balance,
-          createdAt,
-          customer,
-          car,
-        ]
-      properties:
-        id: { type: integer, format: int64 }
-        number: { type: string }
-        status: { $ref: '#/components/schemas/ReservationStatus' }
-        startAt: { type: string, format: date-time }
-        endAt: { type: string, format: date-time }
-        dailyRate: { type: number, format: double }
-        days: { type: integer, format: int32 }
-        totalPrice: { type: number, format: double }
-        penaltyAmount: { type: number, format: double }
-        balance: { type: number, format: double }
-        createdAt: { type: string, format: date-time }
-        customer: { $ref: '#/components/schemas/StaffReservationCustomer' }
-        car: { $ref: '#/components/schemas/StaffReservationCarSummary' }
-
-    StaffReservationCustomer:
-      type: object
-      required: [id, firstName, lastName, email, phoneNumber]
-      properties:
-        id: { type: integer, format: int64 }
-        firstName: { type: string }
-        lastName: { type: string }
-        email: { type: string }
-        phoneNumber: { type: [string, 'null'] }
-
-    StaffReservationCarSummary:
-      type: object
-      required: [id, registrationNumber, make, model, categoryId, category, transmission]
-      properties:
-        id: { type: integer, format: int64 }
-        registrationNumber: { type: string }
-        make: { type: string }
-        model: { type: string }
-        categoryId: { type: integer, format: int64 }
-        category: { type: string }
-        transmission: { $ref: '#/components/schemas/Transmission' }
-
-    CustomerListItem:
-      type: object
-      required: [id, firstName, lastName, email, phoneNumber]
-      properties:
-        id: { type: integer, format: int64 }
-        firstName: { type: string }
-        lastName: { type: string }
-        email: { type: string }
-        phoneNumber: { type: [string, 'null'] }
-
-    CarResponse:
-      type: object
-      required:
-        [
-          id,
-          registrationNumber,
-          makeId,
-          make,
-          modelId,
-          model,
-          categoryId,
-          category,
-          transmission,
-          drivetrain,
-          fuelType,
-          seats,
-          mileage,
-          status,
-          unavailableReason,
-          photoUrl,
-          equipment,
-        ]
-      properties:
-        id: { type: integer, format: int64 }
-        registrationNumber: { type: string }
-        makeId: { type: integer, format: int64 }
-        make: { type: string }
-        modelId: { type: integer, format: int64 }
-        model: { type: string }
-        categoryId: { type: integer, format: int64 }
-        category: { type: string }
-        transmission: { $ref: '#/components/schemas/Transmission' }
-        drivetrain: { $ref: '#/components/schemas/Drivetrain' }
-        fuelType: { $ref: '#/components/schemas/FuelType' }
-        seats: { type: integer, format: int32 }
-        mileage: { type: integer, format: int32 }
-        status: { $ref: '#/components/schemas/CarStatus' }
-        unavailableReason: { type: [string, 'null'] }
-        photoUrl: { type: [string, 'null'] }
-        equipment: { type: array, items: { $ref: '#/components/schemas/CarEquipmentResponse' } }
-
-    CarEquipmentResponse:
-      type: object
-      required: [id, name]
-      properties:
-        id: { type: integer, format: int64 }
-        name: { type: string }
-
-    # Fleet
 
     FleetSummary:
       type: object

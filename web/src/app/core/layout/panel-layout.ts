@@ -1,5 +1,7 @@
-import { Component, inject, LOCALE_ID } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, LOCALE_ID } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { countStaffReservationsResource } from '@api/generated/reservations/reservations.resource';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Avatar } from '@shared/ui/avatar/avatar';
 import { IconButton } from '@shared/ui/icon-button/icon-button';
@@ -10,6 +12,7 @@ import { AuthStore } from '../auth/auth-store';
 import { AppPaths } from '../config/app-paths';
 import { PanelPaths } from '../config/panel-paths';
 import { MainContent } from './main-content';
+import { filter } from 'rxjs';
 import { RoleLabelPipe } from './role-label';
 import { SkipLink } from './skip-link';
 
@@ -52,14 +55,18 @@ import { SkipLink } from './skip-link';
           </a>
         </li>
         <li>
-          <a app-side-nav-item icon="key" [routerLink]="paths.issues">{{
+          <a app-side-nav-item icon="key" [routerLink]="paths.issues" [count]="toIssue()">{{
             'layout.panel.issues' | transloco
           }}</a>
         </li>
         <li>
-          <a app-side-nav-item icon="rotate-ccw" [routerLink]="paths.returns">{{
-            'layout.panel.returns' | transloco
-          }}</a>
+          <a
+            app-side-nav-item
+            icon="rotate-ccw"
+            [routerLink]="paths.returns"
+            [count]="toReturn()"
+            >{{ 'layout.panel.returns' | transloco }}</a
+          >
         </li>
       </app-side-nav-section>
       <app-side-nav-section [label]="'layout.panel.fleet' | transloco">
@@ -220,6 +227,24 @@ export class PanelLayout {
 
   /** Today in the business time zone, e.g. "poniedziałek, 16 listopada 2026". */
   protected readonly today = formatBusinessDate(new Date(), 'EEEE, d MMMM y', inject(LOCALE_ID));
+
+  /** Cars to issue and to take back, next to the menu items (CRS-22); read again after every navigation. */
+  private readonly counts = countStaffReservationsResource();
+  protected readonly toIssue = computed(() =>
+    this.counts.hasValue() ? (this.counts.value()?.toIssue ?? null) : null,
+  );
+  protected readonly toReturn = computed(() =>
+    this.counts.hasValue() ? (this.counts.value()?.toReturn ?? null) : null,
+  );
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.counts.reload());
+  }
 
   protected async logout(): Promise<void> {
     await this.auth.logout();

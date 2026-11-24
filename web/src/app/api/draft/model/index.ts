@@ -5,13 +5,9 @@
  * OpenAPI spec version: 0.3.0
  */
 
-export * from './carEquipmentResponse';
-export * from './carResponse';
-export * from './carStatus';
 export * from './catalogCarEquipmentResponse';
 export * from './catalogFiltersResponse';
 export * from './categoryOption';
-export * from './customerListItem';
 export * from './drivetrain';
 export * from './featuredCarResponse';
 export * from './fleetSummary';
@@ -27,12 +23,6 @@ export * from './problemResponse';
 export * from './profileResponse';
 export * from './quote';
 export * from './reservationGroupCounts';
-export * from './reservationStatus';
-export * from './searchStaffParams';
-export * from './staffReservationCarSummary';
-export * from './staffReservationCustomer';
-export * from './staffReservationListItem';
-export * from './staffSearchResponse';
 export * from './toParameter';
 export * from './transmission';
 export * from './updateProfileRequest';
