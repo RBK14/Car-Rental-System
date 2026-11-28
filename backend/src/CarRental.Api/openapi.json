@@ -1098,6 +1098,31 @@
         ]
       }
     },
+    "/api/staff/cars/summary": {
+      "get": {
+        "tags": [
+          "Cars"
+        ],
+        "operationId": "GetFleetSummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
     "/api/staff/cars/{id}": {
       "get": {
         "tags": [
@@ -3735,6 +3760,7 @@
           "seats",
           "mileage",
           "status",
+          "currentStatus",
           "unavailableReason",
           "photoUrl",
           "equipment"
@@ -3812,6 +3838,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/CarStatus"
+          },
+          "currentStatus": {
+            "$ref": "#/components/schemas/FleetCarStatus"
           },
           "unavailableReason": {
             "type": [
@@ -4693,6 +4722,86 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "FleetCarStatus": {
+        "enum": [
+          "Available",
+          "Reserved",
+          "Rented",
+          "LateReturn",
+          "Unavailable",
+          "Retired"
+        ]
+      },
+      "FleetSummaryResponse": {
+        "required": [
+          "total",
+          "available",
+          "reserved",
+          "rented",
+          "lateReturn",
+          "unavailable",
+          "inService"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "available": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reserved": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rented": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lateReturn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unavailable": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "inService": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
