@@ -13,7 +13,24 @@ internal interface ICustomerReservations
     /// customer does not exist.
     /// </summary>
     Task<IReadOnlyList<CustomerReservationSummary>> ListAsync(long customerId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Number of reservations and the date of the latest one for each of the given customers, with one query, e.g. for
+    /// a page of the customer list. Customers without reservations are omitted.
+    /// </summary>
+    /// <param name="customerIds">Customer ids. An empty collection returns an empty dictionary.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    Task<IReadOnlyDictionary<long, CustomerReservationStats>> GetStatsAsync(
+        IReadOnlyCollection<long> customerIds,
+        CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// How much a customer uses the rental: every reservation they made, cancelled ones included.
+/// </summary>
+/// <param name="Count">Number of reservations in any status.</param>
+/// <param name="LastReservationAt">When the customer made their latest reservation (its creation time).</param>
+internal sealed record CustomerReservationStats(int Count, DateTimeOffset LastReservationAt);
 
 /// <summary>
 /// A reservation in the list of reservations of a customer.

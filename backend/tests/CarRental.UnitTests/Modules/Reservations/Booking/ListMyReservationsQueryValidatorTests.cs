@@ -46,6 +46,23 @@ public class ListMyReservationsQueryValidatorTests
         AssertSingleError(new ListMyReservationsQuery(Status: (ReservationStatus)999), "status", "Reservations.InvalidStatus");
     }
 
+    [Theory]
+    [InlineData(nameof(ReservationGroup.Active))]
+    [InlineData(nameof(ReservationGroup.History))]
+    [InlineData(nameof(ReservationGroup.Cancelled))]
+    public void Validate_GroupFilter_IsValid(string group)
+    {
+        var query = new ListMyReservationsQuery(Group: Enum.Parse<ReservationGroup>(group));
+
+        Assert.True(_validator.Validate(query).IsValid);
+    }
+
+    [Fact]
+    public void Validate_GroupOutsideTheEnum_ReturnsInvalidGroup()
+    {
+        AssertSingleError(new ListMyReservationsQuery(Group: (ReservationGroup)999), "group", "Reservations.InvalidGroup");
+    }
+
     private void AssertSingleError(ListMyReservationsQuery query, string field, string code)
     {
         var error = Assert.Single(_validator.Validate(query).ToErrors());

@@ -36,6 +36,8 @@ import type {
   ReplaceCarRequest,
   ReplacementCarItem,
   ReservationConflictItem,
+  ReservationDetailsResponse,
+  ReservationGroupCounts,
   ReservationResponse,
   ReturnCarRequest,
   StaffDashboardResponse,
@@ -233,10 +235,40 @@ export class ReservationsService {
         params: filteredParams,}
     );
   }
- getReservation<TData = ReservationResponse>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
- getReservation<TData = ReservationResponse>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- getReservation<TData = ReservationResponse>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
-  getReservation<TData = ReservationResponse>(
+ getMyReservationCounts<TData = ReservationGroupCounts>( options?: HttpClientBodyOptions): Observable<TData>;
+ getMyReservationCounts<TData = ReservationGroupCounts>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getMyReservationCounts<TData = ReservationGroupCounts>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getMyReservationCounts<TData = ReservationGroupCounts>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/reservations/mine/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/reservations/mine/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/reservations/mine/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+ getReservation<TData = ReservationDetailsResponse>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
+ getReservation<TData = ReservationDetailsResponse>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getReservation<TData = ReservationDetailsResponse>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getReservation<TData = ReservationDetailsResponse>(
     id: number, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
       return this.http.get<TData>(
@@ -833,7 +865,8 @@ export class ReservationsService {
 
 export type CreateReservationClientResult = NonNullable<ReservationResponse>
 export type ListMyReservationsClientResult = NonNullable<PagedResultOfReservationResponse>
-export type GetReservationClientResult = NonNullable<ReservationResponse>
+export type GetMyReservationCountsClientResult = NonNullable<ReservationGroupCounts>
+export type GetReservationClientResult = NonNullable<ReservationDetailsResponse>
 export type PayReservationClientResult = NonNullable<ReservationResponse>
 export type CancelReservationClientResult = NonNullable<ReservationResponse>
 export type ListCarUpcomingReservationsClientResult = NonNullable<CarUpcomingReservationItem[]>

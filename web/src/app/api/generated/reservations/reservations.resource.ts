@@ -14,7 +14,8 @@ import type {
   PagedResultOfStaffReservationListItem,
   ReplacementCarItem,
   ReservationConflictItem,
-  ReservationResponse,
+  ReservationDetailsResponse,
+  ReservationGroupCounts,
   StaffDashboardResponse,
   StaffReservationCounts,
   StaffReservationDetails
@@ -206,13 +207,22 @@ export function listMyReservationsResource(params?: Signal<ListMyReservationsPar
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
+export function getMyReservationCountsResource(options: OrvalHttpResourceOptions<ReservationGroupCounts, unknown> & { defaultValue: NoInfer<ReservationGroupCounts> }): HttpResourceRef<ReservationGroupCounts>;
+export function getMyReservationCountsResource(options?: OrvalHttpResourceOptions<ReservationGroupCounts, unknown>): HttpResourceRef<ReservationGroupCounts | undefined>;
+export function getMyReservationCountsResource(options?: OrvalHttpResourceOptions<ReservationGroupCounts, unknown>): HttpResourceRef<ReservationGroupCounts | undefined> {
+  return httpResource<ReservationGroupCounts>(() => applyOrvalRequestExtension(`/api/reservations/mine/counts`, options), options);
+}
+
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
 export function getReservationResource(id: Signal<number | undefined>,
-  options: OrvalHttpResourceOptions<ReservationResponse, unknown> & { defaultValue: NoInfer<ReservationResponse> }): HttpResourceRef<ReservationResponse>;
+  options: OrvalHttpResourceOptions<ReservationDetailsResponse, unknown> & { defaultValue: NoInfer<ReservationDetailsResponse> }): HttpResourceRef<ReservationDetailsResponse>;
 export function getReservationResource(id: Signal<number | undefined>,
-  options?: OrvalHttpResourceOptions<ReservationResponse, unknown>): HttpResourceRef<ReservationResponse | undefined>;
+  options?: OrvalHttpResourceOptions<ReservationDetailsResponse, unknown>): HttpResourceRef<ReservationDetailsResponse | undefined>;
 export function getReservationResource(id: Signal<number | undefined>,
-  options?: OrvalHttpResourceOptions<ReservationResponse, unknown>): HttpResourceRef<ReservationResponse | undefined> {
-  return httpResource<ReservationResponse>(() => (id() === undefined ? undefined : applyOrvalRequestExtension(`/api/reservations/${id()}`, options)), options);
+  options?: OrvalHttpResourceOptions<ReservationDetailsResponse, unknown>): HttpResourceRef<ReservationDetailsResponse | undefined> {
+  return httpResource<ReservationDetailsResponse>(() => (id() === undefined ? undefined : applyOrvalRequestExtension(`/api/reservations/${id()}`, options)), options);
 }
 
 /**
@@ -318,7 +328,8 @@ export function getStaffDashboardResource(params?: Signal<GetStaffDashboardParam
 }
 
 export type ListMyReservationsResourceResult = NonNullable<PagedResultOfReservationResponse>
-export type GetReservationResourceResult = NonNullable<ReservationResponse>
+export type GetMyReservationCountsResourceResult = NonNullable<ReservationGroupCounts>
+export type GetReservationResourceResult = NonNullable<ReservationDetailsResponse>
 export type ListCarUpcomingReservationsResourceResult = NonNullable<CarUpcomingReservationItem[]>
 export type ListStaffReservationsResourceResult = NonNullable<PagedResultOfStaffReservationListItem>
 export type CountStaffReservationsResourceResult = NonNullable<StaffReservationCounts>
