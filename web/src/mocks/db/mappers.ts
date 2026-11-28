@@ -2,6 +2,7 @@ import type { FeaturedCarResponse } from '@api/draft/model';
 import type {
   CarResponse,
   CatalogCarResponse,
+  FleetCarStatus,
   CarUpcomingReservationItem,
   CategoryResponse,
   ReplacementCarItem,
@@ -13,7 +14,7 @@ import type {
   StaffReservationListItem,
 } from '@api/generated/model';
 import { quote } from '../rules/pricing';
-import { balanceOf, priceOf } from '../rules/reservation-rules';
+import { balanceOf, priceOf, rentalStatus } from '../rules/reservation-rules';
 import type { MockDb } from './mock-db';
 import type { CarRecord, CategoryRecord, ReservationRecord, UserRecord } from './records';
 
@@ -207,6 +208,24 @@ export function toConflictItem(
   };
 }
 
+/**
+ * The stored status combined with the derived one, as the backend does (FleetCarStatuses.Resolve, CRS-111): retired
+ * stays retired, a car at a customer shows that, a reservation shows only on an available car.
+ */
+function currentStatus(db: MockDb, car: CarRecord, now: Date): FleetCarStatus {
+  if (car.status === 'Retired') {
+    return 'Retired';
+  }
+  const derived = rentalStatus(car, db.reservations, now);
+  if (derived === 'LateReturn' || derived === 'Rented') {
+    return derived;
+  }
+  if (car.status === 'Unavailable') {
+    return 'Unavailable';
+  }
+  return derived === 'Reserved' ? 'Reserved' : 'Available';
+}
+
 export function toCarResponse(db: MockDb, car: CarRecord): CarResponse {
   const { make, model, category } = carNames(db, car);
   return {
@@ -224,6 +243,7 @@ export function toCarResponse(db: MockDb, car: CarRecord): CarResponse {
     seats: car.seats,
     mileage: car.mileage,
     status: car.status,
+    currentStatus: currentStatus(db, car, new Date()),
     unavailableReason: car.unavailableReason,
     photoUrl: car.photoUrl,
     equipment: car.equipmentIds.map((id) => ({

@@ -6,6 +6,7 @@
  */
 import type {
   CarResponse,
+  FleetSummaryResponse,
   ListCarsParams,
   PagedResultOfCarResponse
 } from '../model';
@@ -196,6 +197,15 @@ export function listCarsResource(params?: Signal<ListCarsParams | undefined>,
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
+export function getFleetSummaryResource(options: OrvalHttpResourceOptions<FleetSummaryResponse, unknown> & { defaultValue: NoInfer<FleetSummaryResponse> }): HttpResourceRef<FleetSummaryResponse>;
+export function getFleetSummaryResource(options?: OrvalHttpResourceOptions<FleetSummaryResponse, unknown>): HttpResourceRef<FleetSummaryResponse | undefined>;
+export function getFleetSummaryResource(options?: OrvalHttpResourceOptions<FleetSummaryResponse, unknown>): HttpResourceRef<FleetSummaryResponse | undefined> {
+  return httpResource<FleetSummaryResponse>(() => applyOrvalRequestExtension(`/api/staff/cars/summary`, options), options);
+}
+
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
 export function getCarResource(id: Signal<number | undefined>,
   options: OrvalHttpResourceOptions<CarResponse, unknown> & { defaultValue: NoInfer<CarResponse> }): HttpResourceRef<CarResponse>;
 export function getCarResource(id: Signal<number | undefined>,
@@ -206,6 +216,7 @@ export function getCarResource(id: Signal<number | undefined>,
 }
 
 export type ListCarsResourceResult = NonNullable<PagedResultOfCarResponse>
+export type GetFleetSummaryResourceResult = NonNullable<FleetSummaryResponse>
 export type GetCarResourceResult = NonNullable<CarResponse>
 
 /**

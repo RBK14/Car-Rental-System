@@ -35,6 +35,8 @@ export * from './drivetrain';
 export * from './equipmentResponse';
 export * from './extendReservationTermRequest';
 export * from './featuredCarResponse';
+export * from './fleetCarStatus';
+export * from './fleetSummaryResponse';
 export * from './fuelType';
 export * from './getCatalogCarParams';
 export * from './getPricePreviewParams';
