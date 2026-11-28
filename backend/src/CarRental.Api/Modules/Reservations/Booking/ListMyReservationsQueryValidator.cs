@@ -16,5 +16,6 @@ internal sealed class ListMyReservationsQueryValidator : PageQueryValidator<List
         : base(ListMyReservations.Sorts)
     {
         RuleFor(query => query.Status).IsInEnum().WithError(Errors.Reservations.InvalidStatus);
+        RuleFor(query => query.Group).IsInEnum().WithError(Errors.Reservations.InvalidGroup);
     }
 }

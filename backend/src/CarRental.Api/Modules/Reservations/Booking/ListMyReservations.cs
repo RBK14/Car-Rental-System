@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Api.Modules.Reservations.Booking;
 
 /// <summary>
-/// Paged list of the signed-in customer's reservations, optionally filtered by status.
+/// Paged list of the signed-in customer's reservations, optionally filtered by status and by tab (status group).
 /// </summary>
 internal static class ListMyReservations
 {
@@ -49,6 +49,11 @@ internal static class ListMyReservations
         if (query.Status is { } status)
         {
             reservations = reservations.Where(reservation => reservation.Status == status);
+        }
+
+        if (query.Group is { } group)
+        {
+            reservations = reservations.Where(ReservationGroups.IsIn(group));
         }
 
         var page = await ReservationQueries.ToRows(reservations)

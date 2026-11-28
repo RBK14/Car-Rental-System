@@ -75,6 +75,10 @@ internal static partial class Errors
             "Reservations.InvalidStatus",
             "Status is not a valid reservation status.");
 
+        public static readonly Error InvalidGroup = Error.Validation(
+            "Reservations.InvalidGroup",
+            "Group must be Active, History or Cancelled.");
+
         public static readonly Error CannotIssue = Error.Conflict(
             "Reservations.CannotIssue",
             "The car can only be issued for a confirmed reservation.");
