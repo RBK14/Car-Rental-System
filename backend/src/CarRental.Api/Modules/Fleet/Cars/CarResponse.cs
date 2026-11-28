@@ -19,7 +19,11 @@ namespace CarRental.Api.Modules.Fleet.Cars;
 /// <param name="FuelType">Fuel type.</param>
 /// <param name="Seats">Number of seats.</param>
 /// <param name="Mileage">Mileage in kilometres.</param>
-/// <param name="Status">Stored status; reserved and rented are derived from reservations and are not shown here.</param>
+/// <param name="Status">Stored status set by hand (Available, Unavailable, Retired); used by the status form and filter.</param>
+/// <param name="CurrentStatus">
+/// Status to display: <paramref name="Status"/> combined with the status derived from reservations (Reserved, Rented,
+/// Late return), as of the time of the request.
+/// </param>
 /// <param name="UnavailableReason">Why the car is unavailable; set only for the <c>Unavailable</c> status.</param>
 /// <param name="PhotoUrl">URL of the car photo, relative to the site root; <see langword="null"/> when the car has none.</param>
 /// <param name="Equipment">Equipment of the car, in alphabetical order.</param>
@@ -38,6 +42,7 @@ internal sealed record CarResponse(
     int Seats,
     int Mileage,
     CarStatus Status,
+    FleetCarStatus CurrentStatus,
     string? UnavailableReason,
     string? PhotoUrl,
     IReadOnlyList<CarEquipmentResponse> Equipment);

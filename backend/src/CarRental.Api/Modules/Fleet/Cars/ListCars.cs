@@ -1,6 +1,7 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel.Paging;
 using CarRental.Api.SharedKernel.Persistence;
 using CarRental.Api.SharedKernel.Validation;
@@ -40,13 +41,14 @@ internal static class ListCars
         [AsParameters] ListCarsQuery query,
         AppDbContext dbContext,
         IPriceList priceList,
+        IRentalStatus rentalStatus,
         CancellationToken cancellationToken)
     {
         var cars = Filter(dbContext.Cars.AsNoTracking(), query);
 
         var page = await CarQueries.ToRows(cars, priceList).ToPagedAsync(query, CarSorts, cancellationToken);
 
-        return TypedResults.Ok(page.Map(row => row.ToResponse()));
+        return TypedResults.Ok(await CarQueries.ToResponsesAsync(page, rentalStatus, cancellationToken));
     }
 
     private static IQueryable<Car> Filter(IQueryable<Car> cars, ListCarsQuery query)
