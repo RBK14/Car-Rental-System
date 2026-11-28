@@ -4,6 +4,7 @@
  * CarRental.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { ReservationGroup } from './reservationGroup';
 import type { ReservationStatus } from './reservationStatus';
 
 export type ListMyReservationsParams = {
@@ -11,4 +12,5 @@ export type ListMyReservationsParams = {
   pageSize?: number;
   sort?: string;
   status?: ReservationStatus;
+  group?: ReservationGroup;
 };
