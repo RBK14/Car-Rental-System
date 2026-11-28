@@ -9,8 +9,14 @@ import { mockDb } from './db/mock-db';
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * One reading of the clock for the whole file: two calls a millisecond apart would make a period like
+ * `inDays(4)`–`inDays(5)` last 24 h and 1 ms, which is a second started day (RB-06).
+ */
+const NOW = Date.now();
+
 function inDays(days: number): string {
-  return new Date(Date.now() + days * DAY).toISOString();
+  return new Date(NOW + days * DAY).toISOString();
 }
 
 function call<T>(request: Observable<T>): Promise<T> {
