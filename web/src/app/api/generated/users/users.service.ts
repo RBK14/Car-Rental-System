@@ -27,6 +27,7 @@ import type {
   CreateStaffUserRequest,
   ListUsersParams,
   PagedResultOfUserResponse,
+  UserCounts,
   UserResponse
 } from '../model';
 
@@ -219,6 +220,36 @@ export class UsersService {
       }
     );
   }
+ getUserCounts<TData = UserCounts>( options?: HttpClientBodyOptions): Observable<TData>;
+ getUserCounts<TData = UserCounts>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getUserCounts<TData = UserCounts>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getUserCounts<TData = UserCounts>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/admin/users/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/admin/users/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/admin/users/counts`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
  getUser<TData = UserResponse>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
  getUser<TData = UserResponse>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
  getUser<TData = UserResponse>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
@@ -319,10 +350,45 @@ export class UsersService {
       }
     );
   }
+ unlockUser<TData = void>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
+ unlockUser<TData = void>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ unlockUser<TData = void>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  unlockUser<TData = void>(
+    id: number, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.post<TData>(
+      `/api/admin/users/${id}/unlock`,
+      undefined,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.post<TData>(
+      `/api/admin/users/${id}/unlock`,
+      undefined,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.post<TData>(
+      `/api/admin/users/${id}/unlock`,
+      undefined,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
 };
 
 export type ListUsersClientResult = NonNullable<PagedResultOfUserResponse>
 export type CreateStaffUserClientResult = NonNullable<UserResponse>
+export type GetUserCountsClientResult = NonNullable<UserCounts>
 export type GetUserClientResult = NonNullable<UserResponse>
 export type ChangeUserRoleClientResult = NonNullable<UserResponse>
 export type LockUserClientResult = NonNullable<void>
+export type UnlockUserClientResult = NonNullable<void>

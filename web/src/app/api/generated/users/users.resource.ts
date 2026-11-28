@@ -7,6 +7,7 @@
 import type {
   ListUsersParams,
   PagedResultOfUserResponse,
+  UserCounts,
   UserResponse
 } from '../model';
 
@@ -196,6 +197,15 @@ export function listUsersResource(params?: Signal<ListUsersParams | undefined>,
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
+export function getUserCountsResource(options: OrvalHttpResourceOptions<UserCounts, unknown> & { defaultValue: NoInfer<UserCounts> }): HttpResourceRef<UserCounts>;
+export function getUserCountsResource(options?: OrvalHttpResourceOptions<UserCounts, unknown>): HttpResourceRef<UserCounts | undefined>;
+export function getUserCountsResource(options?: OrvalHttpResourceOptions<UserCounts, unknown>): HttpResourceRef<UserCounts | undefined> {
+  return httpResource<UserCounts>(() => applyOrvalRequestExtension(`/api/admin/users/counts`, options), options);
+}
+
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
 export function getUserResource(id: Signal<number | undefined>,
   options: OrvalHttpResourceOptions<UserResponse, unknown> & { defaultValue: NoInfer<UserResponse> }): HttpResourceRef<UserResponse>;
 export function getUserResource(id: Signal<number | undefined>,
@@ -206,6 +216,7 @@ export function getUserResource(id: Signal<number | undefined>,
 }
 
 export type ListUsersResourceResult = NonNullable<PagedResultOfUserResponse>
+export type GetUserCountsResourceResult = NonNullable<UserCounts>
 export type GetUserResourceResult = NonNullable<UserResponse>
 
 /**

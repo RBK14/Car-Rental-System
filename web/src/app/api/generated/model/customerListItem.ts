@@ -12,4 +12,7 @@ export interface CustomerListItem {
   email: string;
   /** @nullable */
   phoneNumber: string | null;
+  reservationCount: number;
+  /** @nullable */
+  lastReservationAt: string | null;
 }

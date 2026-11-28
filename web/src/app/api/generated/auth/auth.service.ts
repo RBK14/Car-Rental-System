@@ -25,7 +25,8 @@ import type {
 import type {
   CurrentUserResponse,
   LoginRequest,
-  RegisterRequest
+  RegisterRequest,
+  UpdateProfileRequest
 } from '../model';
 
 import type {
@@ -210,9 +211,43 @@ export class AuthService {
       }
     );
   }
+ updateProfile<TData = CurrentUserResponse>(updateProfileRequest: UpdateProfileRequest, options?: HttpClientBodyOptions): Observable<TData>;
+ updateProfile<TData = CurrentUserResponse>(updateProfileRequest: UpdateProfileRequest, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ updateProfile<TData = CurrentUserResponse>(updateProfileRequest: UpdateProfileRequest, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  updateProfile<TData = CurrentUserResponse>(
+    updateProfileRequest: UpdateProfileRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.put<TData>(
+      `/api/auth/me`,
+      updateProfileRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.put<TData>(
+      `/api/auth/me`,
+      updateProfileRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.put<TData>(
+      `/api/auth/me`,
+      updateProfileRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
 };
 
 export type RegisterClientResult = NonNullable<CurrentUserResponse>
 export type LoginClientResult = NonNullable<CurrentUserResponse>
 export type LogoutClientResult = NonNullable<void>
 export type GetCurrentUserClientResult = NonNullable<CurrentUserResponse>
+export type UpdateProfileClientResult = NonNullable<CurrentUserResponse>

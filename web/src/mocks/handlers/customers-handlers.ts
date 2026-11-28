@@ -5,13 +5,20 @@ import type { UserRecord } from '../db/records';
 import { includesText, mock, paginate, problem, sortBy } from '../http/mock-http';
 import { priceOf } from '../rules/reservation-rules';
 
+/** Every reservation of the customer counts, cancelled ones too; the latest is the last one made (CRS-113). */
 function toCustomerListItem(user: UserRecord): CustomerListItem {
+  const reservations = mockDb().reservations.filter(
+    (reservation) => reservation.customerId === user.id,
+  );
+  const last = Math.max(...reservations.map((reservation) => reservation.createdAt.getTime()));
   return {
     id: user.id,
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
     phoneNumber: user.phoneNumber,
+    reservationCount: reservations.length,
+    lastReservationAt: reservations.length > 0 ? new Date(last).toISOString() : null,
   };
 }
 
