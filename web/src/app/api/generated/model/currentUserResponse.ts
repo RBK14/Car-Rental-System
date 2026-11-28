@@ -10,5 +10,7 @@ export interface CurrentUserResponse {
   email: string;
   firstName: string;
   lastName: string;
+  /** @nullable */
+  phoneNumber: string | null;
   roles: string[];
 }

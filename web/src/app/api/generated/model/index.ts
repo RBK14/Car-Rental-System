@@ -98,6 +98,8 @@ export * from './staffReservationDetails';
 export * from './staffReservationHistoryItem';
 export * from './staffReservationListItem';
 export * from './transmission';
+export * from './updateProfileRequest';
 export * from './updateReservationNotesRequest';
 export * from './uploadCarPhotoBody';
+export * from './userCounts';
 export * from './userResponse';
