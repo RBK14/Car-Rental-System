@@ -143,7 +143,7 @@ public sealed class CustomerEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Fact]
-    public async Task List_ItemsContainOnlyContactData()
+    public async Task List_ItemsContainOnlyContactDataAndReservationNumbers()
     {
         using var staff = await SignInStaffAsync();
         var token = TestAccounts.NewToken();
@@ -154,7 +154,7 @@ public sealed class CustomerEndpointsTests(CarRentalApiFactory factory)
 
         var item = Assert.Single(page.RootElement.GetProperty("items").EnumerateArray());
         Assert.Equal(
-            ["email", "firstName", "id", "lastName", "phoneNumber"],
+            ["email", "firstName", "id", "lastName", "lastReservationAt", "phoneNumber", "reservationCount"],
             item.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
     }
 
