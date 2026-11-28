@@ -233,8 +233,9 @@ public sealed class CustomerReservationExtrasTests(CarRentalApiFactory factory)
         var stats = await scope.ServiceProvider.GetRequiredService<ICustomerReservations>()
             .GetStatsAsync([firstId, secondId, withoutReservationsId], CancellationToken.None);
 
-        Assert.Equal(new CustomerReservationStats(3, latest), stats[firstId]);
-        Assert.Equal(new CustomerReservationStats(1, earlier), stats[secondId]);
+        // The unpaid completed rental (2 days x 129 PLN) is the only debt; cancelled and pending ones are not (CRS-118).
+        Assert.Equal(new CustomerReservationStats(3, latest, 258m), stats[firstId]);
+        Assert.Equal(new CustomerReservationStats(1, earlier, 0m), stats[secondId]);
         Assert.False(stats.ContainsKey(withoutReservationsId));
     }
 

@@ -1,4 +1,5 @@
 using CarRental.Api.Infrastructure.Persistence;
+using CarRental.Api.Modules.Reservations.Domain;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -36,10 +37,11 @@ internal sealed class CustomerReservations(AppDbContext dbContext) : ICustomerRe
         }
 
         var ids = customerIds as ICollection<long> ?? customerIds.ToArray();
-
-        return await dbContext.Reservations
+        var reservations = dbContext.Reservations
             .AsNoTracking()
-            .Where(reservation => ids.Contains(reservation.CustomerId))
+            .Where(reservation => ids.Contains(reservation.CustomerId));
+
+        var usage = await reservations
             .GroupBy(reservation => reservation.CustomerId)
             .Select(customer => new
             {
@@ -47,9 +49,22 @@ internal sealed class CustomerReservations(AppDbContext dbContext) : ICustomerRe
                 Count = customer.Count(),
                 LastReservationAt = customer.Max(reservation => reservation.CreatedAt),
             })
-            .ToDictionaryAsync(
-                row => row.CustomerId,
-                row => new CustomerReservationStats(row.Count, row.LastReservationAt),
-                cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        var debts = await ReservationBalances.OutstandingByCustomer(reservations)
+            .ToDictionaryAsync(debt => debt.CustomerId, debt => debt.Amount, cancellationToken);
+
+        return usage.ToDictionary(
+            row => row.CustomerId,
+            row => new CustomerReservationStats(
+                row.Count,
+                row.LastReservationAt,
+                debts.GetValueOrDefault(row.CustomerId)));
     }
+
+    public IQueryable<long> FindCustomerIdsWithBalance() =>
+        dbContext.Reservations
+            .AsNoTracking()
+            .Where(ReservationBalances.IsOutstanding)
+            .Select(reservation => reservation.CustomerId);
 }
