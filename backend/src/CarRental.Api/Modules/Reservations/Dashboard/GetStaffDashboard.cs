@@ -36,7 +36,7 @@ internal static class GetStaffDashboard
         AppDbContext dbContext,
         ICarCatalog cars,
         ICustomerDirectory customers,
-        IRentalStatus rentalStatus,
+        IFleetSummary fleetSummary,
         BusinessCalendar calendar,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
@@ -93,7 +93,7 @@ internal static class GetStaffDashboard
         var conflicts = await ReservationConflictQueries.ListWithCountAsync(
             dbContext, cars, customers, now, limit, cancellationToken);
 
-        var fleet = await BuildFleetAsync(cars, rentalStatus, cancellationToken);
+        var fleet = await BuildFleetAsync(fleetSummary, cancellationToken);
 
         return TypedResults.Ok(new StaffDashboardResponse(
             pickups,
@@ -134,66 +134,20 @@ internal static class GetStaffDashboard
         return new StaffDashboardSection(count, items);
     }
 
+    // Fleet counts come from the Fleet module, so the dashboard and the fleet list tiles always agree.
     private static async Task<StaffDashboardFleet> BuildFleetAsync(
-        ICarCatalog cars,
-        IRentalStatus rentalStatus,
+        IFleetSummary fleetSummary,
         CancellationToken cancellationToken)
     {
-        var fleetCars = await cars.Cars
-            .Where(car => car.Status != CarStatus.Retired)
-            .Select(car => new { car.Id, car.Status, car.UnavailableReason })
-            .ToListAsync(cancellationToken);
-
-        var derived = await rentalStatus.GetAsync(
-            fleetCars.Select(car => car.Id).ToArray(),
-            cancellationToken);
-
-        var available = 0;
-        var reserved = 0;
-        var rented = 0;
-        var lateReturn = 0;
-        var unavailable = 0;
-        var inService = 0;
-
-        foreach (var car in fleetCars)
-        {
-            if (derived.TryGetValue(car.Id, out var status))
-            {
-                switch (status)
-                {
-                    case RentalStatus.LateReturn:
-                        lateReturn++;
-                        continue;
-                    case RentalStatus.Rented:
-                        rented++;
-                        continue;
-                    case RentalStatus.Reserved when car.Status != CarStatus.Unavailable:
-                        reserved++;
-                        continue;
-                }
-            }
-
-            if (car.Status == CarStatus.Unavailable)
-            {
-                unavailable++;
-                if (string.Equals(car.UnavailableReason, ReturnCar.ServiceReason, StringComparison.Ordinal))
-                {
-                    inService++;
-                }
-
-                continue;
-            }
-
-            available++;
-        }
+        var summary = await fleetSummary.GetAsync(cancellationToken);
 
         return new StaffDashboardFleet(
-            Total: available + reserved + rented + lateReturn + unavailable,
-            Available: available,
-            Reserved: reserved,
-            Rented: rented,
-            LateReturn: lateReturn,
-            Unavailable: unavailable,
-            InService: inService);
+            Total: summary.Total,
+            Available: summary.Available,
+            Reserved: summary.Reserved,
+            Rented: summary.Rented,
+            LateReturn: summary.LateReturn,
+            Unavailable: summary.Unavailable,
+            InService: summary.InService);
     }
 }

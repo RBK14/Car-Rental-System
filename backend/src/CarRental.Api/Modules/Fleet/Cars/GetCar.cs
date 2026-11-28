@@ -1,5 +1,6 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 
@@ -19,9 +20,10 @@ internal static class GetCar
         long id,
         AppDbContext dbContext,
         IPriceList priceList,
+        IRentalStatus rentalStatus,
         CancellationToken cancellationToken)
     {
-        var car = await CarQueries.FindAsync(dbContext, priceList, id, cancellationToken);
+        var car = await CarQueries.FindAsync(dbContext, priceList, rentalStatus, id, cancellationToken);
 
         return car.ToResult(response => TypedResults.Ok(response));
     }

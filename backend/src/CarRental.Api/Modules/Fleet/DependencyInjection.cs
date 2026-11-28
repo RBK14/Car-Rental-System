@@ -11,6 +11,7 @@ internal static class DependencyInjection
     {
         services.AddScoped<ICarCatalog, CarCatalog>();
         services.AddScoped<ICarUsage, CarUsage>();
+        services.AddScoped<IFleetSummary, FleetSummaries>();
 
         services.AddOptions<CarPhotoOptions>().BindConfiguration(CarPhotoOptions.SectionName);
         services.AddSingleton<CarPhotoStorage>();

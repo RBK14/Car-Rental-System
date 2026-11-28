@@ -1,6 +1,7 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Photos;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 
@@ -32,6 +33,7 @@ internal static class UploadCarPhoto
         IFormFile? file,
         AppDbContext dbContext,
         IPriceList priceList,
+        IRentalStatus rentalStatus,
         CarPhotoStorage photoStorage,
         CancellationToken cancellationToken)
     {
@@ -59,7 +61,7 @@ internal static class UploadCarPhoto
 
         photoStorage.Delete(previousPhoto);
 
-        var updated = await CarQueries.FindAsync(dbContext, priceList, id, cancellationToken);
+        var updated = await CarQueries.FindAsync(dbContext, priceList, rentalStatus, id, cancellationToken);
 
         return updated.ToResult(response => TypedResults.Ok(response));
     }

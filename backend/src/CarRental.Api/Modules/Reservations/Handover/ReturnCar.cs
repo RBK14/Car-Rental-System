@@ -19,9 +19,6 @@ namespace CarRental.Api.Modules.Reservations.Handover;
 /// </summary>
 internal static class ReturnCar
 {
-    /// <summary>Unavailable reason written when a return marks the car as needing service.</summary>
-    public const string ServiceReason = "Service";
-
     private static readonly DatabaseErrorMap ReturnErrors = new DatabaseErrorMap()
         .OnConcurrencyConflict(Errors.Reservations.ConcurrentModification);
 
@@ -100,7 +97,7 @@ internal static class ReturnCar
                 {
                     var unavailable = await carUsage.MarkUnavailableAsync(
                         reservation.CarId,
-                        ServiceReason,
+                        CarUnavailableReasons.Service,
                         actorId,
                         attemptCancellationToken);
                     if (unavailable.IsError)

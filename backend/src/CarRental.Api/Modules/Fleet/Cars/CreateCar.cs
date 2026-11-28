@@ -1,6 +1,7 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Http;
 using CarRental.Api.SharedKernel.Validation;
@@ -29,6 +30,7 @@ internal static class CreateCar
         SaveCarRequest request,
         AppDbContext dbContext,
         IPriceList priceList,
+        IRentalStatus rentalStatus,
         LinkGenerator linkGenerator,
         HttpContext httpContext,
         CancellationToken cancellationToken)
@@ -58,7 +60,7 @@ internal static class CreateCar
             return saved.Errors.ToProblem();
         }
 
-        var created = await CarQueries.FindAsync(dbContext, priceList, car.Id, cancellationToken);
+        var created = await CarQueries.FindAsync(dbContext, priceList, rentalStatus, car.Id, cancellationToken);
 
         return created.ToResult(response => TypedResults.Created(
             linkGenerator.GetPathByName(httpContext, GetCar.Name, new { id = car.Id }),

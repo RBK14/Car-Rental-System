@@ -25,6 +25,7 @@ import type {
 import type {
   CarResponse,
   ChangeCarStatusRequest,
+  FleetSummaryResponse,
   ListCarsParams,
   PagedResultOfCarResponse,
   SaveCarRequest,
@@ -220,6 +221,36 @@ export class CarsService {
       }
     );
   }
+ getFleetSummary<TData = FleetSummaryResponse>( options?: HttpClientBodyOptions): Observable<TData>;
+ getFleetSummary<TData = FleetSummaryResponse>( options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getFleetSummary<TData = FleetSummaryResponse>( options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getFleetSummary<TData = FleetSummaryResponse>(
+     options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/staff/cars/summary`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/staff/cars/summary`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/staff/cars/summary`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
  getCar<TData = CarResponse>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
  getCar<TData = CarResponse>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
  getCar<TData = CarResponse>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
@@ -369,6 +400,7 @@ if(uploadCarPhotoBody.file !== undefined) {
 
 export type ListCarsClientResult = NonNullable<PagedResultOfCarResponse>
 export type CreateCarClientResult = NonNullable<CarResponse>
+export type GetFleetSummaryClientResult = NonNullable<FleetSummaryResponse>
 export type GetCarClientResult = NonNullable<CarResponse>
 export type UpdateCarClientResult = NonNullable<CarResponse>
 export type ChangeCarStatusClientResult = NonNullable<CarResponse>

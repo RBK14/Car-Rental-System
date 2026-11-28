@@ -97,6 +97,9 @@ Modules/<Module>/
     equipment; car counts per category; read only),
   - `ICarUsage`: Fleet → Reservations (car set Unavailable with reason "Service" after a return when
     `requiresService` is set; record mileage after a return),
+  - `IFleetSummary`: Fleet → Reservations (number of non-retired cars in each current status for the dashboard; the
+    same numbers as `GET /api/staff/cars/summary`. The current status combines the stored and the derived status in
+    `FleetCarStatuses.Resolve`, also used for `currentStatus` in the staff car list and details),
   - `ICarAvailability`: Reservations → Catalog (cars free in a period),
   - `IRentalStatus`: Reservations → Fleet (`GetAsync(carIds)` — derived Reserved / Rented / Late return. "Today" is the
     business day computed by the server in the `BusinessCalendar:TimeZone` zone (default `Europe/Warsaw`), never sent

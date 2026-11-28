@@ -2,8 +2,10 @@ using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Catalog;
 using CarRental.Api.Modules.Fleet.Domain;
 using CarRental.Api.Modules.Fleet.Photos;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel;
 using CarRental.Api.SharedKernel.Domain;
+using CarRental.Api.SharedKernel.Paging;
 
 using ErrorOr;
 
@@ -47,16 +49,39 @@ internal static class CarQueries
                 .ToList(),
         };
 
+    /// <summary>
+    /// The car with the id as a response, with its current status, or <c>Fleet.CarNotFound</c>.
+    /// </summary>
     public static async Task<ErrorOr<CarResponse>> FindAsync(
         AppDbContext dbContext,
         IPriceList priceList,
+        IRentalStatus rentalStatus,
         long id,
         CancellationToken cancellationToken)
     {
         var row = await ToRows(dbContext.Cars.AsNoTracking().Where(car => car.Id == id), priceList)
             .FirstOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            return Errors.Fleet.CarNotFound;
+        }
 
-        return row is null ? Errors.Fleet.CarNotFound : row.ToResponse();
+        var derived = await rentalStatus.GetAsync([row.Id], cancellationToken);
+
+        return row.ToResponse(derived);
+    }
+
+    /// <summary>
+    /// Converts a page of rows to responses, resolving the current status of all its cars with one call.
+    /// </summary>
+    public static async Task<PagedResult<CarResponse>> ToResponsesAsync(
+        PagedResult<CarRow> page,
+        IRentalStatus rentalStatus,
+        CancellationToken cancellationToken)
+    {
+        var derived = await rentalStatus.GetAsync(page.Items.Select(row => row.Id).ToArray(), cancellationToken);
+
+        return page.Map(row => row.ToResponse(derived));
     }
 
     /// <summary>
@@ -99,7 +124,8 @@ internal static class CarQueries
 
         public List<CarEquipmentResponse> Equipment { get; init; } = [];
 
-        public CarResponse ToResponse() => new(
+        /// <param name="derived">Statuses derived from reservations, by car id; a car without one is omitted.</param>
+        public CarResponse ToResponse(IReadOnlyDictionary<long, RentalStatus> derived) => new(
             Id,
             RegistrationNumber,
             MakeId,
@@ -114,6 +140,7 @@ internal static class CarQueries
             Seats,
             Mileage,
             Status,
+            FleetCarStatuses.Resolve(Status, derived.TryGetValue(Id, out var rental) ? rental : null),
             UnavailableReason,
             CarPhotoStorage.ToUrl(PhotoPath),
             Equipment);

@@ -7,6 +7,7 @@
 import type { CarEquipmentResponse } from './carEquipmentResponse';
 import type { CarStatus } from './carStatus';
 import type { Drivetrain } from './drivetrain';
+import type { FleetCarStatus } from './fleetCarStatus';
 import type { FuelType } from './fuelType';
 import type { Transmission } from './transmission';
 
@@ -25,6 +26,7 @@ export interface CarResponse {
   seats: number;
   mileage: number;
   status: CarStatus;
+  currentStatus: FleetCarStatus;
   /** @nullable */
   unavailableReason: string | null;
   /** @nullable */
