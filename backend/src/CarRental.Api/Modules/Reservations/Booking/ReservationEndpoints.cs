@@ -13,6 +13,7 @@ internal static class ReservationEndpoints
 
         CreateReservation.Map(group);
         ListMyReservations.Map(group);
+        GetMyReservationCounts.Map(group);
         GetReservation.Map(group);
         PayReservation.Map(group);
         CancelReservation.Map(group);
