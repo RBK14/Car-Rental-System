@@ -107,8 +107,10 @@ Modules/<Module>/
     with `end_at > now`; Late return = blocking rental, which differs from the reservation status `LateReturn`: it also
     covers an overdue Car issued that staff have not marked late),
   - `ICustomerReservations`: Reservations → Identity (a customer's reservations, counters, outstanding balance;
-    `GetStatsAsync(customerIds)` — number of reservations in any status and the creation time of the latest one, for
-    the staff customer list),
+    `GetStatsAsync(customerIds)` — number of reservations in any status, the creation time of the latest one and the
+    outstanding balance, for the staff customer list; `FindCustomerIdsWithBalance()` — composable ids for the
+    `hasBalance` filter. Outstanding balance = sum of positive balances of Car issued, Late return and Completed
+    reservations (`Domain/ReservationBalances`), the same rule as the dashboard's outstanding balances),
   - `ICustomerDirectory`: Identity → Reservations (customer ids matching a search phrase; contact details for staff lists and details).
 - Boundary rules are enforced by ArchUnitNET tests in `tests/CarRental.UnitTests/Architecture/`:
   - a type in module X may use from module Y only types in Y's root namespace (ports and DTOs) and enums from

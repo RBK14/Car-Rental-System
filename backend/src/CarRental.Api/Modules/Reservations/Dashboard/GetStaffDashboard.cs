@@ -62,12 +62,9 @@ internal static class GetStaffDashboard
         var pendingPaymentsQuery = dbContext.Reservations.AsNoTracking()
             .Where(reservation => reservation.Status == ReservationStatus.PendingPayment);
 
+        // The same rule as the customer debt in the staff customer list (CRS-118).
         var outstandingBalancesQuery = dbContext.Reservations.AsNoTracking()
-            .Where(reservation =>
-                (ReservationStatuses.InRental.Contains(reservation.Status)
-                    || reservation.Status == ReservationStatus.Completed)
-                && reservation.TotalPrice + reservation.PenaltyAmount
-                    - (reservation.Payments.Sum(payment => (decimal?)payment.Amount) ?? 0m) > 0m);
+            .Where(ReservationBalances.IsOutstanding);
 
         var pickups = await LoadSectionAsync(
             pickupsQuery.OrderBy(reservation => reservation.StartAt),
@@ -85,9 +82,7 @@ internal static class GetStaffDashboard
             pendingPaymentsQuery.OrderBy(reservation => reservation.StartAt),
             cars, customers, limit, cancellationToken);
         var outstandingBalances = await LoadSectionAsync(
-            outstandingBalancesQuery.OrderByDescending(reservation =>
-                reservation.TotalPrice + reservation.PenaltyAmount
-                - (reservation.Payments.Sum(payment => (decimal?)payment.Amount) ?? 0m)),
+            outstandingBalancesQuery.OrderByDescending(ReservationBalances.Balance),
             cars, customers, limit, cancellationToken);
 
         var conflicts = await ReservationConflictQueries.ListWithCountAsync(
