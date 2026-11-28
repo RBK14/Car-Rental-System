@@ -10,8 +10,8 @@ namespace CarRental.Api.Modules.Identity.Customers;
 
 /// <summary>
 /// Customers, optionally filtered by a search phrase (first name, last name, e-mail or phone number,
-/// case-insensitive; spaces and hyphens in phone numbers are ignored), with the number of reservations of each and the
-/// time of the latest one.
+/// case-insensitive; spaces and hyphens in phone numbers are ignored) and by outstanding balance, with the number of
+/// reservations of each, the time of the latest one and the outstanding balance.
 /// </summary>
 internal static class ListCustomers
 {
@@ -41,6 +41,15 @@ internal static class ListCustomers
     {
         var customers = CustomerQueries.Customers(dbContext).MatchingSearch(query.Search, includePhoneNumber: true);
 
+        // Filtered in the database before paging, so the page and totalCount are right.
+        if (query.HasBalance is { } hasBalance)
+        {
+            var withBalance = customerReservations.FindCustomerIdsWithBalance();
+            customers = hasBalance
+                ? customers.Where(customer => withBalance.Contains(customer.Id))
+                : customers.Where(customer => !withBalance.Contains(customer.Id));
+        }
+
         var page = await CustomerQueries.ToRows(customers).ToPagedAsync(query, CustomerSorts, cancellationToken);
 
         // Reservations belong to the Reservations module: one call for the whole page.
@@ -58,7 +67,8 @@ internal static class ListCustomers
                 row.Email,
                 row.PhoneNumber,
                 customerStats?.Count ?? 0,
-                customerStats?.LastReservationAt);
+                customerStats?.LastReservationAt,
+                customerStats?.OutstandingBalance ?? 0m);
         }));
     }
 }

@@ -13,6 +13,10 @@ namespace CarRental.Api.Modules.Identity.Customers;
 /// <param name="LastReservationAt">
 /// When the customer made their latest reservation; <see langword="null"/> when they have none.
 /// </param>
+/// <param name="OutstandingBalance">
+/// How much the customer owes, in PLN: the sum of the positive balances of their issued and completed reservations.
+/// 0 when they owe nothing.
+/// </param>
 internal sealed record CustomerListItem(
     long Id,
     string FirstName,
@@ -20,4 +24,5 @@ internal sealed record CustomerListItem(
     string Email,
     string? PhoneNumber,
     int ReservationCount,
-    DateTimeOffset? LastReservationAt);
+    DateTimeOffset? LastReservationAt,
+    decimal OutstandingBalance);

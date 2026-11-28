@@ -928,6 +928,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "hasBalance",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -4654,7 +4661,8 @@
           "email",
           "phoneNumber",
           "reservationCount",
-          "lastReservationAt"
+          "lastReservationAt",
+          "outstandingBalance"
         ],
         "type": "object",
         "properties": {
@@ -4695,6 +4703,14 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "outstandingBalance": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
