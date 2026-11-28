@@ -178,7 +178,11 @@ Modules/<Module>/
 - No antiforgery tokens in the MVP — protection comes from `SameSite=Strict` + a single domain + JSON-only bodies + no
   CORS. Do not add CORS or relax `SameSite` without adding XSRF tokens.
 - Check data ownership (e.g. a customer's reservation) **in the server-side query**; Angular guards are UX only.
-- A role change or account lock renews the security stamp (ends sessions). Admins cannot modify their own account.
+- A role change or account lock renews the security stamp (ends sessions). Unlocking clears both an administrator's
+  lock and a temporary lockout with the failed sign-in count; it ends no sessions, so the stamp stays. Admins cannot
+  modify their own account.
+- `PUT /api/auth/me` lets any signed-in user correct their first name, last name and phone number with the
+  registration rules; the e-mail (the user name) never changes.
 - Minimal personal data (GDPR): first name, last name, phone, e-mail in `ApplicationUser`. Do not store driving
   licence, date of birth or address.
 - `UseForwardedHeaders` is the first middleware (headers trusted from loopback only — Caddy). Data Protection keys are

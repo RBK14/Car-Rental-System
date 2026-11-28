@@ -101,7 +101,7 @@ internal static partial class Errors
 
         public static readonly Error CannotModifyOwnAccount = Error.Conflict(
             "Identity.CannotModifyOwnAccount",
-            "Administrators cannot change the role of or lock their own account.");
+            "Administrators cannot change the role of, lock or unlock their own account.");
 
         public static readonly Error ConcurrentModification = Error.Conflict(
             "Identity.ConcurrentModification",
