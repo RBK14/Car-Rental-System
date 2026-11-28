@@ -3,7 +3,23 @@ import { HttpResponse } from 'msw';
 import { mockDb } from '../db/mock-db';
 import type { UserRecord } from '../db/records';
 import { includesText, mock, paginate, problem, sortBy } from '../http/mock-http';
-import { priceOf } from '../rules/reservation-rules';
+import { balanceOf, priceOf } from '../rules/reservation-rules';
+
+/** Statuses in which a positive balance is a debt: the car was issued (RB-30), as in the backend (CRS-118). */
+const OWING_STATUSES: readonly string[] = ['CarIssued', 'LateReturn', 'Completed'];
+
+/** Sum of the positive balances of the customer's issued and completed reservations. */
+function outstandingBalanceOf(userId: number): number {
+  const owed = mockDb()
+    .reservations.filter(
+      (reservation) =>
+        reservation.customerId === userId && OWING_STATUSES.includes(reservation.status),
+    )
+    .map(balanceOf)
+    .filter((balance) => balance > 0)
+    .reduce((sum, balance) => sum + balance, 0);
+  return Math.round(owed * 100) / 100;
+}
 
 /** Every reservation of the customer counts, cancelled ones too; the latest is the last one made (CRS-113). */
 function toCustomerListItem(user: UserRecord): CustomerListItem {
@@ -19,6 +35,7 @@ function toCustomerListItem(user: UserRecord): CustomerListItem {
     phoneNumber: user.phoneNumber,
     reservationCount: reservations.length,
     lastReservationAt: reservations.length > 0 ? new Date(last).toISOString() : null,
+    outstandingBalance: outstandingBalanceOf(user.id),
   };
 }
 
@@ -27,10 +44,15 @@ export const customersHandlers = [
   mock('get', '/api/staff/customers', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search');
+    const hasBalance = url.searchParams.get('hasBalance');
     const customers = mockDb()
       .users.filter((user) => user.roles.includes('Customer'))
       .filter((user) =>
         includesText([user.firstName, user.lastName, user.email, user.phoneNumber], search),
+      )
+      .filter(
+        (user) =>
+          hasBalance === null || outstandingBalanceOf(user.id) > 0 === (hasBalance === 'true'),
       );
     const sorted = sortBy(
       customers,

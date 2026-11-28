@@ -15,4 +15,5 @@ export interface CustomerListItem {
   reservationCount: number;
   /** @nullable */
   lastReservationAt: string | null;
+  outstandingBalance: number;
 }

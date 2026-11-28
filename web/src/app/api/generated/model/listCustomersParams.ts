@@ -10,4 +10,5 @@ export type ListCustomersParams = {
   pageSize?: number;
   sort?: string;
   search?: string;
+  hasBalance?: boolean;
 };
