@@ -595,6 +595,13 @@
             "schema": {
               "$ref": "#/components/schemas/ReservationStatus"
             }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ReservationGroup"
+            }
           }
         ],
         "responses": {
@@ -609,11 +616,36 @@
             }
           },
           "400": {
-            "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort, Reservations.InvalidStatus.",
+            "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort, Reservations.InvalidStatus, Reservations.InvalidGroup.",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": [ ]
+          }
+        ]
+      }
+    },
+    "/api/reservations/mine/counts": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "operationId": "GetMyReservationCounts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationGroupCounts"
                 }
               }
             }
@@ -650,7 +682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReservationResponse"
+                  "$ref": "#/components/schemas/ReservationDetailsResponse"
                 }
               }
             }
@@ -5492,6 +5524,54 @@
           }
         }
       },
+      "ReservationCarResponse": {
+        "required": [
+          "id",
+          "make",
+          "model",
+          "categoryId",
+          "category",
+          "transmission",
+          "photoUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "categoryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "category": {
+            "type": "string"
+          },
+          "transmission": {
+            "$ref": "#/components/schemas/Transmission"
+          },
+          "photoUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ReservationConflictItem": {
         "required": [
           "id",
@@ -5563,6 +5643,123 @@
           "CarRetired"
         ]
       },
+      "ReservationDetailsResponse": {
+        "required": [
+          "id",
+          "number",
+          "status",
+          "carId",
+          "categoryId",
+          "transmission",
+          "startAt",
+          "endAt",
+          "dailyRate",
+          "days",
+          "totalPrice",
+          "penaltyAmount",
+          "balance",
+          "createdAt",
+          "car",
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "carId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "categoryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "transmission": {
+            "$ref": "#/components/schemas/Transmission"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dailyRate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "penaltyAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "balance": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "car": {
+            "$ref": "#/components/schemas/ReservationCarResponse"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationHistoryItem"
+            }
+          }
+        }
+      },
       "ReservationEvent": {
         "enum": [
           "Created",
@@ -5575,6 +5772,119 @@
           "CarReplaced",
           "TermExtended"
         ]
+      },
+      "ReservationGroup": {
+        "enum": [
+          "Active",
+          "History",
+          "Cancelled",
+          null
+        ]
+      },
+      "ReservationGroupCounts": {
+        "required": [
+          "active",
+          "history",
+          "cancelled"
+        ],
+        "type": "object",
+        "properties": {
+          "active": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "history": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cancelled": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ReservationHistoryItem": {
+        "required": [
+          "event",
+          "fromStatus",
+          "toStatus",
+          "changedAt",
+          "oldEndAt",
+          "newEndAt",
+          "penaltyAmount",
+          "penaltyReason"
+        ],
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/ReservationEvent"
+          },
+          "fromStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReservationStatus"
+              }
+            ]
+          },
+          "toStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReservationStatus"
+              }
+            ]
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "oldEndAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "newEndAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "penaltyAmount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "penaltyReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "ReservationResponse": {
         "required": [

@@ -25,4 +25,31 @@ internal sealed class CustomerReservations(AppDbContext dbContext) : ICustomerRe
                 reservation.EndAt,
                 reservation.TotalPrice))
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyDictionary<long, CustomerReservationStats>> GetStatsAsync(
+        IReadOnlyCollection<long> customerIds,
+        CancellationToken cancellationToken)
+    {
+        if (customerIds.Count == 0)
+        {
+            return new Dictionary<long, CustomerReservationStats>();
+        }
+
+        var ids = customerIds as ICollection<long> ?? customerIds.ToArray();
+
+        return await dbContext.Reservations
+            .AsNoTracking()
+            .Where(reservation => ids.Contains(reservation.CustomerId))
+            .GroupBy(reservation => reservation.CustomerId)
+            .Select(customer => new
+            {
+                CustomerId = customer.Key,
+                Count = customer.Count(),
+                LastReservationAt = customer.Max(reservation => reservation.CreatedAt),
+            })
+            .ToDictionaryAsync(
+                row => row.CustomerId,
+                row => new CustomerReservationStats(row.Count, row.LastReservationAt),
+                cancellationToken);
+    }
 }
