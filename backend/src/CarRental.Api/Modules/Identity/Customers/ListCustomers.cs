@@ -1,5 +1,6 @@
 using CarRental.Api.Infrastructure.Persistence;
 using CarRental.Api.Modules.Identity.Accounts;
+using CarRental.Api.Modules.Reservations;
 using CarRental.Api.SharedKernel.Paging;
 using CarRental.Api.SharedKernel.Validation;
 
@@ -9,7 +10,8 @@ namespace CarRental.Api.Modules.Identity.Customers;
 
 /// <summary>
 /// Customers, optionally filtered by a search phrase (first name, last name, e-mail or phone number,
-/// case-insensitive; spaces and hyphens in phone numbers are ignored).
+/// case-insensitive; spaces and hyphens in phone numbers are ignored), with the number of reservations of each and the
+/// time of the latest one.
 /// </summary>
 internal static class ListCustomers
 {
@@ -34,13 +36,29 @@ internal static class ListCustomers
     private static async Task<Ok<PagedResult<CustomerListItem>>> HandleAsync(
         [AsParameters] ListCustomersQuery query,
         AppDbContext dbContext,
+        ICustomerReservations customerReservations,
         CancellationToken cancellationToken)
     {
         var customers = CustomerQueries.Customers(dbContext).MatchingSearch(query.Search, includePhoneNumber: true);
 
         var page = await CustomerQueries.ToRows(customers).ToPagedAsync(query, CustomerSorts, cancellationToken);
 
-        return TypedResults.Ok(page.Map(
-            row => new CustomerListItem(row.Id, row.FirstName, row.LastName, row.Email, row.PhoneNumber)));
+        // Reservations belong to the Reservations module: one call for the whole page.
+        var stats = await customerReservations.GetStatsAsync(
+            page.Items.Select(row => row.Id).ToArray(),
+            cancellationToken);
+
+        return TypedResults.Ok(page.Map(row =>
+        {
+            var customerStats = stats.GetValueOrDefault(row.Id);
+            return new CustomerListItem(
+                row.Id,
+                row.FirstName,
+                row.LastName,
+                row.Email,
+                row.PhoneNumber,
+                customerStats?.Count ?? 0,
+                customerStats?.LastReservationAt);
+        }));
     }
 }
