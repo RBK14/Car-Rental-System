@@ -1,7 +1,7 @@
 namespace CarRental.Api.Modules.Identity.Auth;
 
 /// <summary>
-/// Customer sign-up, sign-in and sign-out with the Identity session cookie, and the signed-in user.
+/// Customer sign-up, sign-in and sign-out with the Identity session cookie, and the signed-in user with their profile.
 /// The cookie is always persistent; its lifetime and flags are set in <c>AddIdentityAndAuthorization</c>.
 /// </summary>
 internal static class AuthEndpoints
@@ -14,6 +14,7 @@ internal static class AuthEndpoints
         Login.Map(group);
         Logout.Map(group);
         GetCurrentUser.Map(group);
+        UpdateProfile.Map(group);
 
         return group;
     }
