@@ -13,20 +13,24 @@ public class ReservationGeneratedColumnsTests(CarRentalApiFactory factory)
     private static readonly DateTimeOffset StartAt = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
     private const decimal DailyRate = 150.00m;
 
+    // Minutes, so the database (microsecond precision) and PricePolicy see the same instants.
     [Theory]
     [InlineData(1)]
-    [InlineData(24)]
-    [InlineData(25)]
-    [InlineData(48)]
-    [InlineData(49)]
-    public async Task Insert_ComputesDaysAndTotalPriceMatchingPricePolicy(int hours)
+    [InlineData(60)]
+    [InlineData(24 * 60)]
+    [InlineData((24 * 60) + 1)]
+    [InlineData(25 * 60)]
+    [InlineData(48 * 60)]
+    [InlineData((48 * 60) + 1)]
+    [InlineData((30 * 24 * 60) + 1)]
+    public async Task Insert_ComputesDaysAndTotalPriceMatchingPricePolicy(int minutes)
     {
         _ = factory.Services;
         await using var db = await DatabaseScenario.BeginAsync(factory.ConnectionString);
         var customerId = await db.InsertCustomerAsync();
         var categoryId = await db.InsertCategoryAsync();
         var carId = await db.InsertCarAsync(categoryId);
-        var endAt = StartAt.AddHours(hours);
+        var endAt = StartAt.AddMinutes(minutes);
 
         var reservationId = await db.InsertReservationAsync(
             customerId, carId, categoryId, StartAt, endAt, dailyRate: DailyRate);
