@@ -1,10 +1,10 @@
-import type { FeaturedCarResponse } from '@api/draft/model';
 import type {
   CarResponse,
-  CatalogCarResponse,
-  FleetCarStatus,
   CarUpcomingReservationItem,
+  CatalogCarResponse,
   CategoryResponse,
+  FeaturedCarResponse,
+  FleetCarStatus,
   ReplacementCarItem,
   ReservationConflictItem,
   ReservationResponse,

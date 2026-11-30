@@ -1,9 +1,7 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
-import { UsersService as UserExtrasService } from '@api/draft/users/users.service';
-import { getUserCountsResource } from '@api/draft/users/users.resource';
 import type { UserResponse } from '@api/generated/model';
 import { UsersService } from '@api/generated/users/users.service';
-import { listUsersResource } from '@api/generated/users/users.resource';
+import { getUserCountsResource, listUsersResource } from '@api/generated/users/users.resource';
 import { mapResource, type DataResource } from '@shared/util/http/data-resource';
 import { toPageParams, type ListQuery } from '@shared/util/list/list-query';
 import type { PageResult } from '@shared/util/paging/page';
@@ -32,11 +30,10 @@ function toUserAccount(dto: UserResponse): UserAccount {
   };
 }
 
-/** Accounts and roles (`/api/admin/users`; counts and unlocking from the draft contract until CRS-113). */
+/** Accounts and roles (`/api/admin/users`, counts and unlocking, CRS-113). */
 @Injectable()
 export class UsersStore {
   private readonly users = inject(UsersService);
-  private readonly extras = inject(UserExtrasService);
 
   list(query: Signal<ListQuery<UserFilters>>): DataResource<PageResult<UserAccount>> {
     const params = computed(() => {
@@ -70,6 +67,6 @@ export class UsersStore {
   }
 
   async unlock(id: number): Promise<void> {
-    await firstValueFrom(this.extras.unlockUser(id));
+    await firstValueFrom(this.users.unlockUser(id));
   }
 }

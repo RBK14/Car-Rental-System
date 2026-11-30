@@ -1,5 +1,10 @@
-import type { LoginRequest, RegisterRequest } from '@api/generated/model';
-import type { ProfileResponse, UpdateProfileRequest, UserCounts } from '@api/draft/model';
+import type {
+  CurrentUserResponse,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+  UserCounts,
+} from '@api/generated/model';
 import { HttpResponse } from 'msw';
 import { mockDb } from '../db/mock-db';
 import type { UserRecord } from '../db/records';
@@ -7,7 +12,7 @@ import { mock, problem, validationProblem } from '../http/mock-http';
 import { requestUser, signInMockUser, signOutMockUser } from '../http/session';
 
 /** GET /api/auth/me with the phone number, as CRS-113 extends it. */
-function toProfile(user: UserRecord): ProfileResponse {
+function toProfile(user: UserRecord): CurrentUserResponse {
   return {
     id: user.id,
     email: user.email,

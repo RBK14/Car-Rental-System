@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
-import { getPricePreviewResource } from '@api/draft/catalog/catalog.resource';
+import { getPricePreviewResource } from '@api/generated/catalog/catalog.resource';
 import { CategoriesService } from '@api/generated/categories/categories.service';
 import { listCategoriesResource } from '@api/generated/categories/categories.resource';
 import { mapResource, type DataResource } from '@shared/util/http/data-resource';
@@ -9,7 +9,7 @@ import type { RentalPeriod } from '@shared/util/dates/rental-period';
 import { firstValueFrom } from 'rxjs';
 import type { Category, PriceQuote } from '../models/admin';
 
-/** Categories and daily rates (`/api/admin/categories`, CRS-97); the price preview from the draft until CRS-108. */
+/** Categories and daily rates (`/api/admin/categories`, CRS-97); the price preview from `/api/catalog/price` (CRS-108). */
 @Injectable()
 export class CategoriesStore {
   private readonly categories = inject(CategoriesService);

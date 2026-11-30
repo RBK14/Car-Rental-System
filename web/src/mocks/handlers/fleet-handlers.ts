@@ -1,4 +1,4 @@
-import type { FleetSummary } from '@api/draft/model';
+import type { FleetSummaryResponse } from '@api/generated/model';
 import type { ChangeCarStatusRequest, SaveCarRequest } from '@api/generated/model';
 import { HttpResponse } from 'msw';
 import { toCarResponse, toUpcomingReservationItem } from '../db/mappers';
@@ -18,9 +18,9 @@ import { ACTIVE_STATUSES, rentalStatus } from '../rules/reservation-rules';
  * Fleet tiles of the dashboard and the fleet list: non-retired cars, each counted once with the priority Late return →
  * Rented → Unavailable → Reserved → Available; `inService` is a part of unavailable (CRS-110, CRS-111).
  */
-export function fleetSummary(now: Date): FleetSummary {
+export function fleetSummary(now: Date): FleetSummaryResponse {
   const db = mockDb();
-  const summary: FleetSummary = {
+  const summary: FleetSummaryResponse = {
     total: 0,
     available: 0,
     reserved: 0,

@@ -1,5 +1,4 @@
-import type { ReservationGroupCounts } from '@api/draft/model';
-import type { CreateReservationRequest } from '@api/generated/model';
+import type { CreateReservationRequest, ReservationGroupCounts } from '@api/generated/model';
 import { HttpResponse } from 'msw';
 import { toReservationResponse } from '../db/mappers';
 import { mockDb } from '../db/mock-db';

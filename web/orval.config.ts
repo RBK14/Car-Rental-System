@@ -45,7 +45,6 @@ const output = {
 } as const;
 
 export default defineConfig({
-  // Endpoints the backend has.
   api: {
     input: {
       target: '../backend/src/CarRental.Api/openapi.json',
@@ -55,15 +54,6 @@ export default defineConfig({
       ...output,
       target: 'src/app/api/generated',
       schemas: 'src/app/api/generated/model',
-    },
-  },
-  // Working contract of endpoints the backend does not have yet (api-draft/openapi.draft.yaml).
-  draft: {
-    input: { target: 'api-draft/openapi.draft.yaml' },
-    output: {
-      ...output,
-      target: 'src/app/api/draft',
-      schemas: 'src/app/api/draft/model',
     },
   },
 });

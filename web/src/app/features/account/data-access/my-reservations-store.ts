@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { getMyReservationCountsResource } from '@api/draft/reservations/reservations.resource';
 import { CatalogService } from '@api/generated/catalog/catalog.service';
 import type { ReservationResponse } from '@api/generated/model';
 import {
+  getMyReservationCountsResource,
   getReservationResource,
   listMyReservationsResource,
 } from '@api/generated/reservations/reservations.resource';

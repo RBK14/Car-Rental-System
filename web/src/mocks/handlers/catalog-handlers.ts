@@ -1,5 +1,4 @@
-import type { CatalogFiltersResponse } from '@api/draft/model';
-import type { CatalogCarDetailsResponse } from '@api/generated/model';
+import type { CatalogCarDetailsResponse, CatalogFiltersResponse } from '@api/generated/model';
 import { HttpResponse } from 'msw';
 import { toCatalogCarResponse, toFeaturedCarResponse } from '../db/mappers';
 import { mockDb } from '../db/mock-db';

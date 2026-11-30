@@ -66,7 +66,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      # The committed API client must match openapi.json and the draft contract.
+      # The committed API client must match openapi.json.
       - name: Check generated API client
         run: |
           npm run api:generate
