@@ -1,7 +1,10 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
-import { getFleetSummaryResource } from '@api/draft/fleet/fleet.resource';
 import { CarsService } from '@api/generated/cars/cars.service';
-import { getCarResource, listCarsResource } from '@api/generated/cars/cars.resource';
+import {
+  getCarResource,
+  getFleetSummaryResource,
+  listCarsResource,
+} from '@api/generated/cars/cars.resource';
 import { listCategoryLookupResource } from '@api/generated/categories/categories.resource';
 import {
   listEquipmentResource,
@@ -38,7 +41,8 @@ function toFleetCar(dto: CarResponse): FleetCar {
     fuelType: dto.fuelType,
     seats: dto.seats,
     mileage: dto.mileage,
-    status: dto.status,
+    status: dto.currentStatus,
+    storedStatus: dto.status,
     unavailableReason: dto.unavailableReason,
     photoUrl: dto.photoUrl,
     equipmentIds: dto.equipment.map((item) => item.id),
@@ -50,7 +54,7 @@ const toOptions = (items: readonly Option[]): readonly Option[] =>
 
 /**
  * The fleet for staff (`/api/staff/cars`, CRS-109): list, car, saving, status and photo, with the dictionaries of the
- * form. The summary tiles come from the draft contract until CRS-111.
+ * form. The summary tiles come from `/api/staff/cars/summary` (CRS-111).
  */
 @Injectable()
 export class FleetStore {

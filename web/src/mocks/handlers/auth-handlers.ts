@@ -1,5 +1,10 @@
-import type { LoginRequest, RegisterRequest } from '@api/generated/model';
-import type { ProfileResponse, UpdateProfileRequest, UserCounts } from '@api/draft/model';
+import type {
+  CurrentUserResponse,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+  UserCounts,
+} from '@api/generated/model';
 import { HttpResponse } from 'msw';
 import { mockDb } from '../db/mock-db';
 import type { UserRecord } from '../db/records';
@@ -7,7 +12,7 @@ import { mock, problem, validationProblem } from '../http/mock-http';
 import { requestUser, signInMockUser, signOutMockUser } from '../http/session';
 
 /** GET /api/auth/me with the phone number, as CRS-113 extends it. */
-function toProfile(user: UserRecord): ProfileResponse {
+function toProfile(user: UserRecord): CurrentUserResponse {
   return {
     id: user.id,
     email: user.email,
@@ -18,10 +23,7 @@ function toProfile(user: UserRecord): ProfileResponse {
   };
 }
 
-/**
- * Mock of the existing auth API, off by default (the backend has it). Turn it on to work without the backend:
- * `localStorage.setItem('mocks:domains', '{"auth":true}')`. Every mock user has the password `Haslo123!`.
- */
+/** Mock of the auth API for tests that sign in through it; every mock user has the password `Haslo123!`. */
 export const authHandlers = [
   mock('post', '/api/auth/login', async ({ request }) => {
     const body = (await request.json()) as LoginRequest;
@@ -73,10 +75,7 @@ export const authHandlers = [
   }),
 ];
 
-/**
- * Endpoints CRS-113 adds next to the existing account API: profile update, user counts, unlocking. Mocked by
- * default; they act on the mock users, not on the accounts of the real backend.
- */
+/** Account endpoints of CRS-113: profile update, user counts, unlocking. */
 export const accountExtrasHandlers = [
   mock('put', '/api/auth/me', async ({ request }) => {
     const user = requestUser();

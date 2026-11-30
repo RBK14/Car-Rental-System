@@ -526,7 +526,12 @@
       "return": "Zwrot",
       "days": "Liczba dób",
       "place": "Miejsce",
-      "payment": "Płatność i saldo"
+      "payment": "Płatność i saldo",
+      "history": {
+        "title": "Historia rezerwacji",
+        "newEnd": "nowy zwrot: {{ date }}",
+        "penalty": "kara {{ amount }}: {{ reason }}"
+      }
     },
     "fields": {
       "email": "Adres e-mail",
@@ -784,8 +789,14 @@
         "name": "Klient",
         "email": "E-mail",
         "phone": "Telefon",
-        "actions": "Akcje"
-      }
+        "actions": "Akcje",
+        "reservations": "Rezerwacje",
+        "lastReservation": "Ostatnia rezerwacja",
+        "balance": "Zaległość"
+      },
+      "balanceFilter": "Zaległość",
+      "balanceAll": "Wszyscy klienci",
+      "balanceOnly": "Z zaległością"
     },
     "customerDetails": {
       "title": "Szczegóły klienta",
@@ -1184,7 +1195,8 @@
       "StartAtRequired": "Podaj datę odbioru.",
       "StartInPast": "Data odbioru nie może być w przeszłości.",
       "TermShorteningNotAllowed": "Termin można tylko wydłużyć, nie skrócić.",
-      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód."
+      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód.",
+      "InvalidGroup": "Nieznana grupa rezerwacji."
     },
     "Fleet": {
       "CarHasReservations": "Nie można zmienić kategorii ani skrzyni biegów samochodu, który ma rezerwacje.",
@@ -1234,7 +1246,8 @@
       "InvalidSeats": "Liczba miejsc musi być większa od zera.",
       "InvalidTransmission": "Nieprawidłowa skrzynia biegów.",
       "NameRequired": "Podaj nazwę kategorii.",
-      "NameTooLong": "Nazwa kategorii jest za długa."
+      "NameTooLong": "Nazwa kategorii jest za długa.",
+      "CategoryIdRequired": "Wybierz kategorię."
     }
   }
 }

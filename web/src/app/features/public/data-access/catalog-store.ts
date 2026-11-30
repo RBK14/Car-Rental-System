@@ -1,11 +1,16 @@
 import { computed, Injectable, type Signal } from '@angular/core';
 import {
+  getCatalogCarResource,
   getCatalogFiltersResource,
   getFeaturedCarsResource,
-} from '@api/draft/catalog/catalog.resource';
-import type { CatalogFiltersResponse, FeaturedCarResponse } from '@api/draft/model';
-import { getCatalogCarResource, searchCarsResource } from '@api/generated/catalog/catalog.resource';
-import type { CatalogCarDetailsResponse, CatalogCarResponse } from '@api/generated/model';
+  searchCarsResource,
+} from '@api/generated/catalog/catalog.resource';
+import type {
+  CatalogCarDetailsResponse,
+  CatalogCarResponse,
+  CatalogFiltersResponse,
+  FeaturedCarResponse,
+} from '@api/generated/model';
 import { mapResource, type DataResource } from '@shared/util/http/data-resource';
 import type { PageResult } from '@shared/util/paging/page';
 import type {
@@ -51,17 +56,17 @@ function toCarDetails(dto: CatalogCarDetailsResponse): CarDetails {
 }
 
 /**
- * Public catalogue (CRS-104; filters and featured cars from the draft contract until CRS-108). Provided on the
+ * Public catalogue (CRS-104, CRS-108). Provided on the
  * public routes; the resources are created by the pages that need them, in their injection context.
  */
 @Injectable()
 export class CatalogStore {
-  /** Options of the filters (draft `/api/catalog/filters`). */
+  /** Options of the filters (`/api/catalog/filters`). */
   filters(): DataResource<CatalogFilters> {
     return mapResource(getCatalogFiltersResource(), toCatalogFilters);
   }
 
-  /** Cars for the home page, priced per day (draft `/api/catalog/featured`). */
+  /** Cars for the home page, priced per day (`/api/catalog/featured`). */
   featured(): DataResource<readonly CatalogCar[]> {
     return mapResource(getFeaturedCarsResource(), (cars) => cars.map(toCatalogCar));
   }

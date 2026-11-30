@@ -50,8 +50,8 @@ const LIST: ListQueryConfig<FleetFilters> = {
 type SelectFilter = Exclude<keyof FleetFilters, 'search'>;
 
 /**
- * Cars of the fleet (Figma "Pracownik 06"): summary tiles, filters in the URL and the table. Until CRS-111 the list
- * shows the stored statuses; the derived ones (reserved, rented, late) need no change here.
+ * Cars of the fleet (Figma "Pracownik 06"): summary tiles, filters in the URL and the table. The table shows the
+ * status that follows from reservations (CRS-111); the filter takes the statuses set by hand.
  */
 @Component({
   selector: 'app-fleet-cars-page',

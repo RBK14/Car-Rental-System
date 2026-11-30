@@ -1,6 +1,5 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { CatalogService as CatalogExtrasService } from '@api/draft/catalog/catalog.service';
 import { CatalogService } from '@api/generated/catalog/catalog.service';
 import { CategoriesService } from '@api/generated/categories/categories.service';
 import { ReservationsService } from '@api/generated/reservations/reservations.service';
@@ -218,7 +217,7 @@ describe('API mocks', () => {
 
     const updated = await call(categories.changeCategoryDailyRate(suv.id, { dailyRate: 300 }));
     const preview = await call(
-      TestBed.inject(CatalogExtrasService).getPricePreview({
+      TestBed.inject(CatalogService).getPricePreview({
         categoryId: suv.id,
         from: inDays(1),
         to: inDays(3),

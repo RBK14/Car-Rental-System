@@ -55,6 +55,15 @@ export function idFilter(param: string): FilterParam<number | null> {
   };
 }
 
+/** A switch, e.g. "only with a debt": `tak` in the URL is on, anything else (or no param) is off. */
+export function flagFilter(param: string): FilterParam<boolean> {
+  return {
+    param,
+    parse: (value) => value === 'tak',
+    serialize: (value) => (value ? 'tak' : null),
+  };
+}
+
 /** One of the given values (an API enum); anything else is null. */
 export function enumFilter<T extends string>(
   param: string,

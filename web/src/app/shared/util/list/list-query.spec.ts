@@ -1,5 +1,6 @@
 import {
   enumFilter,
+  flagFilter,
   idFilter,
   parseListQuery,
   textFilter,
@@ -74,6 +75,17 @@ describe('list query', () => {
       page: 1,
       filters: { categoryId: 2, search: null },
     });
+  });
+
+  it('reads a switch as on only for "tak" and leaves it out of the URL when off', () => {
+    const flag = flagFilter('zaleglosc');
+
+    expect([flag.parse('tak'), flag.parse('true'), flag.parse(undefined)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect([flag.serialize(true), flag.serialize(false)]).toEqual(['tak', null]);
   });
 
   it('gives the paging and sorting of the API request', () => {

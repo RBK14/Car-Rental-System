@@ -5,8 +5,8 @@ Plan główny. Szczegóły każdego etapu są w osobnych plikach (`etap-XX-*.md`
 ## Cel
 
 Zbudować kompletny frontend wypożyczalni (23 ekrany z Figmy) tak, aby **większość pracy nie czekała na backend**.
-Front piszemy od razu pod docelowe URL-e i kontrakty API. Brakujące endpointy w dev i w testach podmienia
-MSW (Mock Service Worker). Gdy backend dowiezie endpoint, wyłączamy jego mock i regenerujemy typy. Widoki się nie zmieniają.
+Front piszemy od razu pod docelowe URL-e i kontrakty API. Do czasu CRS-123 brakujące endpointy w dev i w testach
+podmieniał MSW (Mock Service Worker); teraz aplikacja korzysta tylko z prawdziwego API, a MSW zostaje w testach.
 
 ## Źródła
 
@@ -112,46 +112,22 @@ Uwagi do podziału:
   szczegółów auta) → etap 10. Kontrakt roboczy z etapu 1 (CRS-25) obejmuje endpointy wszystkich zadań, więc żadne z nich
   nie czeka na backend.
 
-## Podpinanie endpointów (proces ciągły, nie osobny etap)
+## Podpinanie endpointów
 
-Gdy backend zmerguje endpoint:
+Kontrakt roboczy (`api-draft`) i mocki w trybie dev usunięto w CRS-123: od 30.11.2026 aplikacja korzysta wyłącznie z
+klienta wygenerowanego z `openapi.json` i zawsze rozmawia z prawdziwym backendem. Gdy backend zmienia kontrakt:
 
-1. Zregenerować klienta: `npm run api:generate` (Orval z `openapi.json`).
-2. Usunąć endpoint z kontraktu roboczego (`web/api-draft/openapi.draft.yaml`) i zregenerować. Importy z
-   `@api/draft` przestaną się kompilować, a kompilator wskaże wszystkie miejsca do przepięcia na `@api/generated`.
-3. Poprawić mappery w `data-access`, jeśli kontrakt się rozjechał. Widoki zostają bez zmian.
-4. Wyłączyć handler MSW dla endpointu (rejestr w `src/mocks/handlers.ts`). Handler zostaje w testach, jeśli jest
-   używany.
-5. Test ręczny na prawdziwym API (logowanie, błędy 400, 401, 403, 404 i 409) i zaktualizowanie tabeli statusu poniżej.
+1. Zregenerować klienta: `npm run api:generate` (Orval z `openapi.json`). CI sprawdza, że klient jest aktualny.
+2. Poprawić mappery w `data-access`, jeśli kontrakt się rozjechał. Widoki zostają bez zmian.
+3. Dostosować handler MSW w `src/mocks/handlers` (fikstury testów) do nowych kształtów i kodów błędów.
+4. Test ręczny na prawdziwym API (logowanie, błędy 400, 401, 403, 404 i 409).
 
 ## Status podpięcia API
 
-Stan na 24.11.2026. „Klient” to wygenerowany klient (`@api/generated` albo `@api/draft`), „Mock” to domena w
-`src/mocks/handlers.ts` (`tak` – włączona domyślnie w dev, `testy` – tylko testy i praca bez backendu), „Ekrany” to
-widoki korzystające z prawdziwego API.
-
-| Domena                                 | Klient    | Mock  | Backend      | Ekrany |
-| -------------------------------------- | --------- | ----- | ------------ | ------ |
-| Auth (logowanie, rejestracja, sesja)   | generated | testy | tak          | –      |
-| Profil, liczniki i odblokowanie kont   | draft     | tak   | CRS-113      | –      |
-| Użytkownicy (admin)                    | generated | –     | tak          | –      |
-| Klienci (staff)                        | generated | –     | tak          | –      |
-| Wyszukiwarka i szczegóły auta          | generated | testy | tak          | –      |
-| Filtry, polecane auta, podgląd ceny    | draft     | tak   | CRS-108      | –      |
-| Rezerwacje i płatność klienta          | generated | testy | tak          | –      |
-| Liczniki zakładek „Moje rezerwacje”    | draft     | tak   | CRS-112      | –      |
-| Rezerwacje pracownika, wydania, zwroty | generated | testy | tak          | –      |
-| Dashboard i konflikty                  | generated | testy | tak          | –      |
-| Wyszukiwanie w panelu                  | draft     | tak   | brak zadania | –      |
-| Flota                                  | generated | testy | tak          | –      |
-| Kafelki floty                          | draft     | tak   | CRS-111      | –      |
-| Słowniki floty                         | generated | testy | tak          | –      |
-| Kategorie i cennik                     | generated | testy | tak          | –      |
-
-Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez zmian w drafcie: telefon w
-`GET /api/auth/me` i liczba rezerwacji w `GET /api/staff/customers` (CRS-113), filtr grupy w
-`GET /api/reservations/mine` oraz auto i historia w `GET /api/reservations/{id}` (CRS-112), status wyliczany aut
-(CRS-111), zaległość i filtr `hasBalance` w `GET /api/staff/customers` (CRS-118).
+Stan na 30.11.2026 (CRS-123): wszystkie ekrany korzystają z `@api/generated` i prawdziwego backendu, łącznie z
+endpointami i rozszerzeniami z CRS-108, CRS-111, CRS-112, CRS-113 i CRS-118. Mocki (`src/mocks`) służą tylko testom.
+Jedyne obejście: `GET /api/reservations/mine` nie zwraca auta (CRS-112 dodało je tylko do szczegółów), więc karty listy
+„Moje rezerwacje” czytają nazwę i zdjęcie auta z `GET /api/catalog/cars/{id}`.
 
 ## Pytania do backendu i dokumentacji
 
@@ -181,6 +157,8 @@ Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez
     przeładowanie (CRS-22).
 13. **Bez globalnego wyszukiwania w panelu (Notion, Figma Topbar):** `GET /api/staff/search` usunięty z kontraktu
     roboczego i mocków (CRS-22).
+14. **Założenia kontraktu roboczego:** kafelki floty (`FleetSummaryResponse`, jak `fleet` na dashboardzie) i polecane
+    auta (`FeaturedCarResponse`) backend wdrożył w kształcie z draftu (CRS-108, CRS-111).
 
 ### Otwarte
 
@@ -188,8 +166,5 @@ Rozszerzenia istniejących endpointów pojawią się po regeneracji klienta, bez
    (`GET /api/catalog/featured`), reszta to na razie treść statyczna w `pl.json`.
 2. **Typy liczb w `openapi.json`:** .NET dokumentuje liczby jako `integer | string`. Front obchodzi to transformacją
    w `orval.config.ts`; docelowo backend powinien opisywać liczby jako liczby (np. `JsonNumberHandling.Strict`).
-3. **Założenia w `api-draft`** (oznaczone „Assumption”): kształt kafelków floty (jak `fleet` na dashboardzie) i
-   polecanych aut (`FeaturedCarResponse`: pola `CatalogCarResponse` z CRS-104 bez ceny okresu). Backend potwierdza je,
-   implementując endpoint.
-4. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
+3. **Nazwy gałęzi:** tablica w Notion podaje dla zadań frontu inne gałęzie (`feature/CRS-25-web-shell`,
    `CRS-27-web-public`, `CRS-17-web-client`, `CRS-22-web-staff`, `CRS-24-web-management`) niż tabela wyżej.

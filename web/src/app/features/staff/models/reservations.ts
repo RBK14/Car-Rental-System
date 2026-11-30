@@ -143,6 +143,19 @@ export interface Customer {
   readonly phoneNumber: string | null;
 }
 
+/** A row of the customer list with the reservation figures (CRS-113) and the debt (RB-30, CRS-118). */
+export interface CustomerListItem extends Customer {
+  readonly reservationCount: number;
+  readonly lastReservationAt: string | null;
+  readonly outstandingBalance: number;
+}
+
+export interface CustomerFilters {
+  readonly search: string | null;
+  /** Only customers with a debt: a positive balance of a reservation whose car was issued (RB-30). */
+  readonly hasBalance: boolean;
+}
+
 export interface CustomerDetails extends Customer {
   readonly reservations: readonly {
     readonly id: number;

@@ -1,18 +1,13 @@
 import type { PaymentFigures } from '@shared/ui/reservation/payment-summary';
+import type { HistoryEntry } from '@shared/ui/reservation/reservation-history';
 import type {
   CustomerReservationAction,
   ReservationStatusValue,
 } from '@shared/util/reservations/reservation-actions';
 
-/** Tabs of "Moje rezerwacje" and the statuses in each. */
-export const RESERVATION_GROUPS = {
-  active: ['PendingPayment', 'Confirmed', 'CarIssued', 'LateReturn'],
-  history: ['Completed', 'NoShow'],
-  cancelled: ['Cancelled'],
-} as const satisfies Record<string, readonly ReservationStatusValue[]>;
-
-export type ReservationGroup = keyof typeof RESERVATION_GROUPS;
-export const GROUPS = Object.keys(RESERVATION_GROUPS) as ReservationGroup[];
+/** Tabs of "Moje rezerwacje"; the API decides which statuses each one holds (`group`, CRS-112). */
+export type ReservationGroup = 'active' | 'history' | 'cancelled';
+export const GROUPS: ReservationGroup[] = ['active', 'history', 'cancelled'];
 
 /** The car assigned to a reservation; it may differ from the chosen one after a replacement (RB-28). */
 export interface AssignedCar {
@@ -31,6 +26,12 @@ export interface MyReservation {
   readonly carId: number;
   readonly figures: PaymentFigures;
   readonly actions: readonly CustomerReservationAction[];
+}
+
+/** A reservation with its assigned car and the history of operations (`GET /api/reservations/{id}`, CRS-112). */
+export interface MyReservationDetails extends MyReservation {
+  readonly car: AssignedCar;
+  readonly history: readonly HistoryEntry[];
 }
 
 export interface Profile {

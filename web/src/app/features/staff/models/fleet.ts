@@ -21,7 +21,10 @@ export interface FleetCar {
   readonly fuelType: FuelType;
   readonly seats: number;
   readonly mileage: number;
+  /** Status shown to staff: the stored one or the one that follows from reservations (CRS-111). */
   readonly status: CarStatusName;
+  /** Status set by hand, the starting value of the status form. */
+  readonly storedStatus: StoredCarStatus;
   readonly unavailableReason: string | null;
   readonly photoUrl: string | null;
   readonly equipmentIds: readonly number[];

@@ -35,7 +35,7 @@ src/
       models/        typy domenowe frontu
     api/         kod generowany z kontraktu API – nie edytuj ręcznie
   i18n/          pliki tłumaczeń
-  mocks/         mocki API dla developmentu i testów
+  mocks/         mocki API dla testów
   testing/       helpery testów
 ```
 
@@ -45,7 +45,7 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 - Feature nie importuje innego feature'a. Wspólny kod przenieś do `shared`.
 - Komponenty (`pages`, `ui`, `shared/ui`) nie używają `HttpClient` ani kodu z `api/`. Dostęp do API jest wyłącznie w
   `data-access`.
-- Kod aplikacji nie importuje mocków. Wolno to tylko testom i bootstrapowi w trybie dev.
+- Kod aplikacji nie importuje mocków. Wolno to tylko testom.
 - Między obszarami importuj przez aliasy z `tsconfig.json`, wewnątrz obszaru ścieżkami względnymi.
 
 ## Angular
@@ -86,9 +86,9 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 
 ## API
 
-- Kod aplikacji woła API wyłącznie przez klientów generowanych z kontraktu. Endpointy, których backend jeszcze nie
-  ma, opisuj w kontrakcie roboczym zgodnym z konwencjami backendu i obsługuj mockiem, aż backend je dostarczy.
-  Procedura podpinania jest w `.plan/README.md`. Konwencje:
+- Kod aplikacji woła API wyłącznie przez klientów generowanych z kontraktu i zawsze rozmawia z prawdziwym backendem,
+  także w trybie dev. Brakujący endpoint to zadanie dla backendu, nie mock w aplikacji. Po zmianie `openapi.json`
+  regeneruj klienta (`npm run api:generate`). Konwencje:
   - prefiksy według roli: `/api/auth` (sesja i konto), `/api/catalog` (publiczny katalog, bez logowania),
     `/api/reservations` (rezerwacje i płatności zalogowanego klienta), `/api/staff` (pracownik i administrator),
     `/api/admin` (tylko administrator, m.in. kategorie, stawki, słowniki, konta),
@@ -97,7 +97,8 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
   - błędy jako ProblemDetails z `code`.
 - DTO nie wychodzą poza `data-access`. Mappery zamieniają je na modele frontu.
 - Konfiguracja zależna od builda pochodzi z `environment` (alias `@env`), nie z rozproszonych stałych.
-- Mocki i narzędzia deweloperskie nie trafiają do builda produkcyjnego.
+- Mocki API służą tylko testom (MSW w Vitest) i oddają kształty i kody błędów z `openapi.json`. Narzędzia
+  deweloperskie nie trafiają do builda produkcyjnego.
 
 ## Obsługa błędów
 

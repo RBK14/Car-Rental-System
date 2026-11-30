@@ -1,10 +1,10 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { AuthService as AccountService } from '@api/draft/auth/auth.service';
+import { AuthService as AccountService } from '@api/generated/auth/auth.service';
 import { AuthStore } from '@core/auth/auth-store';
 import { firstValueFrom } from 'rxjs';
 import type { Profile } from '../models/my-reservations';
 
-/** The customer's account data: read from the session, saved with `PUT /api/auth/me` (draft until CRS-113). */
+/** The customer's account data: read from the session, saved with `PUT /api/auth/me`. */
 @Injectable()
 export class ProfileStore {
   private readonly auth = inject(AuthStore);
