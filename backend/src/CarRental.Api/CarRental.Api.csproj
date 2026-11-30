@@ -26,6 +26,14 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
 
+  <!-- Demo car photos: copied next to the app for the Development seeder, never published and never served as static files. -->
+  <ItemGroup>
+    <Content Include="Infrastructure\Persistence\Seeding\Photos\*.jpg"
+             Link="Seeding\Photos\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\CarRental.ServiceDefaults\CarRental.ServiceDefaults.csproj" />
   </ItemGroup>
