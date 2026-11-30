@@ -11,7 +11,7 @@ namespace CarRental.IntegrationTests.Infrastructure;
 /// Runs the API in the Development environment against a throwaway PostgreSQL container.
 /// The API applies migrations and seeds sample data on startup, as it does locally.
 /// </summary>
-public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class CarRentalApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AdminPassword = "Test-Admin-123!";
 
@@ -40,11 +40,28 @@ public sealed class CarRentalApiFactory : WebApplicationFactory<Program>, IAsync
         }
     }
 
+    /// <summary>
+    /// Whether the demo data (car photos and statuses, demo accounts, reservations) is seeded. Off here; the
+    /// demo-data factory turns it on.
+    /// </summary>
+    protected virtual bool DemoData => false;
+
+    /// <summary>
+    /// Password of the demo accounts. <see langword="null"/> keeps the value from configuration.
+    /// </summary>
+    protected virtual string? DemoPassword => null;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{AppDbContext.ConnectionStringName}", ConnectionString);
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
+        builder.UseSetting("Seed:DemoData", DemoData ? "true" : "false");
+        if (DemoPassword is { } demoPassword)
+        {
+            builder.UseSetting("Seed:DemoPassword", demoPassword);
+        }
+
         builder.UseSetting("CarPhotos:StoragePath", PhotoStoragePath);
     }
 }

@@ -34,17 +34,33 @@ internal sealed class CarPhotoStorage(IOptions<CarPhotoOptions> options, IHostEn
     /// <returns>Path of the stored file relative to the photo directory, with forward slashes.</returns>
     public async Task<ErrorOr<string>> SaveAsync(long carId, IFormFile? file, CancellationToken cancellationToken)
     {
-        if (file is null || file.Length == 0)
+        if (file is null)
         {
             return Errors.Fleet.PhotoRequired;
         }
 
-        if (file.Length > _options.MaxSizeBytes)
+        await using var content = file.OpenReadStream();
+
+        return await SaveAsync(carId, content, cancellationToken);
+    }
+
+    /// <summary>
+    /// Same validation and storage as the upload, for a seekable stream (e.g. a file shipped with the application).
+    /// </summary>
+    /// <returns>Path of the stored file relative to the photo directory, with forward slashes.</returns>
+    public async Task<ErrorOr<string>> SaveAsync(long carId, Stream content, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        if (content.Length == 0)
+        {
+            return Errors.Fleet.PhotoRequired;
+        }
+
+        if (content.Length > _options.MaxSizeBytes)
         {
             return Errors.Fleet.PhotoTooLarge;
         }
-
-        await using var content = file.OpenReadStream();
 
         var header = new byte[CarPhotoFormat.SignatureLength];
         var read = await content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken);
