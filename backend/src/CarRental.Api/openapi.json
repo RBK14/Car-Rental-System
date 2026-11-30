@@ -297,6 +297,18 @@
             }
           },
           {
+            "name": "priceMin",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": [
+                "number",
+                "string"
+              ],
+              "format": "double"
+            }
+          },
+          {
             "name": "priceMax",
             "in": "query",
             "schema": {
@@ -354,7 +366,7 @@
             }
           },
           "400": {
-            "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort, Catalog.InvalidDateRange, Catalog.InvalidPriceMax, Catalog.InvalidSeats, Catalog.InvalidTransmission, Catalog.InvalidDrivetrain, Catalog.InvalidFuelType.",
+            "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort, Catalog.InvalidDateRange, Catalog.InvalidPriceMin, Catalog.InvalidPriceRange, Catalog.InvalidPriceMax, Catalog.InvalidSeats, Catalog.InvalidTransmission, Catalog.InvalidDrivetrain, Catalog.InvalidFuelType.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -470,6 +482,71 @@
                   "items": {
                     "$ref": "#/components/schemas/FeaturedCarResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/fleet": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "operationId": "ListFleetCars",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfFeaturedCarResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Error codes: Paging.InvalidPage, Paging.InvalidPageSize, Paging.InvalidSort.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -5346,6 +5423,47 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomerListItem"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PagedResultOfFeaturedCarResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeaturedCarResponse"
             }
           },
           "page": {

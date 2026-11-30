@@ -17,7 +17,8 @@ namespace CarRental.Api.Modules.Catalog.Cars;
 /// <param name="Sort">Sort fields: <c>price</c>, <c>make</c>, <c>model</c>, <c>seats</c>; by default <c>price</c>.</param>
 /// <param name="CategoryId">Only cars of this category.</param>
 /// <param name="MakeId">Only cars of this make.</param>
-/// <param name="PriceMax">Only cars whose total price for the period is at most this amount, in PLN.</param>
+/// <param name="PriceMin">Only cars whose daily rate is at least this amount, in PLN.</param>
+/// <param name="PriceMax">Only cars whose daily rate is at most this amount, in PLN.</param>
 /// <param name="Transmission">Only cars with this transmission.</param>
 /// <param name="Seats">Only cars with at least this many seats.</param>
 /// <param name="Drivetrain">Only cars with this drivetrain.</param>
@@ -30,6 +31,7 @@ internal sealed record SearchCarsQuery(
     [FromQuery(Name = "sort")] string? Sort = null,
     [FromQuery(Name = "categoryId")] long? CategoryId = null,
     [FromQuery(Name = "makeId")] long? MakeId = null,
+    [FromQuery(Name = "priceMin")] decimal? PriceMin = null,
     [FromQuery(Name = "priceMax")] decimal? PriceMax = null,
     [FromQuery(Name = "transmission")] Transmission? Transmission = null,
     [FromQuery(Name = "seats")] int? Seats = null,

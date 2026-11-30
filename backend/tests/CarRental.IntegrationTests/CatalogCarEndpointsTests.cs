@@ -127,11 +127,11 @@ public sealed class CatalogCarEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Theory]
+    [InlineData("129", true)]
+    [InlineData("129.00", true)]
+    [InlineData("128.99", false)]
     [InlineData("258", true)]
-    [InlineData("258.00", true)]
-    [InlineData("257.99", false)]
-    [InlineData("129", false)]
-    public async Task Search_PriceMax_ComparesTheTotalPriceForThePeriod(string priceMax, bool listed)
+    public async Task Search_PriceMax_ComparesTheDailyRate(string priceMax, bool listed)
     {
         var car = await ReservationTestData.InsertAvailableCarAsync(factory);
 

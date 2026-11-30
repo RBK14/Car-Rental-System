@@ -11,8 +11,8 @@ using Npgsql;
 namespace CarRental.IntegrationTests;
 
 /// <summary>
-/// The public offer around the car search: <c>GET /api/catalog/filters</c>, <c>GET /api/catalog/featured</c> and
-/// <c>GET /api/catalog/price</c> (CRS-108). The database is shared with the seeded data and other tests, so the
+/// The public offer around the car search: <c>GET /api/catalog/filters</c>, <c>GET /api/catalog/featured</c>,
+/// <c>GET /api/catalog/fleet</c> and <c>GET /api/catalog/price</c> (CRS-108). The database is shared with the seeded data and other tests, so the
 /// filter tests look for their own rows instead of comparing whole lists.
 /// </summary>
 [Collection(ApiTestGroup.Name)]
@@ -20,6 +20,7 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
 {
     private const string FiltersUri = $"{ApiEndpoints.CatalogPrefix}/filters";
     private const string FeaturedUri = $"{ApiEndpoints.CatalogPrefix}/featured";
+    private const string FleetUri = $"{ApiEndpoints.CatalogPrefix}/fleet";
     private const string PriceUri = $"{ApiEndpoints.CatalogPrefix}/price";
 
     // 24 hours and 1 minute: two started days.
@@ -151,6 +152,68 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Fact]
+    public async Task Fleet_WithoutSignIn_ListsAvailableAndUnavailableCarsButNotRetiredOnes()
+    {
+        // The lowest possible rate puts the category on the first page of the default price sort.
+        var categoryId = await ReservationTestData.InsertCategoryAsync(factory, 0.01m);
+        var available = await ReservationTestData.InsertAvailableCarAsync(factory, categoryId);
+        var unavailable = await ReservationTestData.InsertAvailableCarAsync(factory, categoryId);
+        await ReservationTestData.SetCarStatusAsync(factory, unavailable.Id, CarStatus.Unavailable);
+        var retired = await ReservationTestData.InsertAvailableCarAsync(factory, categoryId);
+        await ReservationTestData.SetCarStatusAsync(factory, retired.Id, CarStatus.Retired);
+
+        var fleet = await GetFleetAsync("pageSize=100");
+
+        var ids = fleet.GetProperty("items").EnumerateArray().Select(car => car.GetProperty("id").GetInt64()).ToList();
+        Assert.Contains(available.Id, ids);
+        Assert.Contains(unavailable.Id, ids);
+        Assert.DoesNotContain(retired.Id, ids);
+        Assert.Equal(1, fleet.GetProperty("page").GetInt32());
+        Assert.Equal(100, fleet.GetProperty("pageSize").GetInt32());
+        Assert.True(fleet.GetProperty("totalCount").GetInt32() >= 2);
+    }
+
+    [Fact]
+    public async Task Fleet_ReturnsTheDailyRateWithoutPeriodPriceOrStaffData()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(
+            factory, await ReservationTestData.InsertCategoryAsync(factory, 0.01m));
+
+        var fleet = await GetFleetAsync("pageSize=100");
+
+        var item = Assert.Single(
+            fleet.GetProperty("items").EnumerateArray(),
+            item => item.GetProperty("id").GetInt64() == car.Id);
+        Assert.Equal(0.01m, item.GetProperty("dailyRate").GetDecimal());
+        Assert.Equal(car.CategoryId, item.GetProperty("categoryId").GetInt64());
+        Assert.False(item.TryGetProperty("days", out _));
+        Assert.False(item.TryGetProperty("totalPrice", out _));
+        Assert.False(item.TryGetProperty("registrationNumber", out _));
+        Assert.False(item.TryGetProperty("mileage", out _));
+        Assert.False(item.TryGetProperty("status", out _));
+    }
+
+    [Fact]
+    public async Task Fleet_ByDefault_IsSortedByTheDailyRate()
+    {
+        var fleet = await GetFleetAsync("pageSize=100");
+
+        var rates = fleet.GetProperty("items").EnumerateArray()
+            .Select(car => car.GetProperty("dailyRate").GetDecimal())
+            .ToList();
+        Assert.Equal(rates.Order(), rates);
+    }
+
+    [Fact]
+    public async Task Fleet_UnknownSort_ReturnsInvalidSort()
+    {
+        var response = await _client.GetAsync(new Uri($"{FleetUri}?sort=registrationNumber", UriKind.Relative));
+
+        var codes = await ReservationTestData.ValidationCodesAsync(response);
+        Assert.Equal(["Paging.InvalidSort"], codes["sort"]);
+    }
+
+    [Fact]
     public async Task Price_WithoutSignIn_ReturnsTheStartedDaysTheRateAndTheTotal()
     {
         var categoryId = await ReservationTestData.InsertCategoryAsync(factory, 129m);
@@ -223,6 +286,14 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
         response.EnsureSuccessStatusCode();
 
         return JsonElement.Parse(await response.Content.ReadAsStringAsync()).EnumerateArray().ToList();
+    }
+
+    private async Task<JsonElement> GetFleetAsync(string query)
+    {
+        var response = await _client.GetAsync(new Uri($"{FleetUri}?{query}", UriKind.Relative));
+        response.EnsureSuccessStatusCode();
+
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<JsonElement> GetPriceAsync(long categoryId, DateTimeOffset from, DateTimeOffset to)

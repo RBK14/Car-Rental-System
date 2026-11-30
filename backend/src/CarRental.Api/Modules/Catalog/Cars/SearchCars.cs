@@ -9,7 +9,7 @@ namespace CarRental.Api.Modules.Catalog.Cars;
 
 /// <summary>
 /// Cars that can be rented for the whole period [from, to), with their price for it, optionally filtered by category,
-/// make, total price, transmission, minimum number of seats, drivetrain and fuel type. Public.
+/// make, daily rate range, transmission, minimum number of seats, drivetrain and fuel type. Public.
 /// </summary>
 internal static class SearchCars
 {
@@ -45,14 +45,14 @@ internal static class SearchCars
         var days = availability.GetRentalDays(from, to);
         var availableCarIds = availability.FindAvailableCarIds(from, to);
 
-        var cars = Filter(catalog.Cars.Where(car => availableCarIds.Contains(car.Id)), query, days);
+        var cars = Filter(catalog.Cars.Where(car => availableCarIds.Contains(car.Id)), query);
 
         var page = await cars.ToPagedAsync(query, CarSorts, cancellationToken);
 
         return TypedResults.Ok(page.Map(car => CatalogCarResponse.From(car, days)));
     }
 
-    private static IQueryable<CatalogCar> Filter(IQueryable<CatalogCar> cars, SearchCarsQuery query, int days)
+    private static IQueryable<CatalogCar> Filter(IQueryable<CatalogCar> cars, SearchCarsQuery query)
     {
         if (query.CategoryId is { } categoryId)
         {
@@ -64,9 +64,14 @@ internal static class SearchCars
             cars = cars.Where(car => car.MakeId == makeId);
         }
 
+        if (query.PriceMin is { } priceMin)
+        {
+            cars = cars.Where(car => car.DailyRate >= priceMin);
+        }
+
         if (query.PriceMax is { } priceMax)
         {
-            cars = cars.Where(car => car.DailyRate * days <= priceMax);
+            cars = cars.Where(car => car.DailyRate <= priceMax);
         }
 
         if (query.Transmission is { } transmission)
