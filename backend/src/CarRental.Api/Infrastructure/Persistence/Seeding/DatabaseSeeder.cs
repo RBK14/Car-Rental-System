@@ -20,94 +20,6 @@ internal sealed partial class DatabaseSeeder(
     IOptions<SeedOptions> options,
     ILogger<DatabaseSeeder> logger)
 {
-    private const string Economy = "Ekonomiczna";
-    private const string Compact = "Kompaktowa";
-    private const string MidSize = "Średnia";
-    private const string Suv = "SUV";
-    private const string Premium = "Premium";
-
-    public static readonly IReadOnlyList<CategorySeed> Categories =
-    [
-        new(Economy, 129.00m),
-        new(Compact, 159.00m),
-        new(MidSize, 199.00m),
-        new(Suv, 249.00m),
-        new(Premium, 349.00m),
-    ];
-
-    public static readonly IReadOnlyList<ModelSeed> Models =
-    [
-        new("Toyota", "Yaris"),
-        new("Toyota", "Corolla"),
-        new("Toyota", "RAV4"),
-        new("Skoda", "Fabia"),
-        new("Skoda", "Octavia"),
-        new("Volkswagen", "Golf"),
-        new("Volkswagen", "Passat"),
-        new("Volkswagen", "Touran"),
-        new("Kia", "Ceed"),
-        new("Kia", "Sportage"),
-        new("BMW", "Seria 3"),
-        new("BMW", "X3"),
-        new("Tesla", "Model 3"),
-    ];
-
-    public static readonly IReadOnlyList<string> EquipmentNames =
-    [
-        "Klimatyzacja",
-        "Tempomat",
-        "Apple CarPlay / Android Auto",
-        "Nawigacja GPS",
-        "Czujniki parkowania",
-        "Kamera cofania",
-        "Podgrzewane fotele",
-        "Hak holowniczy",
-    ];
-
-    /// <summary>
-    /// Equipment of every car in a category; higher categories include everything below.
-    /// </summary>
-    public static readonly IReadOnlyDictionary<string, string[]> EquipmentByCategory = new Dictionary<string, string[]>
-    {
-        [Economy] = ["Klimatyzacja"],
-        [Compact] = ["Klimatyzacja", "Tempomat", "Apple CarPlay / Android Auto"],
-        [MidSize] = ["Klimatyzacja", "Tempomat", "Apple CarPlay / Android Auto", "Nawigacja GPS", "Czujniki parkowania"],
-        [Suv] =
-        [
-            "Klimatyzacja", "Tempomat", "Apple CarPlay / Android Auto", "Nawigacja GPS", "Czujniki parkowania",
-            "Kamera cofania", "Hak holowniczy",
-        ],
-        [Premium] =
-        [
-            "Klimatyzacja", "Tempomat", "Apple CarPlay / Android Auto", "Nawigacja GPS", "Czujniki parkowania",
-            "Kamera cofania", "Podgrzewane fotele",
-        ],
-    };
-
-    /// <summary>
-    /// Every category with manual cars also has automatic ones, so a replacement car
-    /// with the same transmission can be found.
-    /// </summary>
-    public static readonly IReadOnlyList<CarSeed> Cars =
-    [
-        new("WA 101AA", "Yaris", Economy, Transmission.Manual, Drivetrain.Fwd, FuelType.Petrol, 5, 42_000),
-        new("WA 102AA", "Yaris", Economy, Transmission.Automatic, Drivetrain.Fwd, FuelType.Hybrid, 5, 18_000),
-        new("WA 103AA", "Fabia", Economy, Transmission.Manual, Drivetrain.Fwd, FuelType.Petrol, 5, 61_000),
-        new("WA 104AA", "Ceed", Compact, Transmission.Manual, Drivetrain.Fwd, FuelType.Diesel, 5, 73_000),
-        new("WA 105AA", "Golf", Compact, Transmission.Automatic, Drivetrain.Fwd, FuelType.Petrol, 5, 35_000),
-        new("WA 106AA", "Corolla", Compact, Transmission.Automatic, Drivetrain.Fwd, FuelType.Hybrid, 5, 22_000),
-        new("WA 107AA", "Octavia", MidSize, Transmission.Manual, Drivetrain.Fwd, FuelType.Diesel, 5, 88_000),
-        new("WA 108AA", "Octavia", MidSize, Transmission.Automatic, Drivetrain.Awd, FuelType.Diesel, 5, 54_000),
-        new("WA 109AA", "Passat", MidSize, Transmission.Automatic, Drivetrain.Fwd, FuelType.Petrol, 5, 47_000),
-        new("WA 110AA", "Touran", MidSize, Transmission.Manual, Drivetrain.Fwd, FuelType.Diesel, 7, 92_000),
-        new("WA 111AA", "Sportage", Suv, Transmission.Manual, Drivetrain.Fwd, FuelType.Petrol, 5, 39_000),
-        new("WA 112AA", "RAV4", Suv, Transmission.Automatic, Drivetrain.Awd, FuelType.Hybrid, 5, 27_000),
-        new("WA 113AA", "Sportage", Suv, Transmission.Automatic, Drivetrain.Awd, FuelType.Diesel, 5, 51_000),
-        new("WA 114AA", "Seria 3", Premium, Transmission.Automatic, Drivetrain.Rwd, FuelType.Petrol, 5, 31_000),
-        new("WA 115AA", "X3", Premium, Transmission.Automatic, Drivetrain.Awd, FuelType.Diesel, 5, 44_000),
-        new("WA 116AA", "Model 3", Premium, Transmission.Automatic, Drivetrain.Rwd, FuelType.Electric, 5, 15_000),
-    ];
-
     /// <summary>
     /// Seeds the database in its own scope. Intended for startup in the Development environment, after migrations.
     /// </summary>
@@ -162,48 +74,69 @@ internal sealed partial class DatabaseSeeder(
 
     private async Task SeedCategoriesAsync(CancellationToken cancellationToken)
     {
-        if (await dbContext.Categories.AnyAsync(cancellationToken))
+        var existing = await dbContext.Categories.Select(category => category.Name).ToListAsync(cancellationToken);
+        var missing = FleetSeedData.Categories.Where(category => !existing.Contains(category.Name)).ToList();
+        if (missing.Count == 0)
         {
             return;
         }
 
-        dbContext.Categories.AddRange(Categories.Select(category => new Category(category.Name, category.DailyRate)));
+        dbContext.Categories.AddRange(missing.Select(category => new Category(category.Name, category.DailyRate)));
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private async Task SeedFleetAsync(CancellationToken cancellationToken)
     {
-        if (await dbContext.Makes.AnyAsync(cancellationToken))
+        var equipment = await dbContext.Equipment.ToDictionaryAsync(e => e.Name, cancellationToken);
+        foreach (var name in FleetSeedData.EquipmentNames.Where(name => !equipment.ContainsKey(name)))
         {
-            return;
+            equipment[name] = new Equipment(name);
+            dbContext.Equipment.Add(equipment[name]);
         }
 
-        var equipment = EquipmentNames.ToDictionary(name => name, name => new Equipment(name));
-        var makes = Models
-            .Select(model => model.Make)
-            .Distinct()
-            .ToDictionary(name => name, name => new Make(name));
-        dbContext.Equipment.AddRange(equipment.Values);
-        dbContext.Makes.AddRange(makes.Values);
+        var makes = await dbContext.Makes.ToDictionaryAsync(m => m.Name, cancellationToken);
+        var missingMakes = FleetSeedData.Models.Select(model => model.Make).Distinct().Where(name => !makes.ContainsKey(name));
+        foreach (var name in missingMakes)
+        {
+            makes[name] = new Make(name);
+            dbContext.Makes.Add(makes[name]);
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        var models = Models.ToDictionary(model => model.Name, model => new Model(makes[model.Make].Id, model.Name));
-        dbContext.Models.AddRange(models.Values);
+        // Models are unique per make, so existing ones are matched on both.
+        var existingModels = (await dbContext.Models.Select(m => new { m.MakeId, m.Name }).ToListAsync(cancellationToken))
+            .Select(m => (m.MakeId, m.Name))
+            .ToHashSet();
+        dbContext.Models.AddRange(FleetSeedData.Models
+            .Where(model => !existingModels.Contains((makes[model.Make].Id, model.Name)))
+            .Select(model => new Model(makes[model.Make].Id, model.Name)));
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        var modelIds = new Dictionary<string, long>();
+        foreach (var seed in FleetSeedData.Models)
+        {
+            var makeId = makes[seed.Make].Id;
+            modelIds[seed.Name] = await dbContext.Models
+                .Where(model => model.MakeId == makeId && model.Name == seed.Name)
+                .Select(model => model.Id)
+                .SingleAsync(cancellationToken);
+        }
+
+        var existingCars = await dbContext.Cars.Select(car => car.RegistrationNumber).ToListAsync(cancellationToken);
         var categoryIds = await dbContext.Categories.ToDictionaryAsync(c => c.Name, c => c.Id, cancellationToken);
-        foreach (var seed in Cars)
+        foreach (var seed in FleetSeedData.Cars.Where(seed => !existingCars.Contains(seed.RegistrationNumber)))
         {
             var car = new Car(
                 seed.RegistrationNumber,
-                models[seed.Model].Id,
+                modelIds[seed.Model],
                 categoryIds[seed.Category],
                 seed.Transmission,
                 seed.Drivetrain,
                 seed.FuelType,
                 seed.Seats,
                 seed.Mileage);
-            car.ReplaceEquipment(EquipmentByCategory[seed.Category].Select(name => equipment[name]));
+            car.ReplaceEquipment(FleetSeedData.EquipmentByCategory[seed.Category].Select(name => equipment[name]));
             dbContext.Cars.Add(car);
         }
 
@@ -224,18 +157,4 @@ internal sealed partial class DatabaseSeeder(
         Message = "Seed:AdminPassword is not set, so no administrator account was created. "
             + "Set Parameters:admin-password in the AppHost user secrets.")]
     private static partial void LogAdministratorSkipped(ILogger logger);
-
-    internal sealed record CategorySeed(string Name, decimal DailyRate);
-
-    internal sealed record ModelSeed(string Make, string Name);
-
-    internal sealed record CarSeed(
-        string RegistrationNumber,
-        string Model,
-        string Category,
-        Transmission Transmission,
-        Drivetrain Drivetrain,
-        FuelType FuelType,
-        int Seats,
-        int Mileage);
 }
