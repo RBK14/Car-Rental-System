@@ -28,7 +28,9 @@ import type {
   FeaturedCarResponse,
   GetCatalogCarParams,
   GetPricePreviewParams,
+  ListFleetCarsParams,
   PagedResultOfCatalogCarResponse,
+  PagedResultOfFeaturedCarResponse,
   PricePreviewResponse,
   SearchCarsParams
 } from '../model';
@@ -285,6 +287,38 @@ export class CatalogService {
       }
     );
   }
+ listFleetCars<TData = PagedResultOfFeaturedCarResponse>(params?: ListFleetCarsParams, options?: HttpClientBodyOptions): Observable<TData>;
+ listFleetCars<TData = PagedResultOfFeaturedCarResponse>(params?: ListFleetCarsParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ listFleetCars<TData = PagedResultOfFeaturedCarResponse>(params?: ListFleetCarsParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  listFleetCars<TData = PagedResultOfFeaturedCarResponse>(
+    params?: ListFleetCarsParams, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    const filteredParams = filterParams({...params, ...options?.params}, new Set<string>([]));
+
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/catalog/fleet`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+        params: filteredParams,}
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/catalog/fleet`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+        params: filteredParams,}
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/catalog/fleet`,{
+    ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+        params: filteredParams,}
+    );
+  }
  getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientBodyOptions): Observable<TData>;
  getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
  getPricePreview<TData = PricePreviewResponse>(params?: GetPricePreviewParams, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
@@ -323,4 +357,5 @@ export type SearchCarsClientResult = NonNullable<PagedResultOfCatalogCarResponse
 export type GetCatalogCarClientResult = NonNullable<CatalogCarDetailsResponse>
 export type GetCatalogFiltersClientResult = NonNullable<CatalogFiltersResponse>
 export type GetFeaturedCarsClientResult = NonNullable<FeaturedCarResponse[]>
+export type ListFleetCarsClientResult = NonNullable<PagedResultOfFeaturedCarResponse>
 export type GetPricePreviewClientResult = NonNullable<PricePreviewResponse>

@@ -16,6 +16,7 @@ export type SearchCarsParams = {
   sort?: string;
   categoryId?: number;
   makeId?: number;
+  priceMin?: number;
   priceMax?: number;
   transmission?: Transmission;
   seats?: number;

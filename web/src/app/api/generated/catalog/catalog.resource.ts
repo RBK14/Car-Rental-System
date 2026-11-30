@@ -10,7 +10,9 @@ import type {
   FeaturedCarResponse,
   GetCatalogCarParams,
   GetPricePreviewParams,
+  ListFleetCarsParams,
   PagedResultOfCatalogCarResponse,
+  PagedResultOfFeaturedCarResponse,
   PricePreviewResponse,
   SearchCarsParams
 } from '../model';
@@ -242,6 +244,25 @@ export function getFeaturedCarsResource(options?: OrvalHttpResourceOptions<Featu
 /**
  * @remarks httpResource is available in Angular 19.2 and later.
  */
+export function listFleetCarsResource(params: Signal<ListFleetCarsParams | undefined> | undefined,
+  options: OrvalHttpResourceOptions<PagedResultOfFeaturedCarResponse, unknown> & { defaultValue: NoInfer<PagedResultOfFeaturedCarResponse> }): HttpResourceRef<PagedResultOfFeaturedCarResponse>;
+export function listFleetCarsResource(params?: Signal<ListFleetCarsParams | undefined>,
+  options?: OrvalHttpResourceOptions<PagedResultOfFeaturedCarResponse, unknown>): HttpResourceRef<PagedResultOfFeaturedCarResponse | undefined>;
+export function listFleetCarsResource(params?: Signal<ListFleetCarsParams | undefined>,
+  options?: OrvalHttpResourceOptions<PagedResultOfFeaturedCarResponse, unknown>): HttpResourceRef<PagedResultOfFeaturedCarResponse | undefined> {
+  return httpResource<PagedResultOfFeaturedCarResponse>(() => {
+    if (params && params() === undefined) return undefined;
+    const request = ({
+      url: `/api/catalog/fleet`,
+      params: filterParams(params?.() ?? {}, new Set<string>([]))
+    });
+    return applyOrvalRequestExtension(request, options);
+  }, options);
+}
+
+/**
+ * @remarks httpResource is available in Angular 19.2 and later.
+ */
 export function getPricePreviewResource(params: Signal<GetPricePreviewParams | undefined> | undefined,
   options: OrvalHttpResourceOptions<PricePreviewResponse, unknown> & { defaultValue: NoInfer<PricePreviewResponse> }): HttpResourceRef<PricePreviewResponse>;
 export function getPricePreviewResource(params?: Signal<GetPricePreviewParams | undefined>,
@@ -262,6 +283,7 @@ export type SearchCarsResourceResult = NonNullable<PagedResultOfCatalogCarRespon
 export type GetCatalogCarResourceResult = NonNullable<CatalogCarDetailsResponse>
 export type GetCatalogFiltersResourceResult = NonNullable<CatalogFiltersResponse>
 export type GetFeaturedCarsResourceResult = NonNullable<FeaturedCarResponse[]>
+export type ListFleetCarsResourceResult = NonNullable<PagedResultOfFeaturedCarResponse>
 export type GetPricePreviewResourceResult = NonNullable<PricePreviewResponse>
 
 /**
