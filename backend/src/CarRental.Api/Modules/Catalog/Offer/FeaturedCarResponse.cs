@@ -6,8 +6,9 @@ using CarRental.Api.SharedKernel.Domain;
 namespace CarRental.Api.Modules.Catalog.Offer;
 
 /// <summary>
-/// A featured car on the home page: the car fields of the search results without the price of a period, because the
-/// home page has no period. Registration number, mileage and fleet status are staff data and are not shown.
+/// A car of the offer without a rental period (featured cars on the home page, the fleet list): the car fields of the
+/// search results without the price of a period. Registration number, mileage and fleet status are staff data and are
+/// not shown.
 /// </summary>
 /// <param name="Id">Car id.</param>
 /// <param name="MakeId">Id of the make.</param>

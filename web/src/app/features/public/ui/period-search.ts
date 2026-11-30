@@ -6,6 +6,7 @@ import { Button } from '@shared/ui/button/button';
 import { Icon } from '@shared/ui/icon/icon';
 import { SearchBar, SearchBarSeparator, SearchField } from '@shared/ui/search-bar/search-bar';
 import {
+  defaultRentalPeriod,
   rentalPeriodErrorKey,
   rentalPeriodValidator,
   type RentalPeriodValue,
@@ -122,12 +123,14 @@ export class PeriodSearch {
 
   protected readonly errorId = 'period-search-error';
 
+  private readonly defaults = defaultRentalPeriod();
+
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
-      pickupDate: ['', Validators.required],
-      pickupTime: ['10:00', Validators.required],
-      returnDate: ['', Validators.required],
-      returnTime: ['10:00', Validators.required],
+      pickupDate: [this.defaults.pickupDate, Validators.required],
+      pickupTime: [this.defaults.pickupTime, Validators.required],
+      returnDate: [this.defaults.returnDate, Validators.required],
+      returnTime: [this.defaults.returnTime, Validators.required],
     },
     { validators: rentalPeriodValidator() },
   );

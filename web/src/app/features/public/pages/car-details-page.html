@@ -5,7 +5,7 @@
       [title]="'public.carDetails.notFound.title' | transloco"
       [description]="'public.carDetails.notFound.description' | transloco"
     >
-      <a app-button variant="secondary" [routerLink]="paths.cars" [queryParams]="periodParams()">
+      <a app-button variant="secondary" [routerLink]="paths.cars">
         <app-icon name="arrow-left" [size]="18" />
         {{ 'public.carDetails.notFound.back' | transloco }}
       </a>
@@ -148,7 +148,7 @@
           } @else {
             <app-alert tone="warning" [title]="'public.carDetails.unavailable.title' | transloco">
               {{ 'public.carDetails.unavailable.body' | transloco }}
-              <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+              <a [routerLink]="paths.book" [queryParams]="periodParams()">
                 {{ 'public.carDetails.unavailable.link' | transloco }}
               </a>
             </app-alert>

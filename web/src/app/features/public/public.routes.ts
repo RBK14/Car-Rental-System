@@ -1,7 +1,7 @@
 import type { Routes } from '@angular/router';
 import { CatalogStore } from './data-access/catalog-store';
 
-/** Public area: home page, car catalogue, car details and the terms (CRS-27). */
+/** Public area: home page, the fleet, the search of free cars (booking), car details and the terms (CRS-27). */
 export const publicRoutes: Routes = [
   {
     path: '',
@@ -14,9 +14,14 @@ export const publicRoutes: Routes = [
         loadComponent: () => import('./pages/home-page').then((m) => m.HomePage),
       },
       {
-        path: 'samochody',
+        path: 'zarezerwuj',
         title: 'public.cars.title',
-        loadComponent: () => import('./pages/cars-page').then((m) => m.CarsPage),
+        loadComponent: () => import('./pages/book-page').then((m) => m.BookPage),
+      },
+      {
+        path: 'samochody',
+        title: 'public.fleet.title',
+        loadComponent: () => import('./pages/fleet-page').then((m) => m.FleetPage),
       },
       {
         path: 'samochody/:id',

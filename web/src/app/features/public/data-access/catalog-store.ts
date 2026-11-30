@@ -3,6 +3,7 @@ import {
   getCatalogCarResource,
   getCatalogFiltersResource,
   getFeaturedCarsResource,
+  listFleetCarsResource,
   searchCarsResource,
 } from '@api/generated/catalog/catalog.resource';
 import type {
@@ -69,6 +70,15 @@ export class CatalogStore {
   /** Cars for the home page, priced per day (`/api/catalog/featured`). */
   featured(): DataResource<readonly CatalogCar[]> {
     return mapResource(getFeaturedCarsResource(), (cars) => cars.map(toCatalogCar));
+  }
+
+  /** Cars of the fleet without a period, priced per day (`/api/catalog/fleet`). */
+  fleet(page: Signal<number>, pageSize: number): DataResource<PageResult<CatalogCar>> {
+    const params = computed(() => ({ page: page(), pageSize }));
+    return mapResource(listFleetCarsResource(params), (result) => ({
+      ...result,
+      items: result.items.map(toCatalogCar),
+    }));
   }
 
   /** Cars free in the period of the criteria; no request without a period. */

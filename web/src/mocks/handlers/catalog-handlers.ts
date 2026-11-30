@@ -25,6 +25,15 @@ function invalidFilters(url: URL) {
     const value = url.searchParams.get(name);
     return value === null || values.includes(value);
   };
+  if (!positive('priceMin')) {
+    return validationProblem({ priceMin: 'Catalog.InvalidPriceMin' });
+  }
+  if (
+    Number(url.searchParams.get('priceMin') ?? 0) >
+    Number(url.searchParams.get('priceMax') ?? Infinity)
+  ) {
+    return validationProblem({ priceMin: 'Catalog.InvalidPriceRange' });
+  }
   if (!positive('priceMax')) {
     return validationProblem({ priceMax: 'Catalog.InvalidPriceMax' });
   }
@@ -70,6 +79,7 @@ export const catalogHandlers = [
       .filter((car) => !param('drivetrain') || car.drivetrain === param('drivetrain'))
       .filter((car) => !param('fuelType') || car.fuelType === param('fuelType'))
       .filter((car) => car.seats >= (number('seats') ?? 0))
+      .filter((car) => car.dailyRate >= (number('priceMin') ?? 0))
       .filter((car) => car.dailyRate <= (number('priceMax') ?? Infinity));
 
     const sorted = sortBy(
@@ -105,7 +115,7 @@ export const catalogHandlers = [
   }),
 ];
 
-/** What CRS-108 adds to the catalog: search filters, featured cars and the price preview. */
+/** What CRS-108 adds to the catalog: search filters, featured cars, the fleet and the price preview. */
 export const catalogExtrasHandlers = [
   mock('get', '/api/catalog/filters', () => {
     const db = mockDb();
@@ -130,6 +140,26 @@ export const catalogExtrasHandlers = [
         .filter((car) => featured.includes(car.registrationNumber))
         .map((car) => toFeaturedCarResponse(db, car)),
     );
+  }),
+
+  mock('get', '/api/catalog/fleet', ({ request }) => {
+    const db = mockDb();
+    const url = new URL(request.url);
+    const items = db.cars
+      .filter((car) => car.status !== 'Retired')
+      .map((car) => toFeaturedCarResponse(db, car));
+    const sorted = sortBy(
+      items,
+      url.searchParams.get('sort'),
+      {
+        price: (car) => car.dailyRate,
+        make: (car) => car.make,
+        model: (car) => car.model,
+        seats: (car) => car.seats,
+      },
+      'price',
+    );
+    return HttpResponse.json(paginate(sorted, url));
   }),
 
   mock('get', '/api/catalog/price', ({ request }) => {

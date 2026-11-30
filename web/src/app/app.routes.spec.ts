@@ -41,7 +41,7 @@ describe('route map', () => {
   }
 
   it('shows the public screens in the public layout', async () => {
-    expect(await open('/samochody')).toBe('/samochody');
+    expect(await open('/zarezerwuj')).toBe('/zarezerwuj');
 
     expect(screen.getByRole('navigation', { name: 'Nawigacja główna' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Dostępne samochody' })).toBeInTheDocument();

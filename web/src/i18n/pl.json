@@ -193,8 +193,8 @@
     },
     "public": {
       "navLabel": "Nawigacja główna",
+      "book": "Zarezerwuj",
       "cars": "Samochody",
-      "howItWorks": "Jak to działa",
       "myReservations": "Moje rezerwacje",
       "login": "Zaloguj się"
     },
@@ -283,8 +283,15 @@
         }
       }
     },
-    "cars": {
+    "fleet": {
       "title": "Samochody",
+      "heading": "Nasze samochody",
+      "subtitle": "Wszystkie auta, którymi dysponujemy. Najedź na samochód, żeby zobaczyć szczegóły, a termin sprawdzisz w zakładce Zarezerwuj.",
+      "category": "Kategoria",
+      "empty": "Wkrótce pokażemy tu nasze samochody."
+    },
+    "cars": {
+      "title": "Zarezerwuj",
       "heading": "Dostępne samochody",
       "subtitle": "Auta wolne w wybranym terminie. Cena obejmuje wszystkie rozpoczęte doby.",
       "results": "Znalezione samochody: {{ count }}",
@@ -1243,6 +1250,8 @@
       "InvalidDrivetrain": "Nieprawidłowy rodzaj napędu.",
       "InvalidFuelType": "Nieprawidłowy rodzaj paliwa.",
       "InvalidPriceMax": "Cena maksymalna musi być większa od zera.",
+      "InvalidPriceMin": "Cena minimalna musi być większa od zera.",
+      "InvalidPriceRange": "Cena minimalna nie może być wyższa od maksymalnej.",
       "InvalidSeats": "Liczba miejsc musi być większa od zera.",
       "InvalidTransmission": "Nieprawidłowa skrzynia biegów.",
       "NameRequired": "Podaj nazwę kategorii.",

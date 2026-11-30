@@ -57,6 +57,14 @@ internal static partial class Errors
             "Catalog.CategoryIdRequired",
             "Category id is required and must be greater than 0.");
 
+        public static readonly Error InvalidPriceMin = Error.Validation(
+            "Catalog.InvalidPriceMin",
+            "The minimum price must be greater than 0.");
+
+        public static readonly Error InvalidPriceRange = Error.Validation(
+            "Catalog.InvalidPriceRange",
+            "The minimum price must not be greater than the maximum price.");
+
         public static readonly Error InvalidPriceMax = Error.Validation(
             "Catalog.InvalidPriceMax",
             "The maximum price must be greater than 0.");

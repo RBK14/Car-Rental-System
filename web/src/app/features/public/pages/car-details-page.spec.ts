@@ -1,6 +1,6 @@
 import { mockDb } from '@mocks/db/mock-db';
 import { momentInDays, openApp } from '@testing/app-testing';
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 
 function carId(registrationNumber: string): number {
   return mockDb().cars.find((car) => car.registrationNumber === registrationNumber)!.id;
@@ -18,7 +18,9 @@ describe('CarDetailsPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Toyota Corolla lub podobny')).toBeInTheDocument();
     expect(screen.getByText('× 3')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Zarezerwuj/ })).toHaveAttribute(
+    // The navigation and the footer also link to "Zarezerwuj" (the search).
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: /Zarezerwuj/ })).toHaveAttribute(
       'href',
       `/rezerwacja/${id}?od=${from}&do=${to}`,
     );

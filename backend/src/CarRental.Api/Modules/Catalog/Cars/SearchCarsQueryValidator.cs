@@ -21,6 +21,11 @@ internal sealed class SearchCarsQueryValidator : PageQueryValidator<SearchCarsQu
             .WithError(Errors.Catalog.InvalidDateRange)
             .OverridePropertyName(nameof(SearchCarsQuery.To));
 
+        RuleFor(query => query.PriceMin).GreaterThan(0).WithError(Errors.Catalog.InvalidPriceMin);
+        RuleFor(query => query.PriceMin)
+            .LessThanOrEqualTo(query => query.PriceMax)
+            .When(query => query.PriceMin is not null && query.PriceMax is not null)
+            .WithError(Errors.Catalog.InvalidPriceRange);
         RuleFor(query => query.PriceMax).GreaterThan(0).WithError(Errors.Catalog.InvalidPriceMax);
         RuleFor(query => query.Seats).GreaterThan(0).WithError(Errors.Catalog.InvalidSeats);
         RuleFor(query => query.Transmission).IsInEnum().WithError(Errors.Catalog.InvalidTransmission);

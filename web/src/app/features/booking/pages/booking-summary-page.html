@@ -16,7 +16,7 @@
 
   @if (car.errorStatus() === 404) {
     <app-empty-state icon="car" [title]="'booking.summary.notFound' | transloco">
-      <a app-button variant="secondary" [routerLink]="paths.cars" [queryParams]="periodParams()">
+      <a app-button variant="secondary" [routerLink]="paths.book" [queryParams]="periodParams()">
         {{ 'booking.summary.backToSearch' | transloco }}
       </a>
     </app-empty-state>
@@ -28,7 +28,7 @@
         @if (!details.available) {
           <app-alert tone="warning" [title]="'booking.summary.unavailableTitle' | transloco">
             {{ 'booking.summary.unavailableBody' | transloco }}
-            <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+            <a [routerLink]="paths.book" [queryParams]="periodParams()">
               {{ 'booking.summary.backToSearch' | transloco }}
             </a>
           </app-alert>
@@ -90,7 +90,7 @@
           <app-alert tone="danger">
             {{ message }}
             @if (taken()) {
-              <a [routerLink]="paths.cars" [queryParams]="periodParams()">
+              <a [routerLink]="paths.book" [queryParams]="periodParams()">
                 {{ 'booking.summary.backToSearch' | transloco }}
               </a>
             }

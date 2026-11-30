@@ -3,7 +3,7 @@
     [title]="'account.reservations.heading' | transloco"
     [subtitle]="'account.reservations.subtitle' | transloco"
   >
-    <a app-button [routerLink]="paths.cars">{{ 'account.reservations.newBooking' | transloco }}</a>
+    <a app-button [routerLink]="paths.book">{{ 'account.reservations.newBooking' | transloco }}</a>
   </app-page-header>
 
   <app-tabs
@@ -79,7 +79,7 @@
         [title]="'account.reservations.empty.' + group() | transloco"
         [description]="'account.reservations.empty.description' | transloco"
       >
-        <a app-button [routerLink]="paths.cars">{{
+        <a app-button [routerLink]="paths.book">{{
           'account.reservations.newBooking' | transloco
         }}</a>
       </app-empty-state>
