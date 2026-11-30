@@ -9,6 +9,7 @@ import { Logo } from '../logo/logo';
   selector: 'app-footer',
   imports: [Logo],
   template: `
+    <img class="footer__glow" src="images/auth-glow.svg" alt="" width="1000" height="900" />
     <div class="footer__inner container">
       <div class="footer__top">
         <div class="footer__brand">
@@ -23,12 +24,26 @@ import { Logo } from '../logo/logo';
   `,
   styles: `
     :host {
+      position: relative;
       display: block;
+      overflow: hidden;
       background: var(--color-bg-inverse);
       color: var(--color-text-inverse);
     }
 
+    /* The green glow of the sign-in brand panel and the home page hero, behind the logo. */
+    .footer__glow {
+      position: absolute;
+      top: -300px;
+      left: -200px;
+      width: 1000px;
+      max-width: none;
+      height: 900px;
+      pointer-events: none;
+    }
+
     .footer__inner {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--space-32);
