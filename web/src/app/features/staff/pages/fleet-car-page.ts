@@ -326,12 +326,9 @@ export class FleetCarPage implements HasUnsavedChanges {
       equipmentIds: equipment,
     });
     this.patching = false;
-    const stored = (STORED_CAR_STATUSES as readonly string[]).includes(car.status)
-      ? (car.status as StoredCarStatus)
-      : 'Available';
     const known = (UNAVAILABLE_REASONS as readonly string[]).includes(car.unavailableReason ?? '');
     this.statusForm.reset({
-      status: stored,
+      status: car.storedStatus,
       reason: car.unavailableReason ? (known ? car.unavailableReason : OTHER_REASON) : '',
       otherReason: car.unavailableReason && !known ? car.unavailableReason : '',
     });

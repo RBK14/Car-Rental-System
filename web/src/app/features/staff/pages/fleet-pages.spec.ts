@@ -1,6 +1,6 @@
 import { mockDb } from '@mocks/db/mock-db';
 import { openApp } from '@testing/app-testing';
-import { screen, waitFor } from '@testing-library/angular';
+import { screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 function carId(registrationNumber: string): number {
@@ -17,6 +17,13 @@ describe('FleetCarsPage', () => {
     await waitFor(() => expect(router.url).toBe('/panel/samochody?paliwo=Electric'));
     expect(await screen.findByText('WA 116AA')).toBeInTheDocument();
     expect(screen.queryByText('WA 106AA')).not.toBeInTheDocument();
+  });
+
+  it('shows the status that follows from reservations (CRS-111)', async () => {
+    await openApp('/panel/samochody?szukaj=WA%20109AA', { roles: ['Staff'] });
+
+    const row = (await screen.findByText('WA 109AA')).closest('tr')!;
+    expect(within(row).getByText('Wynajęty')).toBeInTheDocument();
   });
 });
 
