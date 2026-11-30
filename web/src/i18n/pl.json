@@ -1195,7 +1195,8 @@
       "StartAtRequired": "Podaj datę odbioru.",
       "StartInPast": "Data odbioru nie może być w przeszłości.",
       "TermShorteningNotAllowed": "Termin można tylko wydłużyć, nie skrócić.",
-      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód."
+      "TermsNotAccepted": "Zaakceptuj regulamin, aby zarezerwować samochód.",
+      "InvalidGroup": "Nieznana grupa rezerwacji."
     },
     "Fleet": {
       "CarHasReservations": "Nie można zmienić kategorii ani skrzyni biegów samochodu, który ma rezerwacje.",
@@ -1245,7 +1246,8 @@
       "InvalidSeats": "Liczba miejsc musi być większa od zera.",
       "InvalidTransmission": "Nieprawidłowa skrzynia biegów.",
       "NameRequired": "Podaj nazwę kategorii.",
-      "NameTooLong": "Nazwa kategorii jest za długa."
+      "NameTooLong": "Nazwa kategorii jest za długa.",
+      "CategoryIdRequired": "Wybierz kategorię."
     }
   }
 }
