@@ -526,7 +526,12 @@
       "return": "Zwrot",
       "days": "Liczba dób",
       "place": "Miejsce",
-      "payment": "Płatność i saldo"
+      "payment": "Płatność i saldo",
+      "history": {
+        "title": "Historia rezerwacji",
+        "newEnd": "nowy zwrot: {{ date }}",
+        "penalty": "kara {{ amount }}: {{ reason }}"
+      }
     },
     "fields": {
       "email": "Adres e-mail",

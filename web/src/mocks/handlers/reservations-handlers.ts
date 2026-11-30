@@ -1,6 +1,6 @@
 import type { CreateReservationRequest, ReservationGroupCounts } from '@api/generated/model';
 import { HttpResponse } from 'msw';
-import { toReservationResponse } from '../db/mappers';
+import { toReservationDetailsResponse, toReservationResponse } from '../db/mappers';
 import { mockDb } from '../db/mock-db';
 import { historyEntry, type ReservationRecord } from '../db/records';
 import { mock, paginate, parseDate, problem, sortBy, validationProblem } from '../http/mock-http';
@@ -115,10 +115,18 @@ export const reservationsHandlers = [
     const db = mockDb();
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
+    const group = url.searchParams.get('group')?.toLowerCase();
+    if (group && !(group in GROUP_STATUSES)) {
+      return validationProblem({ group: 'Reservations.InvalidGroup' });
+    }
+    const groupStatuses: readonly string[] | null = group
+      ? GROUP_STATUSES[group as keyof typeof GROUP_STATUSES]
+      : null;
 
     const items = db.reservations
       .filter((reservation) => reservation.customerId === user.id)
-      .filter((reservation) => !status || reservation.status === status);
+      .filter((reservation) => !status || reservation.status === status)
+      .filter((reservation) => !groupStatuses || groupStatuses.includes(reservation.status));
 
     const sorted = sortBy(
       items,
@@ -145,7 +153,7 @@ export const reservationsHandlers = [
       return unauthorized();
     }
     return reservation
-      ? HttpResponse.json(toReservationResponse(mockDb(), reservation))
+      ? HttpResponse.json(toReservationDetailsResponse(mockDb(), reservation))
       : problem(404, 'Reservations.NotFound');
   }),
 

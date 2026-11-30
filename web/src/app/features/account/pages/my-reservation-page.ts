@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@shared/ui/dialog/confirm-dialog';
 import { Icon } from '@shared/ui/icon/icon';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { PaymentSummary } from '@shared/ui/reservation/payment-summary';
+import { ReservationHistory } from '@shared/ui/reservation/reservation-history';
 import { Skeleton } from '@shared/ui/states/skeleton';
 import { EmptyState, ErrorState } from '@shared/ui/states/states';
 import { ReservationStatus } from '@shared/ui/status/status';
@@ -24,7 +25,7 @@ import type { MyReservation } from '../models/my-reservations';
 /**
  * A reservation of the customer (Figma "05", "11", "13"): assigned car, term, payment and balance, with "Zapłać" or
  * "Dopłać saldo" and cancelling before the car is issued (Figma "12", RB-22, RB-23). Another customer's or a missing
- * reservation is just "not found" (WN-05). The history joins after CRS-112.
+ * reservation is just "not found" (WN-05). The history of operations comes with the reservation (CRS-112).
  */
 @Component({
   selector: 'app-my-reservation-page',
@@ -40,6 +41,7 @@ import type { MyReservation } from '../models/my-reservations';
     KeyValue,
     PageHeader,
     PaymentSummary,
+    ReservationHistory,
     ReservationStatus,
     RouterLink,
     Skeleton,
@@ -65,16 +67,6 @@ export class MyReservationPage {
 
   protected readonly paths = AppPaths;
   protected readonly reservation = this.store.details(this.id);
-  private readonly cars = this.store.cars(
-    computed(() => {
-      const value = this.reservation.value();
-      return value ? [value] : undefined;
-    }),
-  );
-  protected readonly car = computed(() => {
-    const value = this.reservation.value();
-    return value ? (this.cars.value()?.get(value.id) ?? null) : null;
-  });
   /** First payment or a top-up after a penalty (RB-29): different texts, the same payment page. */
   protected readonly topUp = computed(() => {
     const value = this.reservation.value();

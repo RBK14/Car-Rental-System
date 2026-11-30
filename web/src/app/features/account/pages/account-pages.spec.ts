@@ -64,6 +64,16 @@ describe('MyReservationPage', () => {
     expect(await screen.findByText('Anulowana')).toBeInTheDocument();
   });
 
+  it('shows the assigned car and the history from the reservation (CRS-112)', async () => {
+    const confirmed = reservationOf('WA 112AA', 'Confirmed');
+    await openAsCustomer(`/konto/rezerwacje/${confirmed.id}`);
+
+    const history = await screen.findByRole('list', { name: /Historia/ });
+    expect(within(history).getByText('Utworzono rezerwację')).toBeInTheDocument();
+    expect(within(history).getByText('Opłacono')).toBeInTheDocument();
+    expect(screen.queryByText('Samochód z rezerwacji')).not.toBeInTheDocument();
+  });
+
   it('shows the balance to top up after a penalty', async () => {
     const completed = mockDb().reservations.find((item) => item.penaltyAmount > 0)!;
     completed.customerId = 1001;

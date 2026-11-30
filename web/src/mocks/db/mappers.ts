@@ -7,6 +7,7 @@ import type {
   FleetCarStatus,
   ReplacementCarItem,
   ReservationConflictItem,
+  ReservationDetailsResponse,
   ReservationResponse,
   StaffReservationCarSummary,
   StaffReservationCustomer,
@@ -18,7 +19,7 @@ import { balanceOf, priceOf, rentalStatus } from '../rules/reservation-rules';
 import type { MockDb } from './mock-db';
 import type { CarRecord, CategoryRecord, ReservationRecord, UserRecord } from './records';
 
-/** Converts database rows into API responses: the backend's contract, or the draft one where it has none yet. */
+/** Converts database rows into the API responses of the backend's contract. */
 
 function carNames(db: MockDb, car: CarRecord) {
   const model = db.models.find((item) => item.id === car.modelId)!;
@@ -124,6 +125,37 @@ export function toReservationResponse(
     carId: car.id,
     categoryId: car.categoryId,
     transmission: car.transmission,
+  };
+}
+
+/** The customer's view of a reservation (CRS-112): the assigned car and the history without staff notes. */
+export function toReservationDetailsResponse(
+  db: MockDb,
+  reservation: ReservationRecord,
+): ReservationDetailsResponse {
+  const car = carOf(db, reservation);
+  const { make, model, category } = carNames(db, car);
+  return {
+    ...toReservationResponse(db, reservation),
+    car: {
+      id: car.id,
+      make: make.name,
+      model: model.name,
+      categoryId: car.categoryId,
+      category: category.name,
+      transmission: car.transmission,
+      photoUrl: car.photoUrl,
+    },
+    history: reservation.history.map((entry) => ({
+      event: entry.event,
+      fromStatus: entry.fromStatus,
+      toStatus: entry.toStatus,
+      changedAt: entry.changedAt.toISOString(),
+      oldEndAt: iso(entry.oldEndAt),
+      newEndAt: iso(entry.newEndAt),
+      penaltyAmount: entry.penaltyAmount,
+      penaltyReason: entry.penaltyReason,
+    })),
   };
 }
 

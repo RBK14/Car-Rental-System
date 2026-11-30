@@ -71,16 +71,12 @@
             <app-car-photo
               class="car__photo"
               size="sm"
-              [src]="car()?.photoUrl ?? null"
-              [alt]="car()?.name ?? ('account.reservations.carPending' | transloco)"
+              [src]="details.car.photoUrl"
+              [alt]="details.car.name"
             />
             <div>
-              <p class="car__name">
-                {{ car()?.name ?? ('account.reservations.carPending' | transloco) }}
-              </p>
-              @if (car(); as assigned) {
-                <app-badge tone="brand" [dot]="false">{{ assigned.category }}</app-badge>
-              }
+              <p class="car__name">{{ details.car.name }}</p>
+              <app-badge tone="brand" [dot]="false">{{ details.car.category }}</app-badge>
             </div>
           </div>
           <p class="muted">{{ 'account.reservationDetails.similar' | transloco }}</p>
@@ -106,6 +102,11 @@
               [value]="'account.reservations.place' | transloco"
             />
           </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ 'account.reservationDetails.history.title' | transloco }}</h2>
+          <app-reservation-history [entries]="details.history" />
         </section>
       </div>
 
