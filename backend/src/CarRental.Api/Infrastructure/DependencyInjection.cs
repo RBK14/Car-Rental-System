@@ -121,5 +121,8 @@ internal static class DependencyInjection
     {
         builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
         builder.Services.AddScoped<DatabaseSeeder>();
+        builder.Services.AddScoped<CarPhotoSeeder>();
+        builder.Services.AddScoped<DemoAccountSeeder>();
+        builder.Services.AddScoped<DemoReservationSeeder>();
     }
 }

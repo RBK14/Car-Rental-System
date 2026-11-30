@@ -10,14 +10,18 @@ using Microsoft.Extensions.Options;
 namespace CarRental.Api.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// Fills an empty Development database: roles, the first administrator, categories and the sample fleet.
-/// Each part is skipped when its data already exists, so the seeder can run on every startup.
+/// Fills the Development database: roles, the first administrator, categories and the sample fleet; with
+/// <see cref="SeedOptions.DemoData"/> also car photos, demo accounts and reservations. Whatever already exists is
+/// left alone, so the seeder can run on every startup.
 /// </summary>
 internal sealed partial class DatabaseSeeder(
     AppDbContext dbContext,
     RoleManager<IdentityRole<long>> roleManager,
     UserManager<ApplicationUser> userManager,
     IOptions<SeedOptions> options,
+    CarPhotoSeeder photoSeeder,
+    DemoAccountSeeder accountSeeder,
+    DemoReservationSeeder reservationSeeder,
     ILogger<DatabaseSeeder> logger)
 {
     /// <summary>
@@ -32,6 +36,20 @@ internal sealed partial class DatabaseSeeder(
         await seeder.SeedAdministratorAsync();
         await seeder.SeedCategoriesAsync(cancellationToken);
         await seeder.SeedFleetAsync(cancellationToken);
+
+        await seeder.SeedDemoDataAsync(cancellationToken);
+    }
+
+    private async Task SeedDemoDataAsync(CancellationToken cancellationToken)
+    {
+        if (!options.Value.DemoData)
+        {
+            return;
+        }
+
+        await photoSeeder.SeedAsync(cancellationToken);
+        await accountSeeder.SeedAsync(cancellationToken);
+        await reservationSeeder.SeedAsync(cancellationToken);
     }
 
     private async Task SeedRolesAsync()
