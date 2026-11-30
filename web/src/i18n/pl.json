@@ -789,8 +789,14 @@
         "name": "Klient",
         "email": "E-mail",
         "phone": "Telefon",
-        "actions": "Akcje"
-      }
+        "actions": "Akcje",
+        "reservations": "Rezerwacje",
+        "lastReservation": "Ostatnia rezerwacja",
+        "balance": "Zaległość"
+      },
+      "balanceFilter": "Zaległość",
+      "balanceAll": "Wszyscy klienci",
+      "balanceOnly": "Z zaległością"
     },
     "customerDetails": {
       "title": "Szczegóły klienta",

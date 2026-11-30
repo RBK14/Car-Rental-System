@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -5,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PanelPaths } from '@core/config/panel-paths';
 import { Avatar } from '@shared/ui/avatar/avatar';
+import { Badge } from '@shared/ui/badge/badge';
 import { Button } from '@shared/ui/button/button';
 import {
   CellDef,
@@ -17,25 +19,35 @@ import { FormField } from '@shared/ui/form-field/form-field';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Pagination } from '@shared/ui/pagination/pagination';
 import { ErrorState } from '@shared/ui/states/states';
-import { injectListQuery, textFilter, type ListQueryConfig } from '@shared/util/list/list-query';
+import { BusinessDatePipe } from '@shared/util/dates/business-time';
+import {
+  flagFilter,
+  injectListQuery,
+  textFilter,
+  type ListQueryConfig,
+} from '@shared/util/list/list-query';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { CustomersStore } from '../data-access/customers-store';
+import type { CustomerFilters } from '../models/reservations';
 
-const LIST: ListQueryConfig<{ search: string | null }> = {
-  filters: { search: textFilter('szukaj') },
+const LIST: ListQueryConfig<CustomerFilters> = {
+  filters: { search: textFilter('szukaj'), hasBalance: flagFilter('zaleglosc') },
   sorts: ['lastName', 'firstName', 'email'],
   defaultSort: { field: 'lastName', direction: 'asc' },
 };
 
 /**
- * Customers (Figma "Pracownik 08"): search and sorting in the URL. The number of reservations and the balance join
- * the table after CRS-113 and CRS-118 (regenerated client).
+ * Customers (Figma "Pracownik 08"): search, the debt filter and sorting in the URL; the number and date of the last
+ * reservation (CRS-113) and the debt of each customer (RB-30, CRS-118).
  */
 @Component({
   selector: 'app-customers-page',
   imports: [
     Avatar,
+    Badge,
+    BusinessDatePipe,
     Button,
+    CurrencyPipe,
     CellDef,
     CellStack,
     DataTable,
@@ -64,6 +76,16 @@ const LIST: ListQueryConfig<{ search: string | null }> = {
           >
             <input appInput type="search" [formControl]="search" />
           </app-form-field>
+          <app-form-field [label]="'staff.customers.balanceFilter' | transloco">
+            <select
+              appInput
+              [value]="query().filters.hasBalance ? 'tak' : ''"
+              (change)="setHasBalance($event)"
+            >
+              <option value="">{{ 'staff.customers.balanceAll' | transloco }}</option>
+              <option value="tak">{{ 'staff.customers.balanceOnly' | transloco }}</option>
+            </select>
+          </app-form-field>
         </div>
         @if (customers.error()) {
           <app-error-state (retry)="customers.reload()" />
@@ -85,6 +107,18 @@ const LIST: ListQueryConfig<{ search: string | null }> = {
             <ng-template appCell="phoneNumber" let-customer>{{
               customer.phoneNumber ?? '—'
             }}</ng-template>
+            <ng-template appCell="lastReservationAt" let-customer>{{
+              customer.lastReservationAt ? (customer.lastReservationAt | businessDate) : '—'
+            }}</ng-template>
+            <ng-template appCell="outstandingBalance" let-customer>
+              @if (customer.outstandingBalance > 0) {
+                <app-badge tone="danger">{{
+                  customer.outstandingBalance | currency: 'PLN' : 'symbol' : '1.2-2'
+                }}</app-badge>
+              } @else {
+                —
+              }
+            </ng-template>
             <ng-template appCell="actions" let-customer>
               <a
                 app-button
@@ -133,9 +167,16 @@ export class CustomersPage {
       { key: 'lastName', label: t('name'), sortable: true },
       { key: 'email', label: t('email'), sortable: true },
       { key: 'phoneNumber', label: t('phone') },
+      { key: 'reservationCount', label: t('reservations'), align: 'end' },
+      { key: 'lastReservationAt', label: t('lastReservation') },
+      { key: 'outstandingBalance', label: t('balance'), align: 'end' },
       { key: 'actions', label: t('actions'), hideLabel: true, align: 'end' },
     ];
   });
+
+  protected setHasBalance(event: Event): void {
+    this.list.setFilters({ hasBalance: (event.target as HTMLSelectElement).value === 'tak' });
+  }
 
   constructor() {
     this.search.valueChanges

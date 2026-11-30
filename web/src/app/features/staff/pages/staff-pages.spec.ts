@@ -189,4 +189,19 @@ describe('Dashboard and customers', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Szczegóły' }));
     expect(await screen.findByRole('heading', { name: /Rezerwacje \(\d+\)/ })).toBeInTheDocument();
   });
+
+  it('narrows the customers to those with a debt (RB-30, CRS-118)', async () => {
+    const { router } = await openAsStaff('/panel/klienci');
+    const rowsBefore = (await screen.findAllByRole('link', { name: 'Szczegóły' })).length;
+
+    await userEvent.selectOptions(screen.getByLabelText('Zaległość'), 'Z zaległością');
+
+    await waitFor(() => expect(router.url).toBe('/panel/klienci?zaleglosc=tak'));
+    await waitFor(() =>
+      expect(screen.getAllByRole('link', { name: 'Szczegóły' }).length).toBeLessThan(rowsBefore),
+    );
+    for (const row of screen.getAllByRole('row').slice(1)) {
+      expect(within(row).getByText(/zł/)).toBeInTheDocument();
+    }
+  });
 });
