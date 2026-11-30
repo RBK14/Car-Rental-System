@@ -7,7 +7,7 @@ internal sealed class SeedOptions
 {
     public const string SectionName = "Seed";
 
-    public string AdminEmail { get; init; } = "admin@carrental.local";
+    public string AdminEmail { get; init; } = "admin@auto.local";
 
     /// <summary>
     /// Comes from the AppHost user secrets (<c>Parameters:admin-password</c>); without it no administrator is created.
