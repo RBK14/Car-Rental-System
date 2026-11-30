@@ -26,6 +26,7 @@ import { PeriodSearch } from '../ui/period-search';
   ],
   template: `
     <section class="hero">
+      <img class="hero__glow" src="images/auth-glow.svg" alt="" width="1000" height="900" />
       <div class="container hero__inner">
         <p class="hero__eyebrow">{{ 'public.home.eyebrow' | transloco }}</p>
         <h1 class="hero__title">{{ 'public.home.headline' | transloco }}</h1>
@@ -75,12 +76,26 @@ import { PeriodSearch } from '../ui/period-search';
     }
 
     .hero {
+      position: relative;
       padding-block: var(--space-64);
+      overflow: hidden;
       background: var(--color-bg-inverse);
       color: var(--color-text-inverse);
     }
 
+    /* The green glow of the sign-in brand panel (auth layout), behind the headline. */
+    .hero__glow {
+      position: absolute;
+      top: -120px;
+      left: -160px;
+      width: 1000px;
+      max-width: none;
+      height: 900px;
+      pointer-events: none;
+    }
+
     .hero__inner {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--space-16);
@@ -147,7 +162,7 @@ export class HomePage {
   ] as const;
 
   protected search(period: RentalMoments): void {
-    void this.router.navigate([AppPaths.cars], {
+    void this.router.navigate([AppPaths.book], {
       queryParams: toQueryParams({ pickup: period.pickup, return: period.return }),
     });
   }

@@ -49,14 +49,14 @@ describe('BookingSummaryPage', () => {
     expect(screen.getByRole('button', { name: 'Potwierdź rezerwację' })).toBeDisabled();
     expect(screen.getAllByRole('link', { name: 'Wróć do wyszukiwania' })[0]).toHaveAttribute(
       'href',
-      expect.stringContaining('/samochody?od='),
+      expect.stringContaining('/zarezerwuj?od='),
     );
   });
 
   it('goes back to the search without a period', async () => {
     const { router } = await openApp(`/rezerwacja/${carId('WA 106AA')}`, { roles: ['Customer'] });
 
-    await waitFor(() => expect(router.url).toBe('/samochody'));
+    await waitFor(() => expect(router.url).toBe('/zarezerwuj'));
   });
 });
 

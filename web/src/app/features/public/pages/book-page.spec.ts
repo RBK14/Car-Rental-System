@@ -3,11 +3,11 @@ import { momentInDays, openApp } from '@testing/app-testing';
 import { screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-describe('CarsPage', () => {
+describe('BookPage', () => {
   const period = `od=${momentInDays(10)}&do=${momentInDays(13)}`;
 
   it('asks for a period first, because the API needs one', async () => {
-    await openApp('/samochody');
+    await openApp('/zarezerwuj');
 
     expect(
       await screen.findByRole('heading', { name: 'Wybierz termin wynajmu' }),
@@ -16,7 +16,7 @@ describe('CarsPage', () => {
   });
 
   it('lists the cars free in the period with the price of the whole period', async () => {
-    await openApp(`/samochody?${period}`);
+    await openApp(`/zarezerwuj?${period}`);
 
     expect(await screen.findByText(/Znalezione samochody: \d+/)).toBeInTheDocument();
     const cards = await screen.findAllByRole('link', { name: /Szczegóły samochodu/ });
@@ -26,7 +26,7 @@ describe('CarsPage', () => {
   });
 
   it('applies the filters through the URL', async () => {
-    const { router } = await openApp(`/samochody?${period}`);
+    const { router } = await openApp(`/zarezerwuj?${period}`);
     await screen.findByText(/Znalezione samochody/);
     const db = mockDb();
     const suv = db.categories.find((category) => category.name === 'SUV')!;
@@ -48,7 +48,7 @@ describe('CarsPage', () => {
   });
 
   it('offers to clear the filters when nothing matches', async () => {
-    const { router } = await openApp(`/samochody?${period}&miejsca=9&paliwo=Electric`);
+    const { router } = await openApp(`/zarezerwuj?${period}&miejsca=9&paliwo=Electric`);
 
     const empty = await screen.findByRole('heading', {
       name: 'Brak dostępnych samochodów w tym terminie',

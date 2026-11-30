@@ -52,6 +52,7 @@ export interface CatalogFilterValues {
   readonly drivetrain: Drivetrain | null;
   readonly fuelType: FuelType | null;
   readonly seats: number | null;
+  readonly priceMin: number | null;
   readonly priceMax: number | null;
 }
 
@@ -62,6 +63,7 @@ export const EMPTY_FILTERS: CatalogFilterValues = {
   drivetrain: null,
   fuelType: null,
   seats: null,
+  priceMin: null,
   priceMax: null,
 };
 

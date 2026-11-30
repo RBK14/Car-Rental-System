@@ -2,6 +2,7 @@
 export const AppPaths = {
   home: '/',
   cars: '/samochody',
+  book: '/zarezerwuj',
   terms: '/regulamin',
   login: '/logowanie',
   register: '/rejestracja',

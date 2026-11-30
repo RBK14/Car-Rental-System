@@ -110,7 +110,7 @@ export class BookingSummaryPage {
     // Without a car or a period there is nothing to book: back to the search.
     effect(() => {
       if (this.carId() === undefined || !this.period()) {
-        void this.router.navigate([AppPaths.cars], { replaceUrl: true });
+        void this.router.navigate([AppPaths.book], { replaceUrl: true });
       }
     });
   }

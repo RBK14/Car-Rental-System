@@ -34,10 +34,8 @@ import { SkipLink } from './skip-link';
     <app-skip-link />
     <app-navbar [label]="'layout.public.navLabel' | transloco">
       <ng-container navLinks>
+        <a app-nav-link [routerLink]="paths.book">{{ 'layout.public.book' | transloco }}</a>
         <a app-nav-link [routerLink]="paths.cars">{{ 'layout.public.cars' | transloco }}</a>
-        <a app-nav-link [routerLink]="paths.home" fragment="jak-to-dziala" [exact]="true">
-          {{ 'layout.public.howItWorks' | transloco }}
-        </a>
         <a app-nav-link [routerLink]="paths.myReservations">{{
           'layout.public.myReservations' | transloco
         }}</a>
@@ -66,12 +64,10 @@ import { SkipLink } from './skip-link';
     <app-footer [description]="'layout.footer.description' | transloco">
       <app-footer-column [title]="'layout.footer.rental' | transloco">
         <li>
-          <a [routerLink]="paths.cars">{{ 'layout.public.cars' | transloco }}</a>
+          <a [routerLink]="paths.book">{{ 'layout.public.book' | transloco }}</a>
         </li>
         <li>
-          <a [routerLink]="paths.home" fragment="jak-to-dziala">{{
-            'layout.public.howItWorks' | transloco
-          }}</a>
+          <a [routerLink]="paths.cars">{{ 'layout.public.cars' | transloco }}</a>
         </li>
         <li>
           <a [routerLink]="paths.terms">{{ 'layout.footer.terms' | transloco }}</a>

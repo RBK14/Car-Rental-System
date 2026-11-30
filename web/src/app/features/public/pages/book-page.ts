@@ -44,7 +44,7 @@ const SEATS = [2, 4, 5, 7, 9] as const;
  * (web/AGENTS.md), so the results survive a reload and can be shared; the page only renders them.
  */
 @Component({
-  selector: 'app-cars-page',
+  selector: 'app-book-page',
   imports: [
     Badge,
     Button,
@@ -65,10 +65,10 @@ const SEATS = [2, 4, 5, 7, 9] as const;
     TranslocoPipe,
   ],
   providers: [CurrencyPipe],
-  templateUrl: './cars-page.html',
-  styleUrl: './cars-page.scss',
+  templateUrl: './book-page.html',
+  styleUrl: './book-page.scss',
 })
-export class CarsPage {
+export class BookPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly store = inject(CatalogStore);
@@ -133,7 +133,7 @@ export class CarsPage {
         categoryId: text(criteria.categoryId),
         makeId: text(criteria.makeId),
         price: {
-          min: options?.minDailyRate ?? 0,
+          min: criteria.priceMin ?? options?.minDailyRate ?? 0,
           max: criteria.priceMax ?? options?.maxDailyRate ?? 0,
         },
         transmission: text(criteria.transmission),
@@ -161,11 +161,13 @@ export class CarsPage {
   protected applyFilters(): void {
     const value = this.form.getRawValue();
     const number = (text: string) => (text === '' ? null : Number(text));
+    const minRate = this.filters.value()?.minDailyRate;
     const maxRate = this.filters.value()?.maxDailyRate;
     const filters: CatalogFilterValues = {
       categoryId: number(value.categoryId),
       makeId: number(value.makeId),
-      // Only the upper bound goes to the API; the full range means "any price".
+      // An end of the slider left at the bound of the offer means "no limit" on that side.
+      priceMin: minRate !== undefined && value.price.min > minRate ? value.price.min : null,
       priceMax: maxRate !== undefined && value.price.max < maxRate ? value.price.max : null,
       transmission: (value.transmission || null) as CatalogFilterValues['transmission'],
       seats: number(value.seats),
