@@ -10,7 +10,7 @@ const prettier = require('eslint-config-prettier/flat');
 // options between config objects, so every area lists the full set of restrictions that applies to it.
 const noMocks = {
   group: ['@mocks/*', '**/mocks/*'],
-  message: 'Application code must not depend on mocks; only main.ts (dev) and tests may use them.',
+  message: 'Application code must not depend on mocks; only tests may use them.',
 };
 // Relative fallbacks start with '../', so third-party paths such as '@angular/core/rxjs-interop' are not matched.
 const noCoreOrFeatures = {

@@ -1,15 +1,14 @@
 import { MOCK_CUSTOMER_ID, mockDb } from '../db/mock-db';
 import type { UserRecord } from '../db/records';
-import { MockSettingsKeys, readSetting } from './mock-http';
 
 let signedInUserId: number | null = null;
 
 /**
  * The user the mocked endpoints act for. With the auth domain mocked it is whoever signed in through the mock;
- * otherwise the backend owns the session and the mocks assume a fixed user (`mocks:user-id`, default: a customer).
+ * otherwise the test's session stands in for the backend's and the mocks act as a fixed customer.
  */
 export function currentMockUser(): UserRecord | null {
-  const id = signedInUserId ?? (Number(readSetting(MockSettingsKeys.userId)) || MOCK_CUSTOMER_ID);
+  const id = signedInUserId ?? MOCK_CUSTOMER_ID;
   return mockDb().users.find((user) => user.id === id) ?? null;
 }
 
