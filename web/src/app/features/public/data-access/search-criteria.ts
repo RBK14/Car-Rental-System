@@ -19,6 +19,7 @@ export const SearchParams = {
   drivetrain: 'naped',
   fuelType: 'paliwo',
   seats: 'miejsca',
+  priceMin: 'cenaMin',
   priceMax: 'cenaMax',
   sort: 'sort',
   page: 'strona',
@@ -53,6 +54,7 @@ export function parseSearchCriteria(params: Params): SearchCriteria {
     drivetrain: isDrivetrain(drivetrain) ? drivetrain : null,
     fuelType: isFuelType(fuelType) ? fuelType : null,
     seats: positiveInt(params[SearchParams.seats]),
+    priceMin: positiveInt(params[SearchParams.priceMin]),
     priceMax: positiveInt(params[SearchParams.priceMax]),
     sort: (CATALOG_SORTS as readonly (string | null)[]).includes(sort)
       ? (sort as CatalogSort)
@@ -77,6 +79,7 @@ export function toQueryParams(criteria: Partial<SearchCriteria>): Params {
   set(SearchParams.drivetrain, criteria.drivetrain);
   set(SearchParams.fuelType, criteria.fuelType);
   set(SearchParams.seats, criteria.seats);
+  set(SearchParams.priceMin, criteria.priceMin);
   set(SearchParams.priceMax, criteria.priceMax);
   set(SearchParams.sort, criteria.sort === DEFAULT_SORT ? null : criteria.sort);
   set(SearchParams.page, criteria.page === 1 ? null : criteria.page);
@@ -122,6 +125,7 @@ export function toSearchRequest(criteria: SearchCriteria): SearchCarsParams | un
     drivetrain: criteria.drivetrain ?? undefined,
     fuelType: criteria.fuelType ?? undefined,
     seats: criteria.seats ?? undefined,
+    priceMin: criteria.priceMin ?? undefined,
     priceMax: criteria.priceMax ?? undefined,
   };
 }

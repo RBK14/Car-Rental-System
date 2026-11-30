@@ -83,6 +83,30 @@ export function toRentalPeriod(value: RentalPeriodValue): RentalPeriod | null {
   return from && to ? { from, to } : null;
 }
 
+/** The calendar date (`yyyy-MM-dd`) `days` after the given one. */
+function addDays(date: string, days: number): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+/**
+ * The period the search starts with: pickup today at the next full hour (business time), return a day later at the
+ * same hour. After 23:00 the pickup is at midnight, so tomorrow.
+ */
+export function defaultRentalPeriod(now: Date = new Date()): RentalPeriodValue {
+  const today = fromBusinessIso(now);
+  const nextHour = Number(today.time.slice(0, 2)) + 1;
+  const pickupDate = nextHour < 24 ? today.date : addDays(today.date, 1);
+  const time = `${String(nextHour % 24).padStart(2, '0')}:00`;
+  return {
+    pickupDate,
+    pickupTime: time,
+    returnDate: addDays(pickupDate, 1),
+    returnTime: time,
+  };
+}
+
 /** Errors of {@link rentalPeriodValidator}, with texts under `ui.rentalPeriod.errors`. */
 export const RentalPeriodErrors = {
   order: 'rentalPeriodOrder',

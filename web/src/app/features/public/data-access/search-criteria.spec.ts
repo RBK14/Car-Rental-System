@@ -25,6 +25,7 @@ describe('search criteria', () => {
       drivetrain: 'Awd',
       fuelType: 'Hybrid',
       seats: 5,
+      priceMin: null,
       priceMax: 300,
       sort: '-price',
       page: 3,
