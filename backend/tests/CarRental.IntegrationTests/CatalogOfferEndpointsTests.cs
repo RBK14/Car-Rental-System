@@ -23,6 +23,10 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
     private const string FleetUri = $"{ApiEndpoints.CatalogPrefix}/fleet";
     private const string PriceUri = $"{ApiEndpoints.CatalogPrefix}/price";
 
+    // Low enough for the first page of the fleet list, but above the 0.01 of the featured tests: at an equal rate the
+    // older category is featured first, so their result would depend on the order of the tests.
+    private const decimal FleetTestDailyRate = 0.02m;
+
     // 24 hours and 1 minute: two started days.
     private static readonly DateTimeOffset From = new(2036, 4, 6, 10, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset To = From.AddHours(24).AddMinutes(1);
@@ -154,8 +158,8 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
     [Fact]
     public async Task Fleet_WithoutSignIn_ListsAvailableAndUnavailableCarsButNotRetiredOnes()
     {
-        // The lowest possible rate puts the category on the first page of the default price sort.
-        var categoryId = await ReservationTestData.InsertCategoryAsync(factory, 0.01m);
+        // A very low rate puts the category on the first page of the default price sort.
+        var categoryId = await ReservationTestData.InsertCategoryAsync(factory, FleetTestDailyRate);
         var available = await ReservationTestData.InsertAvailableCarAsync(factory, categoryId);
         var unavailable = await ReservationTestData.InsertAvailableCarAsync(factory, categoryId);
         await ReservationTestData.SetCarStatusAsync(factory, unavailable.Id, CarStatus.Unavailable);
@@ -177,14 +181,14 @@ public sealed class CatalogOfferEndpointsTests(CarRentalApiFactory factory)
     public async Task Fleet_ReturnsTheDailyRateWithoutPeriodPriceOrStaffData()
     {
         var car = await ReservationTestData.InsertAvailableCarAsync(
-            factory, await ReservationTestData.InsertCategoryAsync(factory, 0.01m));
+            factory, await ReservationTestData.InsertCategoryAsync(factory, FleetTestDailyRate));
 
         var fleet = await GetFleetAsync("pageSize=100");
 
         var item = Assert.Single(
             fleet.GetProperty("items").EnumerateArray(),
             item => item.GetProperty("id").GetInt64() == car.Id);
-        Assert.Equal(0.01m, item.GetProperty("dailyRate").GetDecimal());
+        Assert.Equal(FleetTestDailyRate, item.GetProperty("dailyRate").GetDecimal());
         Assert.Equal(car.CategoryId, item.GetProperty("categoryId").GetInt64());
         Assert.False(item.TryGetProperty("days", out _));
         Assert.False(item.TryGetProperty("totalPrice", out _));
