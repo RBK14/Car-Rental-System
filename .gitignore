@@ -19,4 +19,6 @@ web/
 *.run.xml
 *.synctex.gz
 *.toc
+indent.log
+*.bak[0-9]*
 docs/main.pdf

@@ -1,0 +1,17 @@
+# latexindent configuration for the report sources (used by LaTeX Workshop on save).
+# Files or fragments between "% \begin{noindent}" and "% \end{noindent}" are left untouched.
+
+# Two spaces per indentation level.
+defaultIndent: "  "
+
+# The preamble lives in settings.tex, which is excluded with a noindent block.
+indentPreamble: 0
+
+removeTrailingWhitespace:
+  beforeProcessing: 1
+  afterProcessing: 1
+
+# Text wrapping (requires the -m switch): paragraphs are rewrapped at 100 characters.
+modifyLineBreaks:
+  textWrapOptions:
+    columns: 100
