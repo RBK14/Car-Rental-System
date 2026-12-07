@@ -111,7 +111,7 @@ cd web
 npm start
 ```
 
-Aplikacja działa pod `http://localhost:4200`. Zapytania do `/api` dev server przekazuje do API pod `http://localhost:5006` (`web/proxy.conf.json`).
+Aplikacja działa pod `http://localhost:4200`. Zapytania do `/api` i `/media` (zdjęcia aut) dev server przekazuje do API pod `http://localhost:5006` (`web/proxy.conf.json`).
 
 ## Testy i jakość kodu
 
