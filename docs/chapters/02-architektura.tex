@@ -1,112 +1,326 @@
-\chapter{Projekt architektury systemu}
+\chapter{Projekt systemu}
 \label{chap:architektura}
 
-% Rozdział treściwy: tylko kluczowe decyzje, szczegóły zostają w Notion.
-% Pełny stos technologiczny: dodatek \cref{app:stos}.
-% Wdrożenie (VPS, Docker Compose, Caddy): rozdział \cref{chap:testowanie}.
+Rozdział przedstawia projekt systemu, który realizuje opisane wcześniej wymagania. Opisano w~nim
+tylko decyzje projektowe, które najmocniej wpływają na poprawność i~utrzymanie systemu. Najpierw
+omówiono ogólną architekturę i~podział na moduły. Następnie przedstawiono model danych, jego
+normalizację oraz mechanizmy bazy danych, które pilnują spójności rezerwacji. Dalej opisano cykl
+życia rezerwacji i~dwa kluczowe procesy: rezerwację oraz wydanie i~zwrot samochodu. Rozdział
+zamykają zasady bezpieczeństwa oraz kontrakt API z~obsługą błędów.
 
 % -----------------------------------------------------------------------------
 \section{Architektura systemu}
 \label{sec:architektura}
-% - Trzy warstwy: Angular SPA → ASP.NET Core API → PostgreSQL; Caddy pod
-%   jedną domeną; diagram architektury.
-% - Modularny monolit: moduły Reservations, Fleet, Catalog, Identity; bez
-%   mikroserwisów, bo przy tej skali nic by nie dały.
-% - Rozbudowany model domeny tylko w Reservations (encja Reservation,
-%   PricePolicy); pozostałe moduły to prosty CRUD.
-% - Moduły komunikują się tylko przez porty (ICarAvailability, ICarUsage,
-%   IRentalStatus itd.); granice pilnują testy ArchUnitNET; diagram
-%   komponentów.
 
-\TODO{Treść sekcji.}
+System ma architekturę trójwarstwową. Warstwę prezentacji tworzy aplikacja jednostronicowa (SPA)
+w~Angularze, logikę biznesową realizuje API w~ASP.NET Core, a~dane przechowuje baza PostgreSQL.
+Serwer Caddy udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Przeglądarka wysyła więc
+wszystkie żądania do jednego źródła, a~API nie potrzebuje konfiguracji CORS.
+
+Backend zbudowano jako modularny monolit: jedna aplikacja i~jedna baza danych podzielone na cztery
+moduły:
+\begin{itemize}
+  \item \textbf{Reservations} -- rezerwacje, płatności, wydanie i~zwrot
+        samochodu, zamiana auta;
+  \item \textbf{Fleet} -- samochody, ich status oraz słowniki marek, modeli
+        i~wyposażenia;
+  \item \textbf{Catalog} -- kategorie ze stawkami dobowymi i~publiczna oferta;
+  \item \textbf{Identity} -- konta użytkowników, logowanie i~role.
+\end{itemize}
+
+Do komunikacji między modułami (\cref{fig:komponenty}) wykorzystano wzrorzec portów i~adapterów.
+Porty to interfejsy publiczne udostępniane przez moduł, a~adaptery to implementacje tych
+interfejsów. Przykładowo Catalog pyta Reservations o~wolne samochody przez
+\texttt{ICarAvailability}, Reservations zapisuje przebieg auta po zwrocie przez \texttt{ICarUsage}
+z~modułu Fleet, a~Fleet pobiera status wynikający z~rezerwacji (zarezerwowany, wynajęty, opóźniony
+zwrot) przez \texttt{IRentalStatus}. Żaden moduł nie czyta tabel innego modułu bezpośrednio. Granic
+pilnują testy architektury w~ArchUnitNET. Test kończy się błędem, gdy moduł używa wewnętrznych klas
+innego modułu albo gdy domena Reservations zależy od infrastruktury lub ASP.NET Core.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/component_diagram.pdf}
+  \caption{Diagram komponentów systemu}
+  \label{fig:komponenty}
+\end{figure}
+
+Rozbudowany model domeny ma tylko moduł Reservations, bo w~nim działają najważniejsze reguły
+biznesowe. Encja \texttt{Reservation} pilnuje dozwolonych zmian statusu, płatności i~salda,
+a~\texttt{PricePolicy} liczy liczbę rozpoczętych dób i~cenę wynajmu. Domena nie zależy od ASP.NET
+Core ani od infrastruktury, więc testy jednostkowe nie potrzebują bazy danych. Pozostałe moduły
+wykonują głównie proste operacje CRUD i~nie potrzebują takiej warstwy.
 
 % -----------------------------------------------------------------------------
 \section{Model danych}
 \label{sec:model-danych}
-% - Diagram ERD po normalizacji.
-% - Konwencje: klucze bigint identity, czas timestamptz w UTC, kwoty
-%   numeric(10,2), statusy jako text z CHECK.
-% - Definicje kluczowych encji w tabelach: reservations, cars,
-%   reservation_history; pozostałe encje jednym zdaniem.
 
-\TODO{Treść sekcji.}
+Model danych po normalizacji przedstawia \cref{fig:erd}. Tabele każdego modułu znajdują się
+w~osobnym schemacie PostgreSQL (\texttt{catalog}, \texttt{fleet}, \texttt{reservations},
+\texttt{identity}), więc podział na moduły widoczny jest także w~bazie danych. Na diagramie
+pominięto tabele ASP.NET Core Identity, których system nie używa (\texttt{user\_claims},
+\texttt{user\_logins}, \texttt{user\_tokens}, \texttt{role\_claims}). Tworzy je biblioteka, ale
+aplikacja nie korzysta z~oświadczeń (ang. \emph{claims}), logowania przez zewnętrznych dostawców
+ani tokenów użytkownika. Tabela \texttt{data\_protection\_keys} przechowuje klucze, którymi ASP.NET
+Core szyfruje ciasteczko sesji. Dzięki temu sesje użytkowników nie wygasają po restarcie aplikacji.
+Jej strukturę, w~tym klucz główny typu \texttt{int}, narzuca biblioteka.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/erd_diagram.pdf}
+  \caption{Fizyczny model danych (diagram ERD)}
+  \label{fig:erd}
+\end{figure}
+
+W~całym systemie przyjęto jednolite konwencje:
+\begin{itemize}
+  \item klucze główne to \texttt{bigint} generowany przez bazę (\texttt{identity}); klucze naturalne, np.
+        numer rejestracyjny i~numer rezerwacji, mają osobne ograniczenie \texttt{UNIQUE};
+  \item tabele łączące, np. \texttt{car\_equipment} i~\texttt{user\_roles}, mają klucz główny złożony
+        z~dwóch kluczy obcych;
+  \item czas zapisywany jest jako \texttt{timestamptz} w~UTC;
+  \item kwoty mają typ \texttt{numeric(10,2)}, który nie wprowadza błędów zaokrągleń;
+  \item statusy i~stałe zbiory wartości (skrzynia biegów, rodzaj paliwa, napęd) to kolumny \texttt{text}
+        z~ograniczeniem \texttt{CHECK}. Wartości są czytelne w~bazie, a~zmiana zbioru wymaga tylko zmiany
+        ograniczenia.
+\end{itemize}
+
+Oprócz ograniczeń na pojedynczych kolumnach tabela \texttt{reservation\_history} ma ograniczenie
+CHECK obejmujące cały wiersz. Określa ono, które kolumny musi wypełnić każdy rodzaj operacji, a
+które mają pozostać puste. Przykładowo zamiana auta wymaga dwóch różnych samochodów, a przedłużenie
+późniejszego terminu zwrotu.
 
 % -----------------------------------------------------------------------------
 \section{Normalizacja}
 \label{sec:normalizacja}
-% - Krótko o metodzie: start od danych nienormalizowanych (karta samochodu,
-%   konto użytkownika, karta rezerwacji), zależności funkcyjne wyprowadzane
-%   z reguł biznesowych, kolejno 1NF → 2NF → 3NF.
-% - Tabela decyzji do 3NF:
-%   1NF: wyposażenie z text[] → equipment + car_equipment;
-%        historia z jsonb → jawne kolumny z FK i CHECK;
-%   2NF: usunięty płacący z payments (płaci właściciel rezerwacji);
-%        historia: jeden wiersz = jedna operacja;
-%   3NF: categories (stawka dobowa), makes/models, dane klienta i auta
-%        przez klucze obce, days/total_price jako kolumny generowane.
-% - Dwa kontrolowane wyjątki w reservations: gwarancja kategorii i skrzyni
-%   (RB-28, złożony klucz obcy) oraz kolumny generowane.
 
-\TODO{Treść sekcji.}
+Schemat bazy powstał przez normalizację. Punktem wyjścia były dane nienormalizowane, zebrane osobno
+dla samochodu, użytkownika i~rezerwacji. Zależności funkcyjne wyprowadzono z~reguł biznesowych, np.
+stawka dobowa zależy od kategorii, a~nie od samochodu. Schemat doprowadzono kolejno do pierwszej,
+drugiej i~trzeciej postaci normalnej. Najważniejsze decyzje zebrano w~\cref{tab:normalizacja}.
+
+% \begin{noindent}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Decyzje podjęte podczas normalizacji}
+  \label{tab:normalizacja}
+  \begin{tabularx}{\textwidth}{@{}l X X@{}}
+    \toprule
+    \textbf{Postać} & \textbf{Problem} & \textbf{Decyzja} \\
+    \midrule
+    1NF & wyposażenie samochodu jako lista w~jednej kolumnie (\texttt{text[]})
+        & słownik \texttt{equipment} i~tabela łącząca \texttt{car\_equipment} \\
+    1NF & historia rezerwacji jako dokument \texttt{jsonb}
+        & jawne kolumny z~kluczami obcymi i~ograniczeniami \texttt{CHECK} \\
+    \midrule
+    2NF & płacący zapisany w~\texttt{payments} zależy tylko od rezerwacji, a~nie od całego klucza
+          (\texttt{reservation\_id}, \texttt{paid\_at})
+        & kolumna usunięta; płaci zawsze właściciel rezerwacji \\
+    2NF & kilka operacji zapisanych w~jednym wpisie historii
+        & jeden wiersz \texttt{reservation\_history} to jedna operacja \\
+    \midrule
+    3NF & stawka dobowa zależy od kategorii, a~nie od samochodu
+        & tabela \texttt{categories} ze stawką dobową \\
+    3NF & marka zależy od modelu, a~nie od samochodu
+        & słowniki \texttt{makes} i~\texttt{models}; samochód wskazuje tylko model \\
+    3NF & dane klienta i~samochodu powtarzane w~rezerwacji
+        & w~rezerwacji tylko klucze obce \texttt{customer\_id} i~\texttt{car\_id} \\
+    3NF & liczba dób i~cena wynikają z~terminu i~stawki
+        & kolumny generowane \texttt{days} i~\texttt{total\_price} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+% \end{noindent}
+
+W~tabeli \texttt{reservations} świadomie pozostawiono dwa wyjątki od 3NF:
+\begin{itemize}
+  \item \textbf{Gwarantowana kategoria i~skrzynia biegów.} Rezerwacja powtarza kategorię i~skrzynię
+        biegów przydzielonego samochodu (\texttt{category\_id}, \texttt{transmission}). Oznaczają
+        one gwarancję z~chwili rezerwacji: auto można zamienić tylko na inne tej samej kategorii
+        i~z~tą samą skrzynią (RB-28). Złożony klucz obcy do tabeli \texttt{cars} obejmuje kolumny
+        \texttt{car\_id}, \texttt{category\_id} i~\texttt{transmission}, więc te dane zawsze
+        zgadzają się z~przydzielonym autem.
+  \item \textbf{Kolumny generowane.} Kolumny \texttt{days} i~\texttt{total\_price} można wyliczyć
+        z~innych kolumn. Oblicza je jednak sama baza danych, więc nie mogą stać się niespójne,
+        a~zapytania i~raporty nie muszą powtarzać wzoru na cenę.
+\end{itemize}
+Wyjątkiem nie jest natomiast kolumna \texttt{daily\_rate}. Przechowuje ona stawkę z~chwili
+rezerwacji, która nie może się zmienić razem z~cennikiem.
 
 % -----------------------------------------------------------------------------
 \section{Integralność i współbieżność}
 \label{sec:integralnosc}
-% - EXCLUDE USING gist (car_id, period) dla statusów aktywnych blokuje
-%   nakładające się rezerwacje na poziomie bazy.
-% - Złożony klucz obcy (car_id, category_id, transmission) pilnuje
-%   gwarancji; UNIQUE na kluczach naturalnych.
-% - Współbieżność optymistyczna przez xmin; błędy bazy tłumaczone na błędy
-%   biznesowe (23P01 → Reservations.Overlap).
 
-\TODO{Treść sekcji.}
+Najważniejsze reguły spójności egzekwuje baza danych, a~nie tylko kod aplikacji. Aplikacja sprawdza
+je wcześniej, aby zwrócić czytelny komunikat, ale ostatecznie pilnuje ich baza. Dzięki temu reguły
+obowiązują także przy równoczesnych żądaniach i~ewentualnych błędach w~kodzie.
+
+Podstawą jest ograniczenie wykluczające (\texttt{EXCLUDE}) na tabeli \texttt{reservations}. Baza
+odrzuca nową rezerwację lub zmianę terminu, jeśli przedział \texttt{period} tego samego samochodu
+nakłada się na przedział innej aktywnej rezerwacji. Przedziały są prawostronnie otwarte, więc zwrot
+o~10:00 i~odbiór o~10:00 nie kolidują. Rezerwacje anulowane, zakończone i~nieodebrane nie blokują
+terminu.
+
+Pozostałe reguły pilnują zwykłe ograniczenia:
+\begin{itemize}
+  \item złożony klucz obcy (\cref{sec:normalizacja}) nie pozwala przydzielić rezerwacji samochodu innej
+        kategorii lub z~inną skrzynią biegów. Blokuje też zmianę tych danych w~samochodzie, który ma
+        rezerwacje;
+  \item ograniczenia \texttt{UNIQUE} wykluczają duplikaty kluczy naturalnych, np. numeru rejestracyjnego,
+        numeru rezerwacji czy nazwy kategorii;
+  \item klucze obce z~opcją \texttt{RESTRICT} nie pozwalają usunąć kategorii, marki, modelu, wyposażenia
+        ani samochodu, do których odwołują się inne dane.
+\end{itemize}
+
+Równoczesną edycję tego samego rekordu obsługuje współbieżność optymistyczna. Jako token wersji
+służy systemowa kolumna \texttt{xmin} PostgreSQL, którą baza zmienia przy każdej aktualizacji
+wiersza. Entity Framework Core dodaje ją do warunku \texttt{UPDATE}. Jeśli rekord zmienił się od
+odczytu, zapis nie obejmie żadnego wiersza i~zakończy się błędem. Dzięki temu np. dwóch pracowników
+nie zmieni jednocześnie tej samej rezerwacji. Tam, gdzie reguła obejmuje kilka wierszy, aplikacja
+stosuje blokadę pesymistyczną. Wydanie samochodu blokuje (\texttt{SELECT \ldots{} FOR UPDATE})
+wszystkie rezerwacje danego auta (\cref{sec:procesy}).
+
+Błędy bazy, które mają znaczenie biznesowe, są tłumaczone na błędy aplikacji. Każda operacja
+określa, które ograniczenia rozpoznaje. Naruszenie ograniczenia wykluczającego (kod SQLSTATE 23P01)
+staje się błędem \texttt{Reservations.Overlap}, a~konflikt wersji błędem
+\texttt{ConcurrentModification} danego modułu. Użytkownik dostaje wtedy odpowiedź 409 z~kodem błędu
+zamiast ogólnego błędu serwera.
 
 % -----------------------------------------------------------------------------
 \section{Cykl życia rezerwacji}
 \label{sec:cykl-zycia}
-% - Diagram stanów rezerwacji z przejściami (Oczekuje na płatność →
-%   Potwierdzona → Samochód wydany → Zakończona; Anulowana, Nieodebrana,
-%   Opóźniony zwrot).
-% - Status auta: zapisywane tylko Dostępny, Niedostępny (z powodem),
-%   Wycofany; Zarezerwowany, Wynajęty i Opóźniony zwrot wynikają
-%   z rezerwacji.
 
-\TODO{Treść sekcji.}
+Rezerwacja przechodzi przez stały zestaw stanów (\cref{fig:stany-rezerwacji}). Klient tworzy ją
+w~stanie \emph{Oczekuje na płatność}, a~po opłaceniu przechodzi ona do stanu \emph{Potwierdzona}.
+Pracownik wydaje samochód, a~po jego zwrocie rezerwacja kończy się w~stanie \emph{Zakończona}.
+Pozostałe stany końcowe to \emph{Anulowana}, gdy klient lub pracownik zrezygnuje przed wydaniem,
+oraz \emph{Nieodebrana}, gdy klient nie zgłosi się w~ciągu godziny od początku wynajmu.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/reservation_state_diagram.pdf}
+  \caption{Diagram stanów rezerwacji}
+  \label{fig:stany-rezerwacji}
+\end{figure}
+
+Stany pogrupowano w~dwa stany złożone. \emph{Przed wydaniem} obejmuje rezerwację nieopłaconą
+i~potwierdzoną: można ją anulować albo zamienić samochód na inny tej samej kategorii i~z~tą samą
+skrzynią biegów. \emph{W~trakcie wynajmu} obejmuje stany \emph{Samochód wydany} i~\emph{Opóźniony
+  zwrot}. Po terminie zwrotu pracownik oznacza opóźnienie, a~po przedłużeniu terminu, opcjonalnie
+z~karą, rezerwacja wraca do stanu \emph{Samochód wydany}. Dopłatę można przyjąć w~każdej chwili,
+gdy saldo rezerwacji jest dodatnie, także po zakończeniu wynajmu. Anulowanie nie zwraca wpłat.
+
+Każde przejście sprawdza encja \texttt{Reservation} i~zapisuje je w~historii rezerwacji. Stany
+\emph{Oczekuje na płatność}, \emph{Potwierdzona}, \emph{Samochód wydany} i~\emph{Opóźniony zwrot}
+są aktywne. Tylko one blokują termin samochodu w~ograniczeniu wykluczającym.
+
+Status samochodu tylko częściowo jest zapisywany w~bazie. Tabela \texttt{cars} przechowuje jedynie
+statusy ustawiane ręcznie: \emph{Dostępny}, \emph{Niedostępny} z~podanym powodem, np. serwisem,
+oraz \emph{Wycofany}. Statusy \emph{Zarezerwowany}, \emph{Wynajęty} i~\emph{Opóźniony zwrot}
+wynikają z~rezerwacji i~są wyliczane przy każdym odczycie przez port \texttt{IRentalStatus}. Dzięki
+temu nie trzeba synchronizować statusu w~dwóch tabelach ani uruchamiać zadań w~tle. Samochód ma
+status \emph{Opóźniony zwrot} od razu po minięciu terminu, nawet zanim pracownik oznaczy opóźnienie
+w~rezerwacji.
 
 % -----------------------------------------------------------------------------
 \section{Kluczowe procesy}
 \label{sec:procesy}
-% - Dwa diagramy sekwencji: rezerwacja oraz wydanie i zwrot (jeden diagram).
-% - Bez pełnych scenariuszy (oba scenariusze biznesowe są w
-%   \cref{sec:przypadki-uzycia}); pod każdym diagramem 3–4 zdania o
-%   decyzjach technicznych:
-%   rezerwacja: dostępność sprawdzana w transakcji, ostatecznie pilnuje jej
-%     EXCLUDE w bazie (konflikt → Reservations.Overlap); stawka zapisywana
-%     w rezerwacji;
-%   wydanie i zwrot: blokada wydania przy wynajmie blokującym (RB-26),
-%     protokół z przebiegiem i poziomem paliwa/baterii, przebieg auta
-%     aktualizowany przez ICarUsage, flaga requiresService.
 
-\TODO{Treść sekcji.}
+Najważniejsze procesy, czyli rezerwację, wydanie i~zwrot samochodu, przedstawiono na diagramach
+sekwencji. Ich przebieg biznesowy opisują przypadki użycia, dlatego poniżej omówiono tylko decyzje
+techniczne.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sequence_diagram_reservation.pdf}
+  \caption{Diagram sekwencji utworzenia rezerwacji}
+  \label{fig:sekwencja-rezerwacja}
+\end{figure}
+
+Przy tworzeniu rezerwacji (\cref{fig:sekwencja-rezerwacja}) API pobiera samochód przez port
+\texttt{ICarCatalog}, a~Fleet uzupełnia go o~stawkę dobową pobraną z~modułu Catalog przez
+\texttt{IPriceList}. Następnie API sprawdza, czy samochód jest dostępny oraz czy nie blokuje go
+nieoddany wynajem. Aplikacja nie szuka jednak nakładających się terminów przed zapisem. Pilnuje ich
+ograniczenie wykluczające przy wstawianiu wiersza, więc dwie równoczesne rezerwacje tego samego
+terminu nie mogą przejść obie. Przegrana dostaje błąd \texttt{Reservations.Overlap}. Rezerwacja
+zapisuje stawkę dobową z~chwili utworzenia, dlatego późniejsza zmiana cennika nie zmienia jej ceny.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sequence_diagram_issue.pdf}
+  \caption{Diagram sekwencji wydania samochodu}
+  \label{fig:sekwencja-wydanie}
+\end{figure}
+
+Wydanie (\cref{fig:sekwencja-wydanie}) wykonywane jest w~jednej transakcji, która blokuje
+(\texttt{SELECT \ldots{} FOR UPDATE}) wszystkie rezerwacje danego samochodu. Dzięki temu dwóch
+pracowników nie wyda równocześnie tego samego auta, a~wydanie zostanie odrzucone, dopóki poprzedni
+klient go nie zwróci (RB-26). Stan samochodu Reservations sprawdza przez port \texttt{ICarCatalog}.
+Przy wydaniu powstaje protokół z~przebiegiem i~poziomem paliwa lub baterii.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sequence_diagram_return.pdf}
+  \caption{Diagram sekwencji zwrotu samochodu}
+  \label{fig:sekwencja-zwrot}
+\end{figure}
+
+Zwrot (\cref{fig:sekwencja-zwrot}) również tworzy protokół, a~przebieg przy zwrocie nie może być
+mniejszy niż przy wydaniu. Następnie Reservations aktualizuje przebieg samochodu przez port
+\texttt{ICarUsage}. Jeśli pracownik zaznaczy, że auto wymaga serwisu, ten sam port zmienia jego
+status na \emph{Niedostępny}. Wszystkie te zmiany wykonywane są w~jednej transakcji, więc zapisują
+się razem albo wcale. Zwrot kończy rezerwację także wtedy, gdy saldo nie jest zerowe (RB-30),
+dlatego odpowiedź zawiera saldo do rozliczenia.
 
 % -----------------------------------------------------------------------------
 \section{Bezpieczeństwo}
 \label{sec:bezpieczenstwo}
-% - ASP.NET Core Identity z sesją w cookie (HttpOnly, Secure,
-%   SameSite=Strict); polityka haseł, blokada konta po 5 próbach.
-% - Role Customer, Staff, Admin; polityka Staff obejmuje Admina; własność
-%   danych sprawdzana w zapytaniu po stronie serwera.
-% - CSRF: ochrona przez SameSite przy jednej domenie i braku CORS
-%   (świadomie przyjęte ryzyko).
 
-\TODO{Treść sekcji.}
+Uwierzytelnianie oparto na ASP.NET Core Identity. Po zalogowaniu użytkownik dostaje sesję
+w~ciasteczku, a~nie token przechowywany w~przeglądarce. Ciasteczko ma ustawione flagi:
+\begin{itemize}
+  \item \texttt{HttpOnly} -- skrypt na stronie nie może go odczytać, więc atak XSS nie przejmie
+        sesji;
+  \item \texttt{Secure} -- przeglądarka wysyła je tylko przez HTTPS;
+  \item \texttt{SameSite=Strict} -- przeglądarka nie dołącza go do żądań z~innych witryn.
+\end{itemize}
+
+Hasło musi mieć co najmniej 8~znaków, w~tym wielką i~małą literę, cyfrę oraz znak specjalny. Baza
+przechowuje tylko jego skrót. Po 5~nieudanych próbach logowania konto jest blokowane na 5~minut.
+Sesja wygasa po 14~dniach bezczynności. Blokada konta lub zmiana roli kończy aktywne sesje
+użytkownika w~ciągu minuty.
+
+System rozróżnia trzy role: Klient, Pracownik i~Administrator. Uprawnienia sprawdza serwer. Każda
+grupa endpointów wymaga odpowiedniej polityki, a~polityka pracownika obejmuje też administratora.
+Własność danych sprawdzana jest w~samym zapytaniu: klient pobiera rezerwacje z~warunkiem na swój
+identyfikator. Cudza rezerwacja jest więc dla niego niewidoczna, a~API zwraca błąd 404, który nie
+zdradza, że taka rezerwacja istnieje.
+
+Przed atakiem CSRF chroni flaga \texttt{SameSite=Strict}. Działa ona, bo frontend i~API są pod
+jedną domeną, a~API nie zezwala na żądania z~innych źródeł (brak CORS). Świadomie zrezygnowano
+z~tokenów anty-CSRF. Pozostaje ryzyko ataku z~innej subdomeny tej samej witryny, które przy jednej
+domenie bez subdomen użytkowników uznano za akceptowalne.
 
 % -----------------------------------------------------------------------------
 \section{API i obsługa błędów}
 \label{sec:api}
-% - REST z OpenAPI; klient Angulara generowany przez Orval; wspólny kontrakt
-%   list PagedResult.
-% - Błędy biznesowe jako ErrorOr, odpowiedzi ProblemDetails z polem code;
-%   frontend tłumaczy komunikaty na podstawie kodów.
 
-\TODO{Treść sekcji.}
+Backend udostępnia API typu REST opisane dokumentem OpenAPI. Dokument powstaje automatycznie
+podczas budowania backendu, a~narzędzie Orval generuje z~niego typy i~klienta HTTP dla aplikacji
+Angular. Frontend nie definiuje więc ręcznie modeli odpowiedzi. Po zmianie kontraktu API i~ponownym
+wygenerowaniu klienta kompilator wskazuje miejsca, które trzeba poprawić. Wszystkie listy mają
+wspólny kontrakt stronicowania \texttt{PagedResult}: elementy bieżącej strony, numer i~rozmiar
+strony oraz łączną liczbę wyników.
+
+Błędy biznesowe nie są zgłaszane wyjątkami. Operacje zwracają wynik typu \texttt{ErrorOr}, czyli
+wartość albo listę błędów. Każdy błąd ma stały kod, np. \texttt{Reservations.Overlap}, i~typ,
+z~którego wynika kod HTTP (400, 401, 403, 404 lub 409). API zamienia błędy na odpowiedź
+w~standardowym formacie ProblemDetails (RFC~9457) z~dodatkowym polem \texttt{code}. Błędy walidacji
+mają wspólny kod \texttt{Validation.Failed} i~są pogrupowane według pól formularza. Kody błędów,
+które może zwrócić każdy endpoint, opisuje dokument OpenAPI.
+
+Komunikaty dla użytkownika tworzy frontend na podstawie kodu błędu. Plik tłumaczeń zawiera tekst
+dla każdego kodu, więc odzwierciedla katalog błędów backendu. Nieznany kod daje ogólny komunikat,
+dzięki czemu użytkownik nigdy nie widzi surowego kodu. Kod pozwala też reagować na konkretną
+sytuację. Na przykład po błędzie \texttt{Reservations.Overlap} klient wraca do wyszukiwania z~tym
+samym terminem.
