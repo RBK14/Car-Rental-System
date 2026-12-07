@@ -1,0 +1,56 @@
+\chapter{Testowanie i wdrożenie systemu}
+\label{chap:testowanie}
+
+% Rozdział krótki: strategia testów, weryfikacja dostępności, CI, wdrożenie.
+
+% -----------------------------------------------------------------------------
+\section{Strategia testowania}
+\label{sec:strategia-testow}
+% - Podział: większość weryfikacji w szybkich testach jednostkowych,
+%   testy integracyjne tylko tam, gdzie potrzebna prawdziwa infrastruktura.
+% - Testy jednostkowe (xUnit): logika domeny i przypadki brzegowe (przejścia
+%   stanów rezerwacji, ceny, salda, RB-26/27, walidatory); testy architektury
+%   ArchUnitNET pilnujące granic modułów.
+% - Testy integracyjne (Testcontainers + PostgreSQL): to, czego nie da się
+%   zamockować: ograniczenie EXCLUDE i równoległe rezerwacje, kolumny
+%   generowane, CHECK, tłumaczenie błędów bazy, migracje, uwierzytelnianie
+%   cookie i autoryzacja ról, kontrakt HTTP/ProblemDetails.
+% - Frontend: testy komponentów i serwisów (Vitest).
+% - Krótkie podsumowanie liczby testów (jedno zdanie lub mała tabela).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Weryfikacja dostępności}
+\label{sec:testy-dostepnosci}
+% - Audyt Lighthouse (kategoria Accessibility) kluczowych ekranów pod kątem
+%   wytycznych WCAG, m.in. kontrastu, etykiet i semantyki.
+% - Ręczne przejście kluczowych ścieżek samą klawiaturą: rezerwacja
+%   z płatnością, wydanie i zwrot, logowanie.
+% - Mała tabela: ekran / ścieżka → wynik Lighthouse / wynik testu klawiatury.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Ciągła integracja}
+\label{sec:ci}
+% - GitHub Actions przy każdym PR i push do main, dwa zadania:
+%   backend: formatowanie (dotnet format), build, kontrola aktualności
+%   openapi.json, testy jednostkowe i integracyjne;
+%   web: aktualność klienta z Orvala, ESLint (z regułami dostępności),
+%   formatowanie, testy Vitest, build.
+% - Zmiana trafia do main tylko po zielonym CI.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Wdrożenie}
+\label{sec:wdrozenie}
+% - Opis bez diagramu: VPS w OVHcloud, kontenery uruchamiane przez Docker
+%   Compose (API, PostgreSQL), Caddy jako reverse proxy serwujący też
+%   zbudowany frontend pod jedną domeną, automatyczny certyfikat HTTPS.
+% - Konfiguracja przez zmienne środowiskowe/sekrety; migracje bazy
+%   przy starcie; nagłówki przekazywane przez proxy (forwarded headers).
+% - Kroki wdrożenia nowej wersji (build obrazów, aktualizacja, restart).
+
+\TODO{Treść sekcji.}

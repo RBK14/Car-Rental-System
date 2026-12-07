@@ -1,0 +1,311 @@
+% =============================================================================
+%  settings.tex — pakiety, wygląd dokumentu, makra i dane sprawozdania
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+%  DANE DOKUMENTU (do uzupełnienia)
+% -----------------------------------------------------------------------------
+\newcommand{\uczelnia}{Nazwa uczelni}
+\newcommand{\kierunek}{Nazwa kierunku}
+\newcommand{\przedmiot}{Nazwa przedmiotu}
+\newcommand{\tytul}{System obsługi wypożyczalni samochodów}
+% Autorzy na stronie tytułowej — kolejne osoby rozdzielone \\
+\newcommand{\autorzy}{%
+  Imię Nazwisko \\
+  Imię Nazwisko%
+}
+% Autorzy w metadanych PDF (bez \\)
+\newcommand{\autorzyPdf}{Imię Nazwisko, Imię Nazwisko}
+\newcommand{\prowadzacy}{dr inż.\ Imię Nazwisko}
+\newcommand{\data}{\today}
+
+% -----------------------------------------------------------------------------
+%  JĘZYK I CZCIONKI
+% -----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[varqu,scaled=0.95]{zi4}   % Inconsolata — czcionka kodu (z pogrubieniem)
+\usepackage[polish]{babel}
+\usepackage{indentfirst}              % wcięcie pierwszego akapitu (polska typografia)
+\usepackage{microtype}
+\usepackage[autostyle]{csquotes}
+
+% -----------------------------------------------------------------------------
+%  UKŁAD STRONY
+% -----------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage[titles]{tocloft}             % kropki od tytułu do numeru strony
+\renewcommand{\cftchapdotsep}{\cftdotsep} % także dla rozdziałów w spisie treści
+\renewcommand{\cftchapleader}{\normalfont\cftdotfill{\cftchapdotsep}}
+
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.6em}{}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\tytul}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% -----------------------------------------------------------------------------
+%  RYSUNKI, TABELE, KOLORY
+% -----------------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+
+\definecolor{kodTlo}{HTML}{F7F7F9}
+\definecolor{kodRamka}{HTML}{D0D0D8}
+\definecolor{kodSlowo}{HTML}{0033B3}
+\definecolor{kodTyp}{HTML}{008080}
+\definecolor{kodNapis}{HTML}{067D17}
+\definecolor{kodKomentarz}{HTML}{8C8C8C}
+\definecolor{kodNumer}{HTML}{9A9A9A}
+\definecolor{kodAtrybut}{HTML}{9E880D}
+
+% -----------------------------------------------------------------------------
+%  LISTINGI
+% -----------------------------------------------------------------------------
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Listing}
+\renewcommand{\lstlistlistingname}{Spis listingów}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize\setstretch{1},
+  keywordstyle=\color{kodSlowo}\bfseries,
+  keywordstyle=[2]\color{kodTyp},
+  keywordstyle=[3]\color{kodAtrybut},
+  stringstyle=\color{kodNapis},
+  commentstyle=\color{kodKomentarz},
+  numbers=left,
+  numberstyle=\tiny\color{kodNumer},
+  numbersep=8pt,
+  backgroundcolor=\color{kodTlo},
+  frame=single,
+  rulecolor=\color{kodRamka},
+  framesep=4pt,
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em,
+  tabsize=4,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{kodNumer}{$\hookrightarrow$}\space},
+  captionpos=t,
+  abovecaptionskip=0.5em,
+  belowskip=1em,
+  extendedchars=true,
+  inputencoding=utf8,
+  upquote=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {ą}{{\k{a}}}1 {ć}{{\'c}}1 {ę}{{\k{e}}}1 {ł}{{\l{}}}1 {ń}{{\'n}}1
+    {ó}{{\'o}}1 {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1
+    {Ą}{{\k{A}}}1 {Ć}{{\'C}}1 {Ę}{{\k{E}}}1 {Ł}{{\L{}}}1 {Ń}{{\'N}}1
+    {Ó}{{\'O}}1 {Ś}{{\'S}}1 {Ź}{{\'Z}}1 {Ż}{{\.Z}}1,
+}
+
+% --- C# / .NET ---------------------------------------------------------------
+\lstdefinelanguage{CSharp}{
+  sensitive=true,
+  morekeywords={
+    abstract,as,async,await,base,break,case,catch,checked,class,const,continue,
+    default,delegate,do,else,enum,event,explicit,extern,false,finally,fixed,for,
+    foreach,get,global,goto,if,implicit,in,init,interface,internal,is,lock,
+    namespace,new,null,operator,out,override,params,partial,private,protected,
+    public,readonly,record,ref,required,return,sealed,set,sizeof,stackalloc,
+    static,struct,switch,this,throw,true,try,typeof,unchecked,unsafe,using,
+    value,var,virtual,void,volatile,when,where,while,with,yield,nameof,and,or,not
+  },
+  morekeywords=[2]{
+    bool,byte,char,decimal,double,dynamic,float,int,long,object,sbyte,short,
+    string,uint,ulong,ushort,Task,ValueTask,IEnumerable,IQueryable,List,
+    Dictionary,DateTime,DateTimeOffset,DateOnly,Guid,CancellationToken,
+    IActionResult,ActionResult,IResult,Results,DbContext,DbSet
+  },
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+  morestring=[s]{@"}{"},
+  morestring=[s]{\$"}{"},
+}
+
+% --- TypeScript --------------------------------------------------------------
+\lstdefinelanguage{TypeScript}{
+  sensitive=true,
+  morekeywords={
+    abstract,as,async,await,break,case,catch,class,const,constructor,continue,
+    declare,default,delete,do,else,enum,export,extends,false,finally,for,from,
+    function,get,if,implements,import,in,instanceof,interface,keyof,let,new,
+    null,of,private,protected,public,readonly,return,set,static,super,switch,
+    this,throw,true,try,type,typeof,undefined,var,void,while,yield
+  },
+  morekeywords=[2]{
+    any,boolean,never,number,object,string,unknown,Observable,Promise,
+    Signal,WritableSignal,HttpClient,FormGroup,FormControl
+  },
+  alsoletter={@},
+  morekeywords=[3]{
+    @Component,@Injectable,@Input,@Output,@Directive,@Pipe,@NgModule,
+    @HostListener,@ViewChild
+  },
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+}
+
+% --- Szablony Angular (HTML) -------------------------------------------------
+\lstdefinelanguage{AngularHTML}{
+  sensitive=true,
+  alsoletter={@,*,-},
+  morekeywords={
+    html,head,body,div,span,p,a,ul,ol,li,table,thead,tbody,tr,th,td,form,
+    input,button,label,select,option,textarea,img,section,header,footer,nav,
+    main,h1,h2,h3,h4,ng-container,ng-template,ng-content,router-outlet
+  },
+  morekeywords=[2]{
+    @if,@else,@for,@empty,@switch,@case,@default,@defer,@let,
+    *ngIf,*ngFor,*ngSwitchCase,ngModel,routerLink,formControlName,formGroup
+  },
+  morekeywords=[3]{class,id,type,name,href,src,for,placeholder,track},
+  morecomment=[s]{<!--}{-->},
+  morestring=[b]",
+}
+
+% --- SQL ---------------------------------------------------------------------
+\lstdefinelanguage{SQLext}{
+  language=SQL,
+  sensitive=false,
+  morekeywords={
+    IF,EXISTS,RETURNING,ILIKE,LIMIT,OFFSET,SERIAL,UUID,BOOLEAN,TIMESTAMP,
+    TIMESTAMPTZ,TEXT,JSONB,REFERENCES,CASCADE,CONSTRAINT,INDEX,UNIQUE,
+    PRIMARY,FOREIGN,KEY,DEFAULT,JOIN,LEFT,RIGHT,INNER,OUTER,ON,GROUP,BY,
+    ORDER,HAVING,WITH,AS,CASE,WHEN,THEN,ELSE,END,BEGIN,COMMIT,ROLLBACK
+  },
+  morecomment=[l]{--},
+  morecomment=[s]{/*}{*/},
+}
+
+% --- Środowiska listingów ----------------------------------------------------
+% Użycie: \begin{csharp}[caption={Podpis}, label={lst:etykieta}] ... \end{csharp}
+\lstnewenvironment{csharp}[1][]{\lstset{language=CSharp,#1}}{}
+\lstnewenvironment{typescript}[1][]{\lstset{language=TypeScript,#1}}{}
+\lstnewenvironment{angularhtml}[1][]{\lstset{language=AngularHTML,#1}}{}
+\lstnewenvironment{sql}[1][]{\lstset{language=SQLext,#1}}{}
+\lstnewenvironment{konsola}[1][]{\lstset{language={},numbers=none,#1}}{}
+
+% -----------------------------------------------------------------------------
+%  BIBLIOGRAFIA
+% -----------------------------------------------------------------------------
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{bibliography.bib}
+
+% -----------------------------------------------------------------------------
+%  ODNOŚNIKI (hyperref + cleveref muszą być na końcu)
+% -----------------------------------------------------------------------------
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=kodSlowo,
+  urlcolor=kodSlowo,
+  pdftitle={\tytul},
+  pdfauthor={\autorzyPdf},
+  pdfsubject={Sprawozdanie z projektu},
+  pdflang={pl-PL},
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{chapter}{rozdział}{rozdziały}
+\Crefname{chapter}{Rozdział}{Rozdziały}
+\crefname{section}{podrozdział}{podrozdziały}
+\Crefname{section}{Podrozdział}{Podrozdziały}
+\crefname{subsection}{podrozdział}{podrozdziały}
+\Crefname{subsection}{Podrozdział}{Podrozdziały}
+\crefname{figure}{rysunek}{rysunki}
+\Crefname{figure}{Rysunek}{Rysunki}
+\crefname{table}{tabela}{tabele}
+\Crefname{table}{Tabela}{Tabele}
+\crefname{lstlisting}{listing}{listingi}
+\Crefname{lstlisting}{Listing}{Listingi}
+\crefname{equation}{wzór}{wzory}
+\Crefname{equation}{Wzór}{Wzory}
+\newcommand{\crefpairconjunction}{ i~}
+\newcommand{\crefmiddleconjunction}{, }
+\newcommand{\creflastconjunction}{ i~}
+
+% -----------------------------------------------------------------------------
+%  MAKRA TREŚCI
+% -----------------------------------------------------------------------------
+
+% Rysunek na 100% szerokości tekstu
+% \rysunek[opcje includegraphics]{plik}{podpis}{etykieta}  ->  \label{fig:etykieta}
+\newcommand{\rysunek}[4][]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,#1]{#2}
+    \caption{#3}
+    \label{fig:#4}
+  \end{figure}%
+}
+
+% Rysunek o zadanej szerokości (ułamek szerokości tekstu, np. 0.6)
+% \rysunekw{0.6}{plik}{podpis}{etykieta}
+\newcommand{\rysunekw}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption{#3}
+    \label{fig:#4}
+  \end{figure}%
+}
+
+% Tabela na 100% szerokości (tabularx + booktabs; \toprule i \bottomrule dodawane
+% automatycznie, \midrule wstawiamy sami). Kolumny L/C/R = X z wyrównaniem.
+%   \begin{tabela}{lL}{Podpis}{etykieta}     ->  \label{tab:etykieta}
+%     \textbf{A} & \textbf{B} \\ \midrule
+%     1 & 2 \\
+%   \end{tabela}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newenvironment{tabela}[3]{%
+  \table[H]\centering
+  \caption{#2}\label{tab:#3}%
+  \tabularx{\linewidth}{#1}\toprule
+}{%
+  \bottomrule\endtabularx
+  \endtable
+}
+
+% Kod w tekście
+\newcommand{\kod}[1]{\texttt{#1}}            % fragment kodu, np. \kod{await}
+\newcommand{\klasa}[1]{\texttt{#1}}          % nazwa typu, np. \klasa{RentalService}
+\DeclareUrlCommand\sciezka{\urlstyle{tt}}    % ścieżka/plik z łamaniem, np. \sciezka{backend/src/...}
+
+% Notatka do uzupełnienia
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}

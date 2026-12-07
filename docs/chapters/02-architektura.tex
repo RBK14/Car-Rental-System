@@ -1,0 +1,112 @@
+\chapter{Projekt architektury systemu}
+\label{chap:architektura}
+
+% Rozdział treściwy: tylko kluczowe decyzje, szczegóły zostają w Notion.
+% Pełny stos technologiczny: dodatek \cref{app:stos}.
+% Wdrożenie (VPS, Docker Compose, Caddy): rozdział \cref{chap:testowanie}.
+
+% -----------------------------------------------------------------------------
+\section{Architektura systemu}
+\label{sec:architektura}
+% - Trzy warstwy: Angular SPA → ASP.NET Core API → PostgreSQL; Caddy pod
+%   jedną domeną; diagram architektury.
+% - Modularny monolit: moduły Reservations, Fleet, Catalog, Identity; bez
+%   mikroserwisów, bo przy tej skali nic by nie dały.
+% - Rozbudowany model domeny tylko w Reservations (encja Reservation,
+%   PricePolicy); pozostałe moduły to prosty CRUD.
+% - Moduły komunikują się tylko przez porty (ICarAvailability, ICarUsage,
+%   IRentalStatus itd.); granice pilnują testy ArchUnitNET; diagram
+%   komponentów.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Model danych}
+\label{sec:model-danych}
+% - Diagram ERD po normalizacji.
+% - Konwencje: klucze bigint identity, czas timestamptz w UTC, kwoty
+%   numeric(10,2), statusy jako text z CHECK.
+% - Definicje kluczowych encji w tabelach: reservations, cars,
+%   reservation_history; pozostałe encje jednym zdaniem.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Normalizacja}
+\label{sec:normalizacja}
+% - Krótko o metodzie: start od danych nienormalizowanych (karta samochodu,
+%   konto użytkownika, karta rezerwacji), zależności funkcyjne wyprowadzane
+%   z reguł biznesowych, kolejno 1NF → 2NF → 3NF.
+% - Tabela decyzji do 3NF:
+%   1NF: wyposażenie z text[] → equipment + car_equipment;
+%        historia z jsonb → jawne kolumny z FK i CHECK;
+%   2NF: usunięty płacący z payments (płaci właściciel rezerwacji);
+%        historia: jeden wiersz = jedna operacja;
+%   3NF: categories (stawka dobowa), makes/models, dane klienta i auta
+%        przez klucze obce, days/total_price jako kolumny generowane.
+% - Dwa kontrolowane wyjątki w reservations: gwarancja kategorii i skrzyni
+%   (RB-28, złożony klucz obcy) oraz kolumny generowane.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Integralność i współbieżność}
+\label{sec:integralnosc}
+% - EXCLUDE USING gist (car_id, period) dla statusów aktywnych blokuje
+%   nakładające się rezerwacje na poziomie bazy.
+% - Złożony klucz obcy (car_id, category_id, transmission) pilnuje
+%   gwarancji; UNIQUE na kluczach naturalnych.
+% - Współbieżność optymistyczna przez xmin; błędy bazy tłumaczone na błędy
+%   biznesowe (23P01 → Reservations.Overlap).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Cykl życia rezerwacji}
+\label{sec:cykl-zycia}
+% - Diagram stanów rezerwacji z przejściami (Oczekuje na płatność →
+%   Potwierdzona → Samochód wydany → Zakończona; Anulowana, Nieodebrana,
+%   Opóźniony zwrot).
+% - Status auta: zapisywane tylko Dostępny, Niedostępny (z powodem),
+%   Wycofany; Zarezerwowany, Wynajęty i Opóźniony zwrot wynikają
+%   z rezerwacji.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Kluczowe procesy}
+\label{sec:procesy}
+% - Dwa diagramy sekwencji: rezerwacja oraz wydanie i zwrot (jeden diagram).
+% - Bez pełnych scenariuszy (oba scenariusze biznesowe są w
+%   \cref{sec:przypadki-uzycia}); pod każdym diagramem 3–4 zdania o
+%   decyzjach technicznych:
+%   rezerwacja: dostępność sprawdzana w transakcji, ostatecznie pilnuje jej
+%     EXCLUDE w bazie (konflikt → Reservations.Overlap); stawka zapisywana
+%     w rezerwacji;
+%   wydanie i zwrot: blokada wydania przy wynajmie blokującym (RB-26),
+%     protokół z przebiegiem i poziomem paliwa/baterii, przebieg auta
+%     aktualizowany przez ICarUsage, flaga requiresService.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Bezpieczeństwo}
+\label{sec:bezpieczenstwo}
+% - ASP.NET Core Identity z sesją w cookie (HttpOnly, Secure,
+%   SameSite=Strict); polityka haseł, blokada konta po 5 próbach.
+% - Role Customer, Staff, Admin; polityka Staff obejmuje Admina; własność
+%   danych sprawdzana w zapytaniu po stronie serwera.
+% - CSRF: ochrona przez SameSite przy jednej domenie i braku CORS
+%   (świadomie przyjęte ryzyko).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{API i obsługa błędów}
+\label{sec:api}
+% - REST z OpenAPI; klient Angulara generowany przez Orval; wspólny kontrakt
+%   list PagedResult.
+% - Błędy biznesowe jako ErrorOr, odpowiedzi ProblemDetails z polem code;
+%   frontend tłumaczy komunikaty na podstawie kodów.
+
+\TODO{Treść sekcji.}

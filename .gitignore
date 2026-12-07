@@ -1,0 +1,22 @@
+backend/
+web/
+.vscode/
+.idea/
+.vs/
+
+# Artefakty LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lol
+*.lot
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+docs/main.pdf

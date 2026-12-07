@@ -1,0 +1,121 @@
+\chapter{Analiza wymagań projektu}
+\label{chap:wymagania}
+
+% Rozdział treściwy: tylko kluczowe decyzje, szczegóły zostają w Notion.
+
+% -----------------------------------------------------------------------------
+\section{Opis problemu i klienta}
+\label{sec:opis-problemu}
+% - Kim jest klient: mała wypożyczalnia, obecny sposób obsługi rezerwacji
+%   (strona „Kim jest klient”).
+% - Główne problemy: podwójne rezerwacje, nieaktualna informacja
+%   o dostępności, rozproszone dane operacyjne.
+% - Cel systemu: spójny i niezawodny proces wynajmu, a nie jak najwięcej
+%   funkcji.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Analiza systemu}
+\label{sec:analiza-systemu}
+% - Metoda: analiza celów, problemów i CSF uzupełniona analizą SWOT;
+%   jedno zdanie uzasadnienia (system procesowy i transakcyjny).
+% - Tabela cel → problem → CSF (4–5 wierszy).
+% - SWOT jako tabela 2×2 (3–4 punkty w polu).
+% - Granice systemu: co jest poza nim (operator płatności, księgowość,
+%   telematyka).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Zakres systemu}
+\label{sec:zakres}
+% - Zakres MVP według ról w krótkich listach: część publiczna i klient,
+%   pracownik, administrator.
+% - Decyzja: płatność symulowana; „Zapłać” od razu potwierdza rezerwację,
+%   nieopłacona rezerwacja nie wygasa, anulowanie przed wydaniem zwalnia
+%   termin.
+% - Poza zakresem: jedno zdanie z listą (prawdziwe płatności, faktury,
+%   aplikacja mobilna itd.).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Aktorzy i przypadki użycia}
+\label{sec:przypadki-uzycia}
+% - Cztery role: Gość, Klient, Pracownik, Administrator; Administrator ma
+%   też uprawnienia pracownika (RB-18).
+% - Trzy diagramy przypadków użycia, po jednym na aktora; pod każdym 1–2
+%   zdania o odpowiedzialności aktora, bez wyliczania przypadków.
+%   W tekście używać numerów UC z diagramów.
+% - Pełny opis dwóch głównych przypadków użycia: aktor, warunki początkowe,
+%   scenariusz główny, scenariusze alternatywne, warunki końcowe.
+%   1) Utworzenie rezerwacji z płatnością (Klient); alternatywne: auto
+%      zajęte w międzyczasie, anulowanie przed wydaniem.
+%   2) Wydanie i zwrot samochodu (Pracownik); alternatywne: auto wciąż
+%      wynajęte przez poprzedniego klienta (zamiana auta, RB-26, RB-27),
+%      klient nie odebrał auta (RB-16), auto wymaga serwisu po zwrocie.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Wymagania funkcjonalne i niefunkcjonalne}
+\label{sec:wymagania}
+% - Tabela WF: ID, opis, aktor; każde wymaganie w jednym zdaniu.
+% - Tabela WN, tylko najważniejsze: HTTPS, hashowanie haseł i blokada konta,
+%   autoryzacja po stronie serwera, obsługiwane przeglądarki, RODO.
+% - Dostępność UI jako jeden wiersz WN: zgodność z WCAG 2.1 AA (kontrast
+%   tekstu min. 4,5:1, pełna obsługa klawiaturą, treść czytelna i obsługiwalna
+%   bez arkuszy stylów); realizacja w \cref{sec:dostepnosc}, weryfikacja
+%   w \cref{chap:testowanie}.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Kluczowe reguły biznesowe}
+\label{sec:reguly-biznesowe}
+% Tylko reguły kształtujące system, pogrupowane w tabeli:
+% - Dostępność: brak nakładających się rezerwacji jednego auta; gwarantowana
+%   kategoria i skrzynia biegów, nie konkretny egzemplarz („lub podobny”,
+%   RB-28).
+% - Cena: stawka dobowa zapisana w chwili rezerwacji (RB-07).
+% - Cykl życia rezerwacji: statusy i przejścia; „Nieodebrana” najwcześniej
+%   godzinę po planowanym rozpoczęciu (RB-16).
+% - Opóźniony zwrot: blokada wydania auta następnemu klientowi i zamiana auta
+%   w tej samej kategorii (RB-26, RB-27); wydłużenie terminu tylko w stanie
+%   „Opóźniony zwrot”, z ręczną karą, powrót do „Samochód wydany”
+%   (RB-17, RB-31).
+% - Rozliczenie: saldo = cena + kara − suma płatności; zakończenie wynajmu
+%   możliwe przy niezerowym saldzie (RB-29, RB-30).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Wykonalność techniczna i koszt}
+\label{sec:wykonalnosc}
+% - Stos w jednym akapicie (Angular, ASP.NET Core, PostgreSQL, VPS); ocena:
+%   wysoka wykonalność; pełny stos w dodatku \cref{app:stos}.
+% - Najważniejsze wyzwanie: współbieżne rezerwacje; rozwiązanie: transakcje
+%   i ograniczenie w bazie danych.
+% - Tabela ryzyk RT-01…RT-05: ryzyko i sposób ograniczenia.
+% - Koszt: 180–240 h × 60 PLN = 10 800–14 400 PLN; hosting VPS w OVHcloud
+%   261,37 PLN brutto w pierwszym roku, 313,40 PLN w kolejnych; budżet
+%   referencyjny 12 861,37 PLN.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+%  Przykłady użycia makr (z settings.tex):
+%
+%  \rysunek{diagram-przypadkow-uzycia}{Diagram przypadków użycia}{use-case}
+%  Odwołanie: \cref{fig:use-case}
+%
+%  \begin{tabela}{lL}{Wymagania funkcjonalne}{wymagania-funkcjonalne}
+%    \textbf{ID} & \textbf{Opis} \\ \midrule
+%    WF-01 & Klient może zarezerwować samochód. \\
+%    WF-02 & Pracownik może zarejestrować zwrot pojazdu. \\
+%  \end{tabela}
+%  Odwołanie: \cref{tab:wymagania-funkcjonalne}
+%
+%  Cytowanie literatury: \cite{aspnetcore-docs}
+% -----------------------------------------------------------------------------

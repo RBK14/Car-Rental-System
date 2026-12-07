@@ -1,0 +1,118 @@
+\chapter{Implementacja systemu}
+\label{chap:implementacja}
+
+% Rozdział pokazuje, jak projekt z \cref{chap:architektura} przełożono na kod;
+% opisuje głównie to, czego nie widać z perspektywy projektu. Bez powtarzania
+% uzasadnień decyzji, tylko odwołania \cref. Testy, CI i wdrożenie:
+% \cref{chap:testowanie}. Zrzuty ekranów: dodatek \cref{app:ekrany}.
+% Listingi krótkie (10–25 linii), każdy z 2–3 zdaniami komentarza.
+
+% -----------------------------------------------------------------------------
+\section{Organizacja kodu}
+\label{sec:organizacja-kodu}
+% - Repozytorium: backend/, web/, docs/.
+% - Moduły z \cref{sec:architektura} jako foldery Modules/{Reservations,
+%   Fleet, Catalog, Identity}; porty jako interfejsy w katalogu modułu.
+% - Podział modułu według funkcji (pionowe wycinki): Booking, Handover,
+%   Replacement, Payments, Management, Dashboard; nie według warstw.
+% - SharedKernel (czas, stronicowanie, walidacja, wspólne typy domenowe)
+%   vs Infrastructure (persystencja, obsługa błędów, bezpieczeństwo,
+%   OpenAPI).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Odwzorowanie modelu danych}
+\label{sec:odwzorowanie-modelu}
+% - Schemat z \cref{sec:model-danych} odwzorowany w encjach i konfiguracji
+%   Fluent API EF Core; baza tworzona migracjami (bez etykiety
+%   „code-first”).
+% - Elementy niewyrażalne w EF dopisane w migracjach jako SQL: EXCLUDE,
+%   kolumny generowane, CHECK; listing SQL dla reservations.
+% - Kolumny generowane w EF tylko do odczytu; xmin jako token
+%   współbieżności.
+% - DatabaseErrorMap: tłumaczenie kodów PostgreSQL (np. 23P01) na błędy
+%   biznesowe.
+% - Dane demonstracyjne (seeding) w środowisku deweloperskim.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Implementacja cyklu życia rezerwacji}
+\label{sec:impl-cykl-zycia}
+% - Automat stanów z \cref{sec:cykl-zycia} w encji Reservation: prywatne
+%   settery, metody przejść zwracające ErrorOr zamiast wyjątków.
+% - Każde przejście zapisuje zdarzenie w historii rezerwacji.
+% - PricePolicy, protokół wydania/zwrotu, salda (ReservationBalances).
+% - Listing: metoda wydania lub zwrotu z regułą RB-26.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Przebieg obsługi żądania}
+\label{sec:obsluga-zadania}
+% - Jeden wycinek end-to-end na przykładzie CreateReservation: endpoint →
+%   walidator FluentValidation → handler → transakcja → wywołanie portu
+%   (ICarAvailability) → wynik lub ProblemDetails z kodem błędu.
+% - Kontrakt openapi.json generowany przy buildzie.
+% - Listing: handler CreateReservation (skrócony).
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Aplikacja kliencka}
+\label{sec:aplikacja-kliencka}
+% - Struktura core / features / shared; w features podział data-access,
+%   pages, ui.
+% - Klient API generowany przez Orval z openapi.json; stan na sygnałach.
+% - Guardy tras według ról; tłumaczenie kodów błędów z ProblemDetails na
+%   komunikaty; i18n (pl).
+% - Własny zestaw komponentów UI w shared/ui.
+% - Odwołanie do zrzutów ekranów w dodatku \cref{app:ekrany}.
+% - Listing: guard albo strona korzystająca z wygenerowanego klienta.
+
+\TODO{Treść sekcji.}
+
+% -----------------------------------------------------------------------------
+\section{Dostępność interfejsu}
+\label{sec:dostepnosc}
+% - Realizacja wymagania WCAG 2.1 AA z \cref{sec:wymagania}; zasady zapisane
+%   w wytycznych frontendu i pilnowane regułami dostępności w ESLint.
+% - Kontrast: kolory wyłącznie z tokenów design systemu dobranych pod
+%   kontrast min. 4,5:1 (tekst) i 3:1 (elementy interfejsu).
+% - Klawiatura: pełna obsługa bez myszy, widoczny :focus-visible, link
+%   „przejdź do treści”, dialogi z pułapką fokusu i powrotem fokusu.
+% - Formularze: każda kontrolka z etykietą, błędy powiązane z polem
+%   (aria-describedby, aria-invalid).
+% - Semantyka: natywne elementy HTML, role i atrybuty aria tam, gdzie
+%   natywne nie wystarczą, teksty sr-only dla czytników ekranu.
+% - Bez stylów: logiczna kolejność treści w DOM, więc strona po wyłączeniu
+%   CSS pozostaje czytelna i obsługiwalna.
+% - Ograniczenie animacji przy prefers-reduced-motion.
+% - Listing (opcjonalnie): pole formularza z powiązanym komunikatem błędu.
+
+\TODO{Treść sekcji.}
+
+
+% -----------------------------------------------------------------------------
+%  Przykłady listingów (kod wklejany bezpośrednio). Dostępne środowiska:
+%  csharp, typescript, angularhtml, sql, konsola
+%
+%  \begin{csharp}[caption={Encja samochodu}, label={lst:car-entity}]
+%  public sealed class Car
+%  {
+%      public Guid Id { get; init; }
+%      public required string Model { get; set; }
+%  }
+%  \end{csharp}
+%  Odwołanie: \cref{lst:car-entity}
+%
+%  \begin{typescript}[caption={Serwis Angular}, label={lst:cars-service}]
+%  @Injectable({ providedIn: 'root' })
+%  export class CarsService {
+%    private readonly http = inject(HttpClient);
+%  }
+%  \end{typescript}
+%
+%  Kod w tekście: \kod{async}, \klasa{RentalService}, \sciezka{backend/src/CarRental.Api}
+% -----------------------------------------------------------------------------
