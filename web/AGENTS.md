@@ -1,8 +1,8 @@
 # AGENTS.md – frontend (Angular)
 
 Stałe zasady pracy nad aplikacją `web/` dla ludzi i asystentów AI. Plik opisuje zasady, a nie stan projektu: nie wymaga
-zmian przy dodawaniu funkcji. Bieżący zakres prac i kolejność są w [`.plan/`](.plan/README.md), a zasady repozytorium
-(Git, CI, uruchamianie backendu) w [`../README.md`](../README.md).
+zmian przy dodawaniu funkcji. Bieżący zakres prac i kolejność są w [`.plan/`](.plan/README.md), opis repozytorium i CI
+w [`../README.md`](../README.md), a uruchamianie backendu w [`../backend/README.md`](../backend/README.md).
 
 Gdy zasada odwołuje się do mechanizmu, którego jeszcze nie ma w kodzie, zbuduj go zgodnie z zasadą, zamiast ją obchodzić.
 
