@@ -31,6 +31,7 @@ const POINTER_GAP = 12;
   template: `
     @let item = car();
     <app-car-card
+      [headingLevel]="2"
       [name]="item.name"
       [category]="item.category"
       [specs]="item | carSpecs"

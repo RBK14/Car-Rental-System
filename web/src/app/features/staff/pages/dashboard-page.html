@@ -21,6 +21,7 @@
     <ul class="metrics" role="list">
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.dashboard.metrics.pickups' | transloco"
           [value]="data.pickups.count"
           icon="key"
@@ -28,6 +29,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.dashboard.metrics.returns' | transloco"
           [value]="data.returns.count"
           icon="rotate-ccw"
@@ -35,6 +37,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.dashboard.metrics.active' | transloco"
           [value]="data.activeRentals.count"
           icon="car"
@@ -42,6 +45,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.dashboard.metrics.available' | transloco"
           [value]="data.fleet.available + ' / ' + data.fleet.total"
           icon="layers"

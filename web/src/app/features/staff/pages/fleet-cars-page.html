@@ -13,6 +13,7 @@
     <ul class="metrics" role="list">
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.cars.summary.total' | transloco"
           [value]="tiles.total"
           icon="car"
@@ -20,6 +21,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.cars.summary.available' | transloco"
           [value]="tiles.available"
           icon="check-circle"
@@ -27,6 +29,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.cars.summary.inRental' | transloco"
           [value]="tiles.rented + tiles.lateReturn"
           icon="key"
@@ -36,6 +39,7 @@
       </li>
       <li>
         <app-metric-card
+          [headingLevel]="2"
           [label]="'staff.cars.summary.unavailable' | transloco"
           [value]="tiles.unavailable"
           icon="wrench"

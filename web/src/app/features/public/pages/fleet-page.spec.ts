@@ -16,8 +16,7 @@ describe('FleetPage', () => {
   it('has the details of every car in its panel', async () => {
     await openApp('/samochody');
 
-    await screen.findAllByRole('link', { name: /Szczegóły samochodu/ });
-    const cards = screen.getAllByRole('heading', { level: 3 });
+    const cards = await screen.findAllByRole('link', { name: /Szczegóły samochodu/ });
     expect(screen.getAllByText('Napęd', { selector: 'dt' }).length).toBe(cards.length);
   });
 

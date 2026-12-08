@@ -32,6 +32,7 @@
         @for (reservation of page(); track reservation.id) {
           <li>
             <app-reservation-card
+              [headingLevel]="2"
               [number]="reservation.number"
               [carName]="carName(reservation)"
               [period]="period(reservation)"
