@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace CarRental.Api.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// Fills the Development database: roles, the first administrator, categories and the sample fleet; with
+/// Fills the database: roles, the first administrator, categories and the sample fleet; with
 /// <see cref="SeedOptions.DemoData"/> also car photos, demo accounts and reservations. Whatever already exists is
 /// left alone, so the seeder can run on every startup.
 /// </summary>
@@ -25,7 +25,8 @@ internal sealed partial class DatabaseSeeder(
     ILogger<DatabaseSeeder> logger)
 {
     /// <summary>
-    /// Seeds the database in its own scope. Intended for startup in the Development environment, after migrations.
+    /// Seeds the database in its own scope, after migrations: on startup in Development, from the <c>migrate</c>
+    /// command elsewhere.
     /// </summary>
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
@@ -173,6 +174,6 @@ internal sealed partial class DatabaseSeeder(
     [LoggerMessage(
         Level = LogLevel.Warning,
         Message = "Seed:AdminPassword is not set, so no administrator account was created. "
-            + "Set Parameters:admin-password in the AppHost user secrets.")]
+            + "Set Parameters:admin-password in the AppHost user secrets (Seed__AdminPassword in a deployment).")]
     private static partial void LogAdministratorSkipped(ILogger logger);
 }
