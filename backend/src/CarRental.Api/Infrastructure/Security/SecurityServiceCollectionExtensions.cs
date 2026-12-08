@@ -38,6 +38,11 @@ internal static class SecurityServiceCollectionExtensions
     public const int MinPasswordLength = 8;
 
     /// <summary>
+    /// Configuration key of the extra proxy networks (CIDR) trusted to send forwarded headers.
+    /// </summary>
+    public const string KnownNetworksKey = "ForwardedHeaders:KnownNetworks";
+
+    /// <summary>
     /// ASP.NET Core Identity with cookie sign-in and the role policies.
     /// Requires <c>app.UseAuthentication()</c> and <c>app.UseAuthorization()</c> in the pipeline.
     /// </summary>
@@ -84,13 +89,22 @@ internal static class SecurityServiceCollectionExtensions
     /// first in the pipeline.
     /// </summary>
     /// <remarks>
-    /// The headers are trusted only from loopback (the defaults of <see cref="ForwardedHeadersOptions"/>), because
-    /// Kestrel listens on localhost behind Caddy; anyone else could forge them.
+    /// The headers are trusted from loopback (the defaults of <see cref="ForwardedHeadersOptions"/>) and from the
+    /// networks in <see cref="KnownNetworksKey"/> (CIDR, e.g. the Docker network of a containerized Caddy); anyone else
+    /// could forge them.
     /// </remarks>
     public static IServiceCollection AddForwardedHeadersFromProxy(this IServiceCollection services)
     {
-        services.Configure<ForwardedHeadersOptions>(options =>
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+        services.AddOptions<ForwardedHeadersOptions>()
+            .Configure<IConfiguration>((options, configuration) =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+                foreach (var network in configuration.GetSection(KnownNetworksKey).Get<string[]>() ?? [])
+                {
+                    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+                }
+            });
 
         return services;
     }

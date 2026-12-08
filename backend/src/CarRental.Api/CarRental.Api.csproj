@@ -26,12 +26,26 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
 
-  <!-- Demo car photos: copied next to the app for the Development seeder, never published and never served as static files. -->
+  <!--
+    Container image built by the .NET SDK, no Dockerfile (base image mcr.microsoft.com/dotnet/aspnet, non-root user
+    app, port 8080). Build and push from backend/, after docker login ghcr.io:
+      dotnet publish src/CarRental.Api -c Release -t:PublishContainer -p:ContainerImageTags=v1.0.0
+  -->
+  <PropertyGroup>
+    <ContainerRegistry>ghcr.io</ContainerRegistry>
+    <ContainerRepository>rbk14/car-rental-api</ContainerRepository>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ContainerLabel Include="org.opencontainers.image.source" Value="https://github.com/RBK14/Car-Rental-System" />
+  </ItemGroup>
+
+  <!-- Demo car photos: copied next to the app (and published) for the seeder, never served as static files. -->
   <ItemGroup>
     <Content Include="Infrastructure\Persistence\Seeding\Photos\*.jpg"
              Link="Seeding\Photos\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="Never" />
+             CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

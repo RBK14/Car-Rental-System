@@ -89,11 +89,19 @@ Settings of `CarRental.Api` (`appsettings.json`, `appsettings.Development.json`,
 | `CarPhotos:StoragePath` | `media` (relative to the API project, ignored by Git) | Directory where car photos are stored and served from under `/media`. In production, point it to a mounted volume. |
 | `CarPhotos:MaxSizeBytes` | `5242880` (5 MB) | Largest accepted photo file. |
 | `BusinessCalendar:TimeZone` | `Europe/Warsaw` | IANA time zone used for business dates. |
+| `ForwardedHeaders:KnownNetworks` | empty (loopback only) | Extra proxy networks (CIDR) whose `X-Forwarded-For`/`X-Forwarded-Proto` are trusted, e.g. the Docker network of a containerized Caddy. |
 
 ## Database and migrations
 
 In Development the API applies pending migrations and runs the seeder on every start. Data that already exists is
 skipped, so restarts are safe.
+
+Elsewhere nothing happens on startup; the `migrate` command applies the migrations, runs the seeder (with the same
+`Seed` settings) and exits:
+
+```bash
+dotnet CarRental.Api.dll migrate
+```
 
 Adding a migration (from `backend/`):
 
@@ -103,10 +111,10 @@ dotnet ef migrations add <Name> --project src/CarRental.Api --output-dir Infrast
 
 ## Seed and demo data
 
-**Base data** (always seeded in Development): roles, the administrator account, categories, makes, models, equipment
+**Base data** (always seeded): roles, the administrator account, categories, makes, models, equipment
 and 24 cars.
 
-**Demo data** (`Seed:DemoData = true`, Development only) adds:
+**Demo data** (`Seed:DemoData = true`, the default in Development) adds:
 
 - car photos (one per car, from `Infrastructure/Persistence/Seeding/Photos`),
 - car statuses: two cars in service and one retired from the fleet, with status history,
@@ -155,6 +163,21 @@ does not refresh it. To recreate it:
 2. Optionally delete the photo directory `src/CarRental.Api/media` (default `CarPhotos:StoragePath`); photos are
    written again after the reset.
 3. Start the AppHost; the database is filled from scratch.
+
+## Container image
+
+The API is packaged by the .NET SDK (`-t:PublishContainer`), without a Dockerfile: base image
+`mcr.microsoft.com/dotnet/aspnet:10.0`, non-root user `app`, port `8080`. The image goes to
+`ghcr.io/rbk14/car-rental-api` (settings in `CarRental.Api.csproj`). Build and push from `backend/`:
+
+```bash
+docker login ghcr.io -u RBK14          # token with write:packages
+dotnet publish src/CarRental.Api -c Release -t:PublishContainer -p:ContainerImageTags=v1.0.0
+```
+
+Add `-p:ContainerRegistry=` to load the image into the local Docker instead of pushing it. The image contains only
+the API; the frontend is built separately (`npm run build` in `web/`) and served by the reverse proxy, which forwards
+`/api` and `/media` to the API.
 
 ## API documentation
 

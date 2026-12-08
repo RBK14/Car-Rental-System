@@ -211,10 +211,10 @@
       "contact": "Kontakt",
       "terms": "Regulamin",
       "register": "Rejestracja",
-      "street": "ul. Żmigrodzka 75A",
-      "city": "51-130 Wrocław",
-      "email": "rent@micar.pl",
-      "copyright": "© 2026 AUTO. Wypożyczalnia samochodów",
+      "street": "ul. Przykładowa 1",
+      "city": "50-001 Wrocław",
+      "email": "kontakt@example.com",
+      "copyright": "© 2026 Maciej Rybka, Mateusz Kunicki, Wiktor Wilczewski",
       "termsFull": "Regulamin wypożyczalni"
     },
     "auth": {
@@ -341,7 +341,7 @@
       "noEquipment": "Ten samochód nie ma dodatkowego wyposażenia.",
       "conditions": {
         "title": "Warunki wynajmu",
-        "place": "Odbiór i zwrot w jednym punkcie: Wrocław, ul. Żmigrodzka 75A.",
+        "place": "Odbiór i zwrot w jednym punkcie: Wrocław, ul. Przykładowa 1.",
         "days": "Płacisz za każdą rozpoczętą dobę liczoną od godziny odbioru.",
         "similar": "Gwarantujemy kategorię i skrzynię biegów; samochód może zostać zamieniony na podobny."
       },
@@ -399,7 +399,7 @@
       "returnDate": "Data zwrotu",
       "returnTime": "Godzina zwrotu",
       "place": "Miejsce odbioru i zwrotu",
-      "address": "Wrocław, ul. Żmigrodzka 75A",
+      "address": "Wrocław, ul. Przykładowa 1",
       "submit": "Szukaj",
       "update": "Zmień termin"
     }
@@ -425,7 +425,7 @@
       "termsLink": "regulamin wypożyczalni",
       "termsRequired": "Zaakceptuj regulamin, żeby zarezerwować samochód.",
       "orSimilar": "{{ name }} lub podobny",
-      "address": "Wrocław, ul. Żmigrodzka 75A",
+      "address": "Wrocław, ul. Przykładowa 1",
       "rate": "Stawka za dobę",
       "days": "Liczba dób",
       "total": "Do zapłaty",
@@ -506,7 +506,7 @@
         "cancelled": "Nie masz anulowanych rezerwacji",
         "description": "Wybierz termin i samochód, a rezerwacja pojawi się tutaj."
       },
-      "place": "Wrocław, ul. Żmigrodzka 75A",
+      "place": "Wrocław, ul. Przykładowa 1",
       "carPending": "Samochód z rezerwacji",
       "days": "doby: {{ count }}",
       "due": "do zapłaty {{ amount }}",
@@ -1088,7 +1088,7 @@
     "pickup": "Odbiór",
     "time": "Godzina",
     "place": "Odbiór i zwrot (jedna lokalizacja)",
-    "address": "Wrocław, ul. Żmigrodzka 75A",
+    "address": "Wrocław, ul. Przykładowa 1",
     "search": "Szukaj samochodów",
     "stepperLabel": "Postęp rezerwacji",
     "steps": {

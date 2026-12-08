@@ -44,14 +44,26 @@ public sealed class ForwardedHeadersTests(CarRentalApiFactory factory) : IDispos
         Assert.Equal("198.51.100.20", info.RemoteIp);
     }
 
+    [Fact]
+    public async Task ForwardedHeadersFromConfiguredProxyNetwork_RestoreSchemeAndClientAddress()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("ForwardedHeaders:KnownNetworks:0", "172.30.0.0/24"));
+
+        var info = await GetRequestInfoAsync(remoteIp: IPAddress.Parse("172.30.0.2"), factory);
+
+        Assert.Equal("https", info.Scheme);
+        Assert.Equal("203.0.113.7", info.RemoteIp);
+    }
+
     public void Dispose()
     {
         _factory.Dispose();
     }
 
-    private async Task<RequestInfo> GetRequestInfoAsync(IPAddress remoteIp)
+    private async Task<RequestInfo> GetRequestInfoAsync(IPAddress remoteIp, WebApplicationFactory<Program>? factory = null)
     {
-        using var client = _factory.CreateClient();
+        using var client = (factory ?? _factory).CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(RequestInfoPath, UriKind.Relative));
         request.Headers.Add(RemoteIpHeader, remoteIp.ToString());
         request.Headers.Add("X-Forwarded-Proto", "https");
