@@ -179,6 +179,11 @@
   },
   "layout": {
     "skipLink": "Przejdź do treści",
+    "cookieNotice": {
+      "title": "Pliki cookie",
+      "text": "Używamy wyłącznie niezbędnego pliku cookie, który utrzymuje Twoją sesję po zalogowaniu. Nie stosujemy plików cookie analitycznych ani reklamowych.",
+      "acknowledge": "Rozumiem"
+    },
     "backHome": "Wróć na stronę główną",
     "placeholder": {
       "description": "Ten ekran powstaje w ramach zadania {{ task }}."
