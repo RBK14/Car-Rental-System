@@ -75,25 +75,25 @@ export class SummaryRow {
     </div>
     <dl class="summary__term">
       <div class="summary__term-row">
-        <app-icon name="calendar" [size]="18" />
-        <div>
-          <dt>{{ 'ui.bookingSummary.pickup' | transloco }}</dt>
-          <dd>{{ pickup() }}</dd>
-        </div>
+        <dt>
+          <app-icon class="summary__term-icon" name="calendar" [size]="18" />
+          {{ 'ui.bookingSummary.pickup' | transloco }}
+        </dt>
+        <dd>{{ pickup() }}</dd>
       </div>
       <div class="summary__term-row">
-        <app-icon name="calendar" [size]="18" />
-        <div>
-          <dt>{{ 'ui.bookingSummary.return' | transloco }}</dt>
-          <dd>{{ returnAt() }}</dd>
-        </div>
+        <dt>
+          <app-icon class="summary__term-icon" name="calendar" [size]="18" />
+          {{ 'ui.bookingSummary.return' | transloco }}
+        </dt>
+        <dd>{{ returnAt() }}</dd>
       </div>
       <div class="summary__term-row">
-        <app-icon name="map-pin" [size]="18" />
-        <div>
-          <dt>{{ 'ui.bookingSummary.place' | transloco }}</dt>
-          <dd>{{ place() }}</dd>
-        </div>
+        <dt>
+          <app-icon class="summary__term-icon" name="map-pin" [size]="18" />
+          {{ 'ui.bookingSummary.place' | transloco }}
+        </dt>
+        <dd>{{ place() }}</dd>
       </div>
     </dl>
     <div class="summary__rows"><ng-content select="app-summary-row" /></div>
@@ -156,10 +156,16 @@ export class SummaryRow {
       background: var(--color-bg-canvas);
     }
 
+    /* A <dl> allows only <div> groups of <dt> and <dd>, so the icon sits in the <dt>, pulled into the left gutter. */
     .summary__term-row {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-12);
+      position: relative;
+      padding-left: calc(18px + var(--space-12));
+    }
+
+    .summary__term-icon {
+      position: absolute;
+      top: 0;
+      left: 0;
       color: var(--color-icon-brand);
     }
 
