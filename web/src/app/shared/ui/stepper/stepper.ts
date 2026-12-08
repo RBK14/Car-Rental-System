@@ -105,10 +105,6 @@ export type StepState = 'done' | 'current' | 'upcoming';
       color: var(--color-text-primary);
     }
 
-    .step--upcoming .step__overline {
-      color: var(--color-text-disabled);
-    }
-
     .step--upcoming .step__label {
       color: var(--color-text-tertiary);
     }

@@ -1,5 +1,7 @@
 // Design tokens of the Figma design system (page "00 · Design System"), as CSS custom properties. Names follow the
 // Figma variables. Components use only these tokens, never raw values.
+// Contrast (WCAG 2.2 AA, 4.5:1 for text): bg-brand, text-brand and text-tertiary are darker than in Figma, where white
+// on the brand green, brand text on brand-soft and tertiary text on the subtle and muted backgrounds fall below 4.5:1.
 
 :root {
   // Background
@@ -9,7 +11,7 @@
   --color-bg-muted: #e3e8ef;
   --color-bg-inverse: #0b1120;
   --color-bg-inverse-elevated: #1c2536;
-  --color-bg-brand: #16a34a;
+  --color-bg-brand: #15803d; // Figma #16a34a: white text 3.3:1
   --color-bg-brand-soft: #d1fadf;
   --color-bg-brand-subtle: #ecfdf3;
   --color-bg-success-subtle: #ecfdf3;
@@ -23,11 +25,11 @@
   // Text
   --color-text-primary: #0f172a;
   --color-text-secondary: #4b5565;
-  --color-text-tertiary: #677489;
+  --color-text-tertiary: #5a6578; // Figma #677489: 3.8:1 on bg-muted
   --color-text-disabled: #97a3b6;
   --color-text-inverse: #ffffff;
   --color-text-inverse-muted: #cdd5df;
-  --color-text-brand: #15803d;
+  --color-text-brand: #166534; // Figma #15803d: 4.4:1 on bg-brand-soft
   --color-text-success: #15803d;
   --color-text-warning: #b54708;
   --color-text-danger: #b42318;
