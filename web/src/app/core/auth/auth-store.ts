@@ -1,11 +1,18 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { LoginRequest, RegisterRequest } from '@api/generated/model';
 import { isApiError } from '@shared/util/http/api-error';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout, TimeoutError } from 'rxjs';
 import { AuthApi } from './auth-api';
 import { rolesAllow, type CurrentUser, type Role } from './current-user';
 
 export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
+
+/**
+ * How long startup waits for `GET /api/auth/me`. The app initializer blocks the first render, so a backend that
+ * accepts the connection but never answers (e.g. the Aspire proxy while the API is still waiting for the database)
+ * would otherwise leave a blank page.
+ */
+export const SESSION_REFRESH_TIMEOUT_MS = 5000;
 
 /**
  * The session: who is signed in. The cookie belongs to the backend; the store only mirrors `GET /api/auth/me`,
@@ -30,13 +37,16 @@ export class AuthStore {
     return rolesAllow(this.roles(), role);
   }
 
-  /** Reads the session. A 401 means nobody is signed in; other errors leave the user signed out as well. */
+  /**
+   * Reads the session. A 401 means nobody is signed in; other errors leave the user signed out as well. A backend
+   * that does not answer within {@link SESSION_REFRESH_TIMEOUT_MS} is treated like a guest, so the app still starts.
+   */
   async refresh(): Promise<void> {
     try {
-      this.signIn(await firstValueFrom(this.api.me()));
+      this.signIn(await firstValueFrom(this.api.me().pipe(timeout(SESSION_REFRESH_TIMEOUT_MS))));
     } catch (error) {
       this.clear();
-      if (!isApiError(error)) {
+      if (!isApiError(error) && !(error instanceof TimeoutError)) {
         throw error;
       }
     }

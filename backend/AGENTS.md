@@ -290,6 +290,9 @@ change history.
 - One branch per parent Scrum task: `feature/CRS-<id>-<slug>`.
 - Commits: `<description in English, imperative mood, lowercase>`,
   e.g. `add staff customer search and details`.
+- A commit is a single short subject line with no body and no detailed explanation.
+- Commits and PR descriptions carry no AI attribution: no `Co-Authored-By: Claude`, "Generated with Claude Code" or
+  similar lines.
 - PRs target `main`; merging requires green CI (`backend`, `web`). Direct pushes to `main` are blocked. There is no code
   review — CI is the only gate, so tests are mandatory.
 - Open decisions (Notion, section 10): index list.

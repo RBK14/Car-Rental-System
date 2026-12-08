@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideI18nTesting } from '@testing/i18n';
 import { errorInterceptor } from '../http/error-interceptor';
-import { AuthStore } from './auth-store';
+import { AuthStore, SESSION_REFRESH_TIMEOUT_MS } from './auth-store';
 
 const customer = {
   id: 7,
@@ -53,6 +53,22 @@ describe('AuthStore', () => {
 
     expect(store.status()).toBe('anonymous');
     expect(store.user()).toBeNull();
+  });
+
+  it('starts as a guest when the backend does not answer, instead of blocking startup', async () => {
+    vi.useFakeTimers();
+    try {
+      const refresh = store.refresh();
+      const request = backend.expectOne('/api/auth/me');
+      await vi.advanceTimersByTimeAsync(SESSION_REFRESH_TIMEOUT_MS);
+      await refresh;
+
+      expect(request.cancelled).toBe(true);
+      expect(store.status()).toBe('anonymous');
+      expect(store.user()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('gives administrators the rights of staff (RB-18)', async () => {
