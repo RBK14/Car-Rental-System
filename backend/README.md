@@ -89,6 +89,7 @@ Settings of `CarRental.Api` (`appsettings.json`, `appsettings.Development.json`,
 | `CarPhotos:StoragePath` | `media` (relative to the API project, ignored by Git) | Directory where car photos are stored and served from under `/media`. In production, point it to a mounted volume. |
 | `CarPhotos:MaxSizeBytes` | `5242880` (5 MB) | Largest accepted photo file. |
 | `BusinessCalendar:TimeZone` | `Europe/Warsaw` | IANA time zone used for business dates. |
+| `ForwardedHeaders:KnownNetworks` | empty (loopback only) | Extra proxy networks (CIDR) whose `X-Forwarded-For`/`X-Forwarded-Proto` are trusted, e.g. the Docker network of a containerized Caddy. |
 
 ## Database and migrations
 
