@@ -176,4 +176,8 @@ Granice importów (pilnuje ich ESLint, nie wyłączaj reguł):
 ## Git
 
 - Gałąź `feature/CRS-<id>-<slug>`, commity `CRS-<id>: opis` po angielsku, w trybie rozkazującym, z małej litery.
+- Commit to jedna krótka linia tytułu, bez treści (body) i bez dłuższych wyjaśnień. Zmiana bez zadania w Scrumie
+  ma gałąź i commity bez numeru `CRS-<id>`.
+- Commity i opisy PR nie mają adnotacji o AI: żadnego `Co-Authored-By: Claude`, „Generated with Claude Code” ani
+  podobnych.
 - PR do `main` wymaga zielonego CI. Kod generowany commituj tylko jako wynik generatora, nigdy edytowany ręcznie.
