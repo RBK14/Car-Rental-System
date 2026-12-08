@@ -60,6 +60,7 @@ import { Logo } from '../logo/logo';
     .navbar__right {
       display: flex;
       align-items: center;
+      flex-shrink: 0;
       gap: var(--space-16);
     }
 
@@ -70,6 +71,23 @@ import { Logo } from '../logo/logo';
 
       .navbar__links {
         gap: var(--space-16);
+      }
+    }
+
+    /* On narrow screens the links scroll sideways in their own area instead of running under the actions. */
+    @media (width < 768px) {
+      .navbar__inner {
+        gap: var(--space-16);
+      }
+
+      .navbar__left {
+        gap: var(--space-16);
+      }
+
+      .navbar__links {
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
     }
   `,

@@ -25,7 +25,11 @@ export interface CarSpec {
     <app-car-photo class="car-card__photo" [src]="photoUrl()" [alt]="name()" />
     <div class="car-card__body">
       <div class="car-card__head">
-        <h3 class="car-card__name">{{ name() }}</h3>
+        @if (headingLevel() === 2) {
+          <h2 class="car-card__name">{{ name() }}</h2>
+        } @else {
+          <h3 class="car-card__name">{{ name() }}</h3>
+        }
         <app-badge tone="brand" [dot]="false">{{ category() }}</app-badge>
       </div>
       <ul class="car-card__specs" role="list">
@@ -142,4 +146,6 @@ export class CarCard {
   readonly photoUrl = input<string | null>(null);
   readonly link = input.required<string | readonly unknown[]>();
   readonly queryParams = input<Record<string, string> | null>(null);
+  /** Level of the car name heading: 2 when the card sits right under the page title (h1), else 3. */
+  readonly headingLevel = input<2 | 3>(3);
 }

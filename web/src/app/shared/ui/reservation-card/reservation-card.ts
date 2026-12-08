@@ -20,7 +20,11 @@ import { Icon } from '../icon/icon';
         <span class="reservation-card__number">{{ number() }}</span>
         <ng-content select="[cardStatus]" />
       </div>
-      <h3 class="reservation-card__name">{{ carName() }}</h3>
+      @if (headingLevel() === 2) {
+        <h2 class="reservation-card__name">{{ carName() }}</h2>
+      } @else {
+        <h3 class="reservation-card__name">{{ carName() }}</h3>
+      }
       <div class="reservation-card__meta">
         <span class="reservation-card__meta-item">
           <app-icon name="calendar" [size]="16" />
@@ -171,4 +175,6 @@ export class ReservationCard {
   readonly priceNote = input<string | null>(null);
   readonly photoUrl = input<string | null>(null);
   readonly link = input.required<string | readonly unknown[]>();
+  /** Level of the car name heading: 2 when the card sits right under the page title (h1), else 3. */
+  readonly headingLevel = input<2 | 3>(3);
 }

@@ -1,6 +1,6 @@
 import { importProvidersFrom } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Title } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -12,7 +12,12 @@ describe('AppTitleStrategy', () => {
       providers: [
         importProvidersFrom(
           TranslocoTestingModule.forRoot({
-            langs: { pl: { app: { name: 'Wypożyczalnia' }, cars: { title: 'Samochody' } } },
+            langs: {
+              pl: {
+                app: { name: 'Wypożyczalnia', description: 'Wynajem samochodów online' },
+                cars: { title: 'Samochody' },
+              },
+            },
             translocoConfig: { availableLangs: ['pl'], defaultLang: 'pl' },
             preloadLangs: true,
           }),
@@ -40,5 +45,15 @@ describe('AppTitleStrategy', () => {
     await harness.navigateByUrl('/bez-tytulu');
 
     expect(TestBed.inject(Title).getTitle()).toBe('Wypożyczalnia');
+  });
+
+  it('sets the page description', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/samochody');
+
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(
+      'Wynajem samochodów online',
+    );
   });
 });

@@ -129,7 +129,11 @@ export class SpecTile {
   imports: [Icon],
   template: `
     <div class="metric__top">
-      <h3 class="metric__label">{{ label() }}</h3>
+      @if (headingLevel() === 2) {
+        <h2 class="metric__label">{{ label() }}</h2>
+      } @else {
+        <h3 class="metric__label">{{ label() }}</h3>
+      }
       <span class="metric__icon"><app-icon [name]="icon()" [size]="20" /></span>
     </div>
     <p class="metric__value">{{ value() }}</p>
@@ -191,6 +195,8 @@ export class MetricCard {
   readonly label = input.required<string>();
   readonly value = input.required<string | number>();
   readonly icon = input.required<IconName>();
+  /** Level of the label heading: 2 when the tile sits right under the page title (h1), else 3. */
+  readonly headingLevel = input<2 | 3>(3);
 }
 
 /** Label and value in a details card ("Key Value" in Figma). */

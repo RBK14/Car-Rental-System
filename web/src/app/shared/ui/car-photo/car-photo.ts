@@ -45,7 +45,7 @@ import { Icon } from '../icon/icon';
       width: 100%;
       height: 100%;
       background: var(--color-bg-subtle);
-      color: var(--color-icon-default);
+      color: var(--color-text-tertiary);
       font: var(--font-caption-md);
     }
   `,
