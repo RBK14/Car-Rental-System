@@ -1,121 +1,399 @@
 \chapter{Analiza wymagań projektu}
 \label{chap:wymagania}
 
-% Rozdział treściwy: tylko kluczowe decyzje, szczegóły zostają w Notion.
+Rozdział opisuje, dla kogo powstaje system, jakie problemy rozwiązuje i~jakie wymagania z~tego
+wynikają. Skupia się na decyzjach, które kształtują projekt systemu. Najpierw przedstawiono klienta
+i~jego problem, a~następnie analizę systemu metodą celów, problemów i~krytycznych czynników sukcesu
+uzupełnioną analizą SWOT. Dalej opisano zakres, aktorów i~przypadki użycia, wymagania funkcjonalne
+i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej i~kosztu
+wytworzenia.
 
 % -----------------------------------------------------------------------------
 \section{Opis problemu i klienta}
 \label{sec:opis-problemu}
-% - Kim jest klient: mała wypożyczalnia, obecny sposób obsługi rezerwacji
-%   (strona „Kim jest klient”).
-% - Główne problemy: podwójne rezerwacje, nieaktualna informacja
-%   o dostępności, rozproszone dane operacyjne.
-% - Cel systemu: spójny i niezawodny proces wynajmu, a nie jak najwięcej
-%   funkcji.
 
-\TODO{Treść sekcji.}
+Klientem jest MiCaR Rent a~Car, wypożyczalnia samochodów działająca we Wrocławiu od 1999~roku.
+Firma wynajmuje krótko- i~długoterminowo samochody osobowe i~dostawcze klientom indywidualnym oraz
+firmom. Na potrzeby projektu przyjęto, że działa z~jednego oddziału. System zamawia właściciel
+wypożyczalni, a~korzystają z~niego pracownicy firmy i~osoby, które chcą wynająć samochód.
+
+Opis działalności firmy oparto na informacjach publicznych. Problemy obecnego systemu są natomiast
+założeniem scenariusza projektowego, a~nie potwierdzonym stanem systemów firmy. W~scenariuszu
+wypożyczalnia korzysta z~przestarzałej strony internetowej i~systemu, które nie wspierają całego
+procesu wynajmu. Informacje o~samochodach, klientach i~rezerwacjach są rozproszone, a~pracownicy
+ręcznie aktualizują dostępność aut. Brak synchronizacji grozi podwójną rezerwacją tego samego
+samochodu, a~starego systemu nie da się łatwo rozbudować.
+
+Celem projektu jest aplikacja internetowa, w~której klient samodzielnie znajduje wolny samochód,
+poznaje cenę i~rezerwuje go, a~pracownik obsługuje rezerwacje, wydania, zwroty i~flotę w~jednym
+miejscu. Najważniejsza nie jest liczba funkcji, lecz spójny i~niezawodny proces wynajmu: brak
+podwójnych rezerwacji, aktualna informacja o~dostępności, jednoznaczny cykl życia rezerwacji,
+poprawnie utrwalona cena i~kontrola dostępu do danych.
 
 % -----------------------------------------------------------------------------
 \section{Analiza systemu}
 \label{sec:analiza-systemu}
-% - Metoda: analiza celów, problemów i CSF uzupełniona analizą SWOT;
-%   jedno zdanie uzasadnienia (system procesowy i transakcyjny).
-% - Tabela cel → problem → CSF (4–5 wierszy).
-% - SWOT jako tabela 2×2 (3–4 punkty w polu).
-% - Granice systemu: co jest poza nim (operator płatności, księgowość,
-%   telematyka).
 
-\TODO{Treść sekcji.}
+Główną metodą analizy jest analiza celów, problemów i~krytycznych czynników sukcesu. Wybrano ją,
+ponieważ system ma charakter procesowy i~transakcyjny: o~jego wartości decyduje poprawność procesu
+wynajmu, a~nie bogactwo funkcji. Uzupełnieniem jest analiza SWOT, która ocenia projektowany system,
+a~nie pozycję rynkową firmy.
+
+\Cref{tab:cele-csf} zestawia najważniejsze cele biznesowe, problemy, które system rozwiązuje,
+i~czynniki decydujące o~sukcesie. Za krytyczne uznano czynniki dotyczące dostępności floty, ceny,
+cyklu życia rezerwacji, autoryzacji i~spójności danych. Bez nich system nie spełnia swojego
+podstawowego zadania, nawet jeśli działa poprawnie w~pozostałych obszarach.
+
+\begin{tabela}{LLL}{Cele, problemy i krytyczne czynniki sukcesu}{cele-csf}
+  \textbf{Cel} & \textbf{Problem} & \textbf{Krytyczny czynnik sukcesu} \\ \midrule
+  Poprawna dostępność floty
+    & Podwójna rezerwacja tego samego auta, nieaktualny stan pojazdu
+    & Brak podwójnych rezerwacji, aktualny status floty \\ \midrule
+  Spójność danych historycznych
+    & Zmiana cennika po rezerwacji, brak kontroli nad cyklem wynajmu
+    & Utrwalona cena, spójny cykl życia rezerwacji \\ \midrule
+  Centralizacja danych operacyjnych
+    & Rozproszone informacje o~rezerwacjach
+    & Spójność danych klienta i~rezerwacji \\ \midrule
+  Wsparcie wydania i~zwrotu
+    & Brak ewidencji przebiegu i~paliwa
+    & Poprawna obsługa wydania i~zwrotu \\ \midrule
+  Kontrola dostępu do danych
+    & Nieuprawniony dostęp do danych
+    & Poprawna autoryzacja, ochrona danych osobowych \\
+\end{tabela}
+
+Wyniki analizy SWOT przedstawia \cref{tab:swot}. Mocne strony wynikają z~kompletnego, ale
+ograniczonego zakresu pierwszej wersji. Słabości dotyczą uproszczeń: symulowanej płatności
+i~ręcznej obsługi stanów. Największe zagrożenia to współbieżne rezerwacje, błędy uprawnień
+i~częściowo wykonane operacje.
+
+\begin{tabela}[tbp]{LL}{Analiza SWOT systemu}{swot}
+  \textbf{Mocne strony} & \textbf{Słabe strony} \\ \midrule
+  \textbullet~Kompletny podstawowy cykl wynajmu \newline
+  \textbullet~Jawne reguły zapobiegające podwójnym rezerwacjom \newline
+  \textbullet~Rozdzielenie ról i~odpowiedzialności \newline
+  \textbullet~Cena utrwalana w~rezerwacji
+    & \textbullet~Symulowana płatność zamiast rzeczywistej \newline
+      \textbullet~Ręczne nadawanie stanów operacyjnych \newline
+      \textbullet~Stan pojazdu zależny od danych wpisanych przez pracownika \newline
+      \textbullet~Brak automatycznego wygasania nieopłaconych rezerwacji \\ \midrule
+  \textbf{Szanse} & \textbf{Zagrożenia} \\ \midrule
+  \textbullet~Integracja z~operatorem płatności \newline
+  \textbullet~Powiadomienia e-mail i~SMS \newline
+  \textbullet~Telematyka pojazdów \newline
+  \textbullet~Wiele lokalizacji i~analityka floty
+    & \textbullet~Błędy współbieżności przy rezerwacji \newline
+      \textbullet~Naruszenie ochrony danych osobowych \newline
+      \textbullet~Błędna konfiguracja uprawnień \newline
+      \textbullet~Rozrost zakresu przed ukończeniem pierwszej wersji \\
+\end{tabela}
+
+Obie analizy prowadzą do tego samego wniosku: największym ryzykiem nie jest brak funkcji, lecz
+utrata spójności procesu i~danych. Dlatego najważniejsze reguły muszą być wymuszane przez model
+danych, transakcje i~autoryzację po stronie serwera, a~nie tylko opisane.
+
+Granica systemu przebiega między aplikacją a~jej użytkownikami. Poza systemem pozostają: operator
+płatności internetowych, księgowość i~fakturowanie, ubezpieczenia, telematyka pojazdów,
+automatyczna weryfikacja prawa jazdy oraz powiadomienia e-mail i~SMS. System nie odpowiada też za
+fizyczne przekazanie kluczyków ani za likwidację szkód. Dane o~przebiegu i~stanie auta wprowadza
+pracownik, więc system nie może ich samodzielnie potwierdzić.
 
 % -----------------------------------------------------------------------------
 \section{Zakres systemu}
 \label{sec:zakres}
-% - Zakres MVP według ról w krótkich listach: część publiczna i klient,
-%   pracownik, administrator.
-% - Decyzja: płatność symulowana; „Zapłać” od razu potwierdza rezerwację,
-%   nieopłacona rezerwacja nie wygasa, anulowanie przed wydaniem zwalnia
-%   termin.
-% - Poza zakresem: jedno zdanie z listą (prawdziwe płatności, faktury,
-%   aplikacja mobilna itd.).
 
-\TODO{Treść sekcji.}
+Zakres pierwszej wersji podzielono według ról użytkowników.
+\begin{itemize}
+  \item Część publiczna i~klient: wyszukiwanie samochodów dostępnych w~wybranym terminie,
+        filtrowanie i~sortowanie oferty, szczegóły samochodu, rejestracja i~logowanie, podgląd
+        ceny, utworzenie i~opłacenie rezerwacji, przegląd i~anulowanie własnych rezerwacji oraz
+        edycja danych osobowych.
+  \item Pracownik: wyszukiwanie i~przegląd rezerwacji, notatki do rezerwacji, oznaczanie
+        nieodebrania i~opóźnionego zwrotu, wydanie i~zwrot samochodu z~zapisem przebiegu oraz
+        poziomu paliwa lub baterii, zamiana samochodu i~wydłużenie terminu przy opóźnionym zwrocie,
+        anulowanie rezerwacji, przegląd danych klientów oraz zarządzanie flotą, czyli dodawanie
+        i~edycja samochodów, ich zdjęć i~statusów.
+  \item Administrator: wszystkie funkcje pracownika oraz kategorie samochodów ze stawkami dobowymi,
+        słowniki marek, modeli i~wyposażenia, a~także konta pracowników i~administratorów wraz
+        z~rolami i~blokadami.
+\end{itemize}
+
+Płatność jest symulowana. Po utworzeniu rezerwacja ma status \emph{Oczekuje na płatność} i~od razu
+blokuje termin. Klient przechodzi do testowej strony płatności, a~kliknięcie \enquote{Zapłać}
+zapisuje na serwerze płatność całego salda i~w~tej samej operacji zmienia status na
+\emph{Potwierdzona}. Tym samym przyciskiem klient reguluje później ewentualną dopłatę, np. karę za
+opóźniony zwrot. Nie ma operatora ani rzeczywistego przepływu pieniędzy. Nieopłacona rezerwacja nie
+wygasa automatycznie, a~termin zwalnia dopiero jej anulowanie przed wydaniem samochodu przez
+klienta lub pracownika. Anulowanie nie zwraca płatności testowej, która pozostaje w~historii.
+
+Poza zakresem pierwszej wersji są rzeczywiste płatności, fakturowanie i~integracja księgowa,
+telematyka, automatyczna weryfikacja prawa jazdy, rozbudowane raportowanie, likwidacja szkód,
+powiadomienia, wiele lokalizacji, usługi dodatkowe oraz aplikacja mobilna.
 
 % -----------------------------------------------------------------------------
+\FloatBarrier
 \section{Aktorzy i przypadki użycia}
 \label{sec:przypadki-uzycia}
-% - Cztery role: Gość, Klient, Pracownik, Administrator; Administrator ma
-%   też uprawnienia pracownika (RB-18).
-% - Trzy diagramy przypadków użycia, po jednym na aktora; pod każdym 1–2
-%   zdania o odpowiedzialności aktora, bez wyliczania przypadków.
-%   W tekście używać numerów UC z diagramów.
-% - Pełny opis dwóch głównych przypadków użycia: aktor, warunki początkowe,
-%   scenariusz główny, scenariusze alternatywne, warunki końcowe.
-%   1) Utworzenie rezerwacji z płatnością (Klient); alternatywne: auto
-%      zajęte w międzyczasie, anulowanie przed wydaniem.
-%   2) Wydanie i zwrot samochodu (Pracownik); alternatywne: auto wciąż
-%      wynajęte przez poprzedniego klienta (zamiana auta, RB-26, RB-27),
-%      klient nie odebrał auta (RB-16), auto wymaga serwisu po zwrocie.
 
-\TODO{Treść sekcji.}
+System ma cztery role: Gość, czyli użytkownik niezalogowany, Klient, Pracownik wypożyczalni
+i~Administrator. Klient dziedziczy możliwości Gościa, a~Administrator ma wszystkie uprawnienia
+Pracownika. Rezerwacje tworzy wyłącznie Klient. Klienci zakładają konta sami, a~konta Pracowników
+i~Administratorów tworzy Administrator. Przypadki użycia każdej roli przedstawiają osobne diagramy.
+
+Gość przegląda ofertę, szuka samochodu dostępnego w~wybranym terminie oraz zakłada konto lub się
+loguje. Klient tworzy i~opłaca rezerwację, a~następnie przegląda ją i~w~razie potrzeby anuluje
+przed wydaniem samochodu. Przypadki użycia obu ról przedstawia \cref{fig:uc-klient}.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figures/uc_diagram_customer.pdf}
+  \caption{Diagram przypadków użycia Gościa i~Klienta}
+  \label{fig:uc-klient}
+\end{figure}
+
+Pracownik prowadzi bieżącą obsługę wynajmu: wydaje i~przyjmuje samochody, nadaje statusy
+wyjątkowe, rozwiązuje kolizje terminów przez zamianę auta lub anulowanie rezerwacji i~utrzymuje
+aktualny stan floty. Jego przypadki użycia przedstawia \cref{fig:uc-pracownik}.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figures/uc_diagram_staff.pdf}
+  \caption{Diagram przypadków użycia Pracownika}
+  \label{fig:uc-pracownik}
+\end{figure}
+
+Administrator odpowiada za konfigurację: kategorie i~ich stawki dobowe, słowniki używane
+w~formularzu samochodu oraz konta pracowników, ich role i~blokady. Jego przypadki użycia
+przedstawia \cref{fig:uc-administrator}.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/uc_diagram_admin.pdf}
+  \caption{Diagram przypadków użycia Administratora}
+  \label{fig:uc-administrator}
+\end{figure}
+
+Poniżej opisano w~pełni dwa przypadki użycia, które tworzą rdzeń procesu wynajmu. Diagramy
+sekwencji tych procesów zawiera \cref{sec:procesy}.
+
+\subsection{Utworzenie i~opłacenie rezerwacji}
+
+Opis obejmuje przypadki UC-06 i~UC-17. Aktorem jest Klient, który jest zalogowany i~wybrał
+samochód oraz termin wynajmu, w~którym zwrot następuje później niż odbiór.
+
+Scenariusz główny:
+\begin{enumerate}
+  \item Klient wybiera samochód z~listy wyników.
+  \item System pokazuje podsumowanie: stawkę dobową, liczbę rozpoczętych dób, cenę całkowitą
+        i~informację, że gwarantowana jest kategoria i~skrzynia biegów, a~nie konkretny egzemplarz.
+  \item Klient potwierdza swoje dane, akceptuje regulamin i~zatwierdza rezerwację.
+  \item System ponownie sprawdza, czy samochód jest dostępny, nadaje rezerwacji unikalny numer,
+        np. \texttt{R-2026-000123}, zapisuje ją z~utrwaloną stawką dobową i~nadaje status
+        \emph{Oczekuje na płatność}.
+  \item Klient przechodzi do testowej płatności i~klika \enquote{Zapłać}.
+  \item System blokuje rezerwację klienta na czas operacji, obciąża saldo przez symulowaną bramkę
+        płatności, zapisuje płatność i~w~tej samej transakcji zmienia status na
+        \emph{Potwierdzona}.
+\end{enumerate}
+
+Scenariusze alternatywne:
+\begin{itemize}
+  \item \emph{Samochód zajęty w~międzyczasie} -- inny klient zarezerwował ten termin między
+        wyświetleniem oferty a~zatwierdzeniem. Baza danych odrzuca nakładającą się rezerwację,
+        a~system prosi o~wybór innego samochodu.
+  \item \emph{Samochód przetrzymywany przez poprzedniego klienta} -- poprzedni wynajem przekroczył
+        termin zwrotu, więc system nie przyjmuje nowej rezerwacji tego auta.
+  \item \emph{Ponowne kliknięcie \enquote{Zapłać}} -- saldo wynosi już zero, więc system nie
+        zapisuje drugiej płatności ani nie zmienia statusu.
+  \item \emph{Anulowanie przed wydaniem} -- klient anuluje rezerwację w~statusie
+        \emph{Oczekuje na płatność} lub \emph{Potwierdzona}. System nadaje status
+        \emph{Anulowana} i~zwalnia termin, a~płatność testowa pozostaje w~historii.
+\end{itemize}
+
+Po zakończeniu scenariusza głównego rezerwacja ma status \emph{Potwierdzona}, utrwaloną cenę
+i~zapis jednej płatności, a~samochodu nie można zarezerwować w~tym terminie.
+
+\subsection{Wydanie i~zwrot samochodu}
+
+Opis obejmuje przypadki UC-10 i~UC-11. Aktorem jest zalogowany Pracownik lub Administrator,
+a~rezerwacja ma status \emph{Potwierdzona}.
+
+Scenariusz główny:
+\begin{enumerate}
+  \item Klient zgłasza się po samochód, a~pracownik wyszukuje jego rezerwację.
+  \item Pracownik wpisuje przebieg, procentowy poziom paliwa lub baterii i~opcjonalną notatkę,
+        a~następnie zatwierdza wydanie.
+  \item System sprawdza, że samochód nie jest wynajęty ani niedostępny, zapisuje protokół wydania
+        i~zmienia status na \emph{Samochód wydany}.
+  \item Po zakończeniu wynajmu klient oddaje samochód, a~pracownik otwiera aktywną rezerwację.
+  \item Pracownik wpisuje przebieg, poziom paliwa lub baterii i~opcjonalną notatkę o~stanie auta.
+  \item System sprawdza, że przebieg nie jest mniejszy niż przy wydaniu, zapisuje protokół zwrotu,
+        aktualizuje przebieg samochodu i~nadaje status \emph{Zakończona}.
+\end{enumerate}
+
+Scenariusze alternatywne:
+\begin{itemize}
+  \item \emph{Samochód wciąż wynajęty przez poprzedniego klienta} -- system blokuje wydanie,
+        a~rezerwacje kolidujące z~przetrzymanym autem pokazuje na liście konfliktów. Pracownik
+        wybiera z~podpowiedzi wolny samochód tej samej kategorii i~z~tą samą skrzynią biegów, a~cena
+        się nie zmienia. Jeśli takiego auta nie ma, może anulować rezerwację.
+  \item \emph{Klient nie odebrał samochodu} -- najwcześniej godzinę po planowanym rozpoczęciu
+        pracownik nadaje status \emph{Nieodebrana}, co zwalnia termin.
+  \item \emph{Samochód wymaga serwisu po zwrocie} -- pracownik zaznacza to przy zwrocie,
+        a~system oznacza auto jako \emph{Niedostępne} z~powodem \enquote{serwis}. Samochód znika
+        z~oferty do czasu ponownego udostępnienia.
+  \item \emph{Spóźniony zwrot} -- po planowanym końcu wynajmu pracownik nadaje status
+        \emph{Opóźniony zwrot}. Może wydłużyć termin, opcjonalnie z~karą i~jej powodem, albo
+        przyjąć samochód i~zakończyć wynajem, także przy niezerowym saldzie.
+\end{itemize}
+
+Po zakończeniu scenariusza głównego rezerwacja ma protokoły wydania i~zwrotu oraz status
+\emph{Zakończona}, a~samochód wraca do puli dostępnych aut, chyba że oznaczono go jako
+niedostępny.
 
 % -----------------------------------------------------------------------------
 \section{Wymagania funkcjonalne i niefunkcjonalne}
 \label{sec:wymagania}
-% - Tabela WF: ID, opis, aktor; każde wymaganie w jednym zdaniu.
-% - Tabela WN, tylko najważniejsze: HTTPS, hashowanie haseł i blokada konta,
-%   autoryzacja po stronie serwera, obsługiwane przeglądarki, RODO.
-% - Dostępność UI jako jeden wiersz WN: zgodność z WCAG 2.1 AA (kontrast
-%   tekstu min. 4,5:1, pełna obsługa klawiaturą, treść czytelna i obsługiwalna
-%   bez arkuszy stylów); realizacja w \cref{sec:dostepnosc}, weryfikacja
-%   w \cref{chap:testowanie}.
 
-\TODO{Treść sekcji.}
+\Cref{tab:wymagania-funkcjonalne} zestawia wymagania funkcjonalne systemu.
+
+\begin{tabeladluga}{lL>{\raggedright\arraybackslash}p{3.4cm}}{Wymagania funkcjonalne}{wymagania-funkcjonalne}
+    {\textbf{ID} & \textbf{Opis} & \textbf{Aktor}}
+  WF-01   & Wyszukanie samochodów dostępnych w~podanym terminie. & Gość, Klient \\
+  WF-02   & Filtrowanie oferty według kategorii, marki, ceny, skrzyni biegów, liczby miejsc,
+            napędu i~paliwa oraz sortowanie wyników. & Gość, Klient \\
+  WF-03   & Prezentacja szczegółów samochodu z~wyposażeniem i~ceną wynikającą ze stawki
+            kategorii. & Gość, Klient \\
+  WF-04   & Kalkulacja ceny jako iloczynu stawki dobowej kategorii i~liczby rozpoczętych dób,
+            pokazana przed rezerwacją. & Klient \\
+  WF-05   & Utworzenie rezerwacji z~unikalnym numerem, która od razu blokuje termin. & Klient \\
+  WF-06   & Rejestracja, logowanie i~edycja danych osobowych oraz przegląd własnych rezerwacji:
+            aktywnych, zakończonych i~anulowanych. & Gość, Klient \\
+  WF-06.1 & Symulowana płatność całego salda, która potwierdza rezerwację albo reguluje dopłatę.
+          & Klient \\
+  WF-07   & Anulowanie własnej rezerwacji przed wydaniem samochodu. & Klient \\
+  WF-08   & Wyszukiwanie rezerwacji, notatki, dozwolone zmiany statusów, zamiana samochodu
+            i~wydłużenie terminu przy opóźnionym zwrocie. & Pracownik, Administrator \\
+  WF-08.1 & Wydanie samochodu z~zapisem przebiegu oraz poziomu paliwa lub baterii.
+          & Pracownik, Administrator \\
+  WF-08.2 & Zwrot samochodu i~zakończenie wynajmu, także przy niezerowym saldzie.
+          & Pracownik, Administrator \\
+  WF-08.3 & Anulowanie rezerwacji klienta przed wydaniem samochodu. & Pracownik, Administrator \\
+  WF-08.4 & Nieopłacona rezerwacja nie wygasa automatycznie. & System \\
+  WF-08.5 & Ręczne nadanie statusu \emph{Nieodebrana} lub \emph{Opóźniony zwrot}.
+          & Pracownik, Administrator \\
+  WF-08.6 & Przegląd danych klientów i~ich rezerwacji. & Pracownik, Administrator \\
+  WF-09   & Dodawanie i~edycja samochodów ze zdjęciem oraz zmiana statusu na dostępny,
+            niedostępny z~podanym powodem lub wycofany. & Pracownik, Administrator \\
+  WF-10   & Zarządzanie kategoriami i~ich stawkami dobowymi. & Administrator \\
+  WF-10.1 & Tworzenie kont pracowników i~administratorów, zmiana roli oraz blokowanie
+            i~odblokowanie kont. & Administrator \\
+  WF-10.2 & Zarządzanie słownikami marek, modeli i~wyposażenia. & Administrator \\
+\end{tabeladluga}
+
+\Cref{tab:wymagania-niefunkcjonalne} zawiera najważniejsze wymagania niefunkcjonalne. Pozostałe
+dotyczą wydajności list, którą zapewniają filtrowanie i~paginacja, utrzymywalności kodu,
+integralności transakcyjnej i~odporności na ponowienie żądania. Ich realizację opisuje
+\cref{chap:architektura}.
+
+\begin{tabeladluga}{lL}{Najważniejsze wymagania niefunkcjonalne}{wymagania-niefunkcjonalne}
+    {\textbf{ID} & \textbf{Wymaganie}}
+  WN-02 & System działa w~aktualnych wersjach przeglądarek Chrome, Edge, Firefox i~Safari. \\
+  WN-04 & Komunikacja odbywa się wyłącznie przez HTTPS, a~ciasteczko sesji jest niedostępne dla
+          JavaScriptu i~wysyłane tylko w~żądaniach z~tej samej witryny. Hasła mają co najmniej
+          8~znaków, w~tym wielką i~małą literę, cyfrę i~znak specjalny, i~są przechowywane jako
+          skróty. Po pięciu nieudanych próbach logowania konto jest blokowane na 5~minut. \\
+  WN-05 & Uprawnienia sprawdza serwer: klient widzi tylko własne rezerwacje, pracownik ma
+          uprawnienia operacyjne, a~administrator dodatkowo konfiguracyjne. \\
+  WN-06 & System zbiera tylko dane osobowe potrzebne do obsługi wynajmu: imię, nazwisko, adres
+          e-mail i~telefon. Udostępnia je wyłącznie uprawnionym rolom i~pozwala klientowi je
+          poprawić. \\
+  WN-08 & Interfejs spełnia WCAG~2.1 na poziomie AA: kontrast tekstu wynosi co najmniej 4,5:1,
+          całość obsługuje się klawiaturą, a~treść jest czytelna i~użyteczna bez arkuszy stylów.
+          Realizację opisuje \cref{sec:dostepnosc}, a~weryfikację \cref{chap:testowanie}. \\
+\end{tabeladluga}
 
 % -----------------------------------------------------------------------------
 \section{Kluczowe reguły biznesowe}
 \label{sec:reguly-biznesowe}
-% Tylko reguły kształtujące system, pogrupowane w tabeli:
-% - Dostępność: brak nakładających się rezerwacji jednego auta; gwarantowana
-%   kategoria i skrzynia biegów, nie konkretny egzemplarz („lub podobny”,
-%   RB-28).
-% - Cena: stawka dobowa zapisana w chwili rezerwacji (RB-07).
-% - Cykl życia rezerwacji: statusy i przejścia; „Nieodebrana” najwcześniej
-%   godzinę po planowanym rozpoczęciu (RB-16).
-% - Opóźniony zwrot: blokada wydania auta następnemu klientowi i zamiana auta
-%   w tej samej kategorii (RB-26, RB-27); wydłużenie terminu tylko w stanie
-%   „Opóźniony zwrot”, z ręczną karą, powrót do „Samochód wydany”
-%   (RB-17, RB-31).
-% - Rozliczenie: saldo = cena + kara − suma płatności; zakończenie wynajmu
-%   możliwe przy niezerowym saldzie (RB-29, RB-30).
 
-\TODO{Treść sekcji.}
+\Cref{tab:reguly-biznesowe} przedstawia reguły biznesowe, które najmocniej kształtują model danych
+i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, który zawiera
+\cref{sec:cykl-zycia}.
+
+\begin{tabeladluga}{>{\raggedright\arraybackslash}p{2.9cm}Ll}{Kluczowe reguły biznesowe}{reguly-biznesowe}
+    {\textbf{Obszar} & \textbf{Reguła} & \textbf{ID}}
+  Dostępność
+    & Jeden samochód nie może mieć nakładających się aktywnych rezerwacji, także oczekujących na
+      płatność. & RB-01, RB-04 \\
+    & Rezerwacja gwarantuje kategorię i~skrzynię biegów wybranego samochodu, a~nie konkretny
+      egzemplarz. & RB-28 \\
+    & Samochodu oznaczonego jako niedostępny lub wycofany nie można zarezerwować ani wydać.
+      & RB-03 \\ \midrule
+  Cena
+    & Stawka dobowa jest zapisywana w~rezerwacji przy jej utworzeniu, więc późniejsza zmiana
+      cennika jej nie zmienia. & RB-07 \\ \midrule
+  Cykl życia
+    & Główny przebieg prowadzi przez stany \emph{Oczekuje na płatność}, \emph{Potwierdzona},
+      \emph{Samochód wydany} i~\emph{Zakończona}. Backend dopuszcza tylko zdefiniowane
+      przejścia. & RB-09, RB-10, RB-14 \\
+    & Anulować można tylko przed wydaniem samochodu, a~anulowanie nie zwraca płatności.
+      & RB-08, RB-23 \\
+    & Status \emph{Nieodebrana} można nadać najwcześniej godzinę po planowanym rozpoczęciu
+      wynajmu, a~\emph{Opóźniony zwrot} dopiero po planowanym końcu. & RB-16 \\ \midrule
+  Opóźniony zwrot
+    & Samochodu z~aktywnym wynajmem nie można wydać kolejnemu klientowi. & RB-26 \\
+    & Wynajem po terminie zwrotu blokuje nowe rezerwacje auta. Kolidujące rezerwacje trafiają
+      na listę konfliktów, a~system podpowiada wolne auta tej samej kategorii i~skrzyni biegów.
+      & RB-27 \\
+    & Termin można tylko wydłużyć i~tylko w~stanie \emph{Opóźniony zwrot}, opcjonalnie z~karą
+      wpisaną ręcznie wraz z~powodem. Rezerwacja wraca wtedy do stanu \emph{Samochód wydany}.
+      & RB-17, RB-31 \\ \midrule
+  Rozliczenie
+    & Saldo to cena plus kara minus suma płatności, a~rezerwacja może mieć wiele płatności.
+      & RB-29 \\
+    & Wynajem można zakończyć także przy niezerowym saldzie, a~system pokazuje zaległość.
+      & RB-30 \\ \midrule
+  Uprawnienia
+    & Administrator ma wszystkie uprawnienia pracownika oraz funkcje konfiguracyjne. & RB-18 \\
+\end{tabeladluga}
 
 % -----------------------------------------------------------------------------
 \section{Wykonalność techniczna i koszt}
 \label{sec:wykonalnosc}
-% - Stos w jednym akapicie (Angular, ASP.NET Core, PostgreSQL, VPS); ocena:
-%   wysoka wykonalność; pełny stos w dodatku \cref{app:stos}.
-% - Najważniejsze wyzwanie: współbieżne rezerwacje; rozwiązanie: transakcje
-%   i ograniczenie w bazie danych.
-% - Tabela ryzyk RT-01…RT-05: ryzyko i sposób ograniczenia.
-% - Koszt: 180–240 h × 60 PLN = 10 800–14 400 PLN; hosting VPS w OVHcloud
-%   261,37 PLN brutto w pierwszym roku, 313,40 PLN w kolejnych; budżet
-%   referencyjny 12 861,37 PLN.
 
-\TODO{Treść sekcji.}
+Frontend to aplikacja jednostronicowa w~Angularze, backend to API w~ASP.NET Core, a~dane
+przechowuje PostgreSQL. API i~baza działają w~kontenerach Docker na jednym serwerze VPS, za
+serwerem Caddy, który udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Zakres
+odpowiada typowej aplikacji transakcyjnej klient--serwer i~nie wymaga technologii
+eksperymentalnych, dlatego wykonalność techniczną oceniono jako wysoką. Pełny stos z~wersjami
+zawiera dodatek~\ref{app:stos}.
 
-% -----------------------------------------------------------------------------
-%  Przykłady użycia makr (z settings.tex):
-%
-%  \rysunek{diagram-przypadkow-uzycia}{Diagram przypadków użycia}{use-case}
-%  Odwołanie: \cref{fig:use-case}
-%
-%  \begin{tabela}{lL}{Wymagania funkcjonalne}{wymagania-funkcjonalne}
-%    \textbf{ID} & \textbf{Opis} \\ \midrule
-%    WF-01 & Klient może zarezerwować samochód. \\
-%    WF-02 & Pracownik może zarejestrować zwrot pojazdu. \\
-%  \end{tabela}
-%  Odwołanie: \cref{tab:wymagania-funkcjonalne}
-%
-%  Cytowanie literatury: \cite{aspnetcore-docs}
-% -----------------------------------------------------------------------------
+Najważniejszym wyzwaniem technicznym są współbieżne rezerwacje: dwóch klientów może jednocześnie
+zarezerwować ten sam samochód. Samo sprawdzenie dostępności przed zapisem tego nie wyklucza.
+Dlatego o~konflikcie terminów rozstrzyga ograniczenie wykluczające w~bazie danych, które działa
+nawet przy błędzie w~kodzie aplikacji. Operacje zmieniające stan rezerwacji, takie jak płatność,
+wydanie i~zwrot, blokują jej wiersz w~transakcji. Szczegóły opisuje \cref{sec:integralnosc},
+a~ryzyka techniczne i~sposoby ich ograniczenia zestawia \cref{tab:ryzyka}.
+
+\begin{tabela}{lLL}{Główne ryzyka techniczne}{ryzyka}
+  \textbf{ID} & \textbf{Ryzyko} & \textbf{Ograniczenie} \\ \midrule
+  RT-01 & Dwie rezerwacje tego samego samochodu w~tym samym czasie
+        & Ograniczenie wykluczające w~bazie danych i~blokady wierszy \\
+  RT-02 & Sprzeczne statusy rezerwacji i~samochodu
+        & Jedna maszyna stanów w~backendzie \\
+  RT-03 & Dostęp do danych innego klienta lub funkcji administratora
+        & Role, polityki autoryzacji i~kontrola własności zasobów \\
+  RT-04 & Rozrost zakresu o~płatności, raporty i~integracje
+        & Ukończenie stabilnej pierwszej wersji przed rozszerzeniami \\
+  RT-05 & Błędnie wpisany przebieg, paliwo lub status samochodu
+        & Walidacja, historia zmian i~czytelne formularze \\
+\end{tabela}
+
+Nakład pracy trzyosobowego zespołu oszacowano na 180--240~roboczogodzin, czyli 60--80~godzin na
+osobę przez około 8~tygodni. Przy stawce kalkulacyjnej 60~PLN za godzinę koszt pracy wynosi
+10\,800--14\,400~PLN. Hosting w~OVHcloud, czyli serwer VPS i~domena \texttt{.pl}, kosztuje
+261,37~PLN brutto w~pierwszym roku i~313,40~PLN brutto w~kolejnych latach. Budżet referencyjny
+dla 210~godzin pracy z~pierwszym rokiem hostingu wynosi 12\,861,37~PLN. Są to koszty
+kalkulacyjne, które nie obejmują długoterminowego utrzymania ani przyszłych rozszerzeń.

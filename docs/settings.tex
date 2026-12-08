@@ -14,7 +14,7 @@
 \newcommand{\autorzy}{%
   Mateusz Kunicki, <index> \\
   Maciej Rybka, 281168 \\
-  Wiktor Wilczewski <index>%
+  Wiktor Wilczewski 281077%
 }
 % Autorzy w metadanych PDF (bez \\)
 \newcommand{\autorzyPdf}{Mateusz Kunicki, Maciej Rybka, Wiktor Wilczewski}
@@ -69,6 +69,7 @@
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage{float}
+\usepackage{placeins}                % \FloatBarrier: rysunki nie wyprzedzają nagłówka
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
@@ -294,13 +295,27 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
 \newcolumntype{R}{>{\raggedleft\arraybackslash}X}
-\newenvironment{tabela}[3]{%
-  \table[H]\centering
-  \caption{#2}\label{tab:#3}%
-  \tabularx{\linewidth}{#1}\toprule
+% Opcjonalny pierwszy argument zmienia umiejscowienie, np. \begin{tabela}[tbp]{lL}{...}{...}.
+\newenvironment{tabela}[4][H]{%
+  \table[#1]\centering
+  \caption{#3}\label{tab:#4}%
+  \tabularx{\linewidth}{#2}\toprule
 }{%
   \bottomrule\endtabularx
   \endtable
+}
+
+% Tabela łamana między stronami (xltabular); nagłówek powtarza się na każdej stronie.
+%   \begin{tabeladluga}{lL}{Podpis}{etykieta}{\textbf{A} & \textbf{B}}
+%     1 & 2 \\
+%   \end{tabeladluga}
+\usepackage{xltabular}
+\newenvironment{tabeladluga}[4]{%
+  \xltabular{\linewidth}{#1}
+  \caption{#2}\label{tab:#3}\\ \toprule #4 \\ \midrule \endfirsthead
+  \toprule #4 \\ \midrule \endhead
+}{%
+  \bottomrule\endxltabular
 }
 
 % Kod w tekście
