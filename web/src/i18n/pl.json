@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Wypożyczalnia samochodów"
+    "name": "Wypożyczalnia samochodów",
+    "description": "Wynajem samochodów online we Wrocławiu: sprawdź wolne auta w wybranym terminie, zarezerwuj w kilka minut i odbierz samochód w naszym punkcie."
   },
   "common": {
     "close": "Zamknij",
