@@ -105,17 +105,6 @@ semantykę i~etykietę. Odpowiedzi API symuluje biblioteka MSW na poziomie żąd
 czemu w~teście działa prawdziwy wygenerowany klient i~przechwytywacze HTTP. Testy obejmują
 komponenty interfejsu, guardy, przechwytywacze błędów, magazyny danych i~funkcje pomocnicze.
 
-Liczbę testów w~poszczególnych projektach zawiera \cref{tab:liczba-testow}. Test
-parametryzowany, uruchamiany dla wielu zestawów danych, liczy się w~niej jako jeden.
-
-\begin{tabela}{lLr}{Liczba testów automatycznych}{liczba-testow}
-  Projekt & Narzędzia & Testy \\ \midrule
-  Testy jednostkowe backendu & xUnit, ArchUnitNET & 293 \\
-  Testy integracyjne backendu & xUnit, Testcontainers, PostgreSQL & 450 \\
-  Testy frontendu & Vitest, Angular Testing Library, MSW & 160 \\ \midrule
-  Razem & & 903 \\
-\end{tabela}
-
 % -----------------------------------------------------------------------------
 \section{Weryfikacja dostępności}
 \label{sec:testy-dostepnosci}
@@ -156,28 +145,135 @@ logowanie, rezerwację z~płatnością w~roli klienta oraz wydanie i~zwrot samoc
 pracownika. W~każdej ścieżce sprawdzano, czy odnośnik \enquote{Przejdź do treści} działa, czy
 każdy element interaktywny jest osiągalny klawiszem Tab i~ma widoczny fokus, czy okna dialogowe
 zatrzymują fokus i~zwracają go po zamknięciu oraz czy komunikaty błędów są powiązane z~polami.
+
 \TODO{Potwierdzić wynik ręcznego testu klawiatury i~opisać ewentualne poprawki.}
 
 % -----------------------------------------------------------------------------
 \section{Ciągła integracja}
 \label{sec:ci}
-% - GitHub Actions przy każdym PR i push do main, dwa zadania:
-%   backend: formatowanie (dotnet format), build, kontrola aktualności
-%   openapi.json, testy jednostkowe i integracyjne;
-%   web: aktualność klienta z Orvala, ESLint (z regułami dostępności),
-%   formatowanie, testy Vitest, build.
-% - Zmiana trafia do main tylko po zielonym CI.
 
-\TODO{Treść sekcji.}
+Testy opisane w~\cref{sec:strategia-testow} uruchamia automatycznie usługa GitHub Actions. Proces
+ciągłej integracji startuje przy każdym PR (ang. \emph{pull request}) do gałęzi \kod{main} i~przy każdym
+wypchnięciu zmian do tej gałęzi, a~w~razie potrzeby można go też uruchomić ręcznie. Składa się
+z~dwóch niezależnych zadań, \kod{backend} i~\kod{web}, które działają równolegle na maszynach
+z~systemem Ubuntu. Gdy do gałęzi trafi nowa zmiana przed zakończeniem poprzedniego uruchomienia,
+poprzednie zostaje przerwane, więc wynik zawsze dotyczy najnowszej wersji kodu. Proces ma jedynie
+uprawnienie do odczytu repozytorium.
+
+Kroki obu zadań zestawia \cref{tab:ci}. Kroki wykonują się po kolei, a~niepowodzenie dowolnego
+z~nich kończy zadanie błędem.
+
+\begin{tabela}{llL}{Kroki procesu ciągłej integracji}{ci}
+  Zadanie & Krok & Co sprawdza \\ \midrule
+  \kod{backend} & formatowanie & zgodność kodu z~regułami \sciezka{.editorconfig}
+  (\kod{dotnet format}) \\
+  & budowanie & kompilację w~konfiguracji Release; ostrzeżenia kompilatora
+  i~analizatorów kodu są traktowane jak błędy \\
+  & kontrakt API & zgodność \sciezka{openapi.json} w~repozytorium z~dokumentem
+  wygenerowanym podczas budowania \\
+  & testy & testy jednostkowe, testy architektury i~testy integracyjne \\ \midrule
+  \kod{web} & klient API & zgodność klienta w~repozytorium z~kodem wygenerowanym przez Orval
+  z~\sciezka{openapi.json} \\
+  & lint & reguły ESLint dla Angulara i~dostępności oraz granice warstw aplikacji \\
+  & formatowanie & zgodność kodu z~konfiguracją Prettier \\
+  & testy & testy Vitest \\
+  & budowanie & wersję produkcyjną aplikacji \\
+\end{tabela}
+
+Budowanie backendu jest zarazem kontrolą jakości kodu. Wspólna konfiguracja projektów włącza
+zalecany zestaw analizatorów i~reguły stylu z~\sciezka{.editorconfig}, a~każde ostrzeżenie traktuje
+jak błąd. Testy integracyjne nie wymagają w~CI żadnej przygotowanej bazy. Maszyny GitHub Actions
+mają Dockera, więc Testcontainers tworzy kontener PostgreSQL tak samo jak na komputerze
+programisty.
+
+Dwa kroki pilnują zgodności backendu i~frontendu. Jak opisuje \cref{sec:obsluga-zadania}, dokument
+\sciezka{openapi.json} powstaje przy każdym budowaniu backendu i~jest przechowywany w~repozytorium.
+Zadanie \kod{backend} po budowaniu sprawdza, czy dokument się nie zmienił. Różnica oznacza, że
+programista zmienił endpoint, ale nie zapisał nowego kontraktu. Zadanie \kod{web} generuje
+z~tego dokumentu klienta API i~sprawdza, czy wynik zgadza się z~kodem w~repozytorium. Zmiana API
+bez aktualizacji klienta zatrzymuje więc proces, zanim frontend zacznie wysyłać żądania
+niezgodne z~backendem. Zgodność typów sprawdza potem samo budowanie frontendu, ponieważ
+komponenty korzystają z~wygenerowanych typów.
+
+Zmiany trafiają do gałęzi \kod{main} wyłącznie przez pull requesty, które scala się dopiero po
+pomyślnym zakończeniu obu zadań. Gałąź główna zawsze zawiera więc kod, który się buduje i~przechodzi
+wszystkie testy, a~z~niej powstaje wersja wdrażana na serwer.
 
 % -----------------------------------------------------------------------------
-\section{Wdrożenie}
+\section{Instrukcja wdrożenia}
 \label{sec:wdrozenie}
-% - Opis bez diagramu: VPS w OVHcloud, kontenery uruchamiane przez Docker
-%   Compose (API, PostgreSQL), Caddy jako reverse proxy serwujący też
-%   zbudowany frontend pod jedną domeną, automatyczny certyfikat HTTPS.
-% - Konfiguracja przez zmienne środowiskowe/sekrety; migracje bazy
-%   przy starcie; nagłówki przekazywane przez proxy (forwarded headers).
-% - Kroki wdrożenia nowej wersji (build obrazów, aktualizacja, restart).
 
-\TODO{Treść sekcji.}
+System działa na jednym serwerze VPS, a~jego składniki uruchamia Docker Compose jako
+kontenery we wspólnej sieci wewnętrznej (\cref{lst:compose}). Jedynym kontenerem dostępnym
+z~internetu jest \kod{caddy}. Obsługuje on HTTPS z~certyfikatem Let's Encrypt, przekazuje
+żądania \sciezka{/api/*} i~\sciezka{/media/*} do API, a~pozostałe obsługuje jako pliki
+frontendu, więc cały system działa pod jedną domeną. Kontener \kod{db} z~PostgreSQL~18 nie ma
+portu dostępnego z~zewnątrz, a~\kod{migrate} to ten sam obraz co \kod{api}, uruchamiany przy
+wdrożeniu w~celu zastosowania migracji.
+
+\begin{konsola}[float=!htb, caption={Fragment pliku \kod{docker-compose.yml}}, label={lst:compose}]
+services:
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./www:/srv:ro
+      - caddy-data:/data
+  api:
+    image: ghcr.io/rbk14/car-rental-api:${TAG}
+    env_file: [common.env, secrets/api.env]
+    volumes: [media:/app/media]
+    depends_on:
+      db: { condition: service_healthy }
+  migrate:
+    image: ghcr.io/rbk14/car-rental-api:${TAG}
+    command: ["migrate"]
+    profiles: [ops]
+    env_file: [common.env, secrets/migrator.env]
+    volumes: [media:/app/media]
+  db:
+    image: postgres:18
+    env_file: [secrets/db.env]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+\end{konsola}
+
+Konfigurację API przekazują zmienne środowiskowe. Ustawienia wspólne dla API i~migratora, takie
+jak środowisko \kod{Production} i~włączenie danych demonstracyjnych, znajdują się w~pliku
+\sciezka{common.env}. Hasła i~dane połączenia z~bazą są w~katalogu \sciezka{secrets}, który nie
+trafia do repozytorium i~jest dostępny tylko dla właściciela. Każdy kontener dostaje wyłącznie
+potrzebne mu sekrety.
+
+W~bazie istnieją dwie role. Rola \kod{rental\_migrator} jest właścicielem schematu i~korzysta
+z~niej kontener \kod{migrate}. Rola \kod{rental\_app}, z~której korzysta API, może tylko
+odczytywać i~modyfikować dane. Nawet przejęcie procesu API nie pozwala więc usunąć tabel ani
+zmienić ograniczeń, na których opiera się spójność danych.
+
+API działa za serwerem pośredniczącym, dlatego adres klienta i~informację o~HTTPS odczytuje
+z~nagłówków \kod{X-Forwarded-For} i~\kod{X-Forwarded-Proto}. Ufa im tylko wtedy, gdy
+przychodzą z~sieci Compose, czyli od Caddy, więc klient z~zewnątrz nie może ich podrobić. Caddy
+dodaje też do odpowiedzi nagłówki bezpieczeństwa, m.in. HSTS i~politykę CSP, która pozwala
+wykonywać tylko skrypty z~tej samej domeny.
+
+Wdrożenie nowej wersji przebiega następująco:
+\begin{enumerate}
+  \item na commicie z~gałęzi \kod{main}, który przeszedł ciągłą integrację, ustawia się
+        znacznik wersji, np. \kod{v1.0.0};
+  \item polecenie \kod{dotnet publish} buduje obraz API i~wysyła go do rejestru GitHub
+        Container Registry z~numerem wersji jako tagiem. Projekt nie ma pliku Dockerfile: obraz
+        buduje .NET SDK na podstawie oficjalnego obrazu ASP.NET Core, a~aplikacja działa w~nim
+        jako użytkownik bez uprawnień administratora;
+  \item polecenie \kod{npm run build} buduje frontend, a~wynik kopiuje się na serwer;
+  \item na serwerze ustawia się nowy numer wersji w~pliku \sciezka{.env}, uruchamia
+        \kod{docker compose run --rm migrate}, a~następnie \kod{docker compose up -d}.
+\end{enumerate}
+Kontener \kod{migrate} stosuje brakujące migracje i~wstawia dane startowe, których jeszcze nie
+ma, więc jego ponowne uruchomienie niczego nie zmienia. Poza środowiskiem deweloperskim API nie
+wykonuje migracji przy starcie. Ponieważ migracje działają przed uruchomieniem nowej wersji API,
+ich błąd zatrzymuje wdrożenie, a~dotychczasowa wersja działa dalej.
+
+Aby wycofać wdrożenie, ustawia się w~pliku \sciezka{.env} poprzedni numer wersji i~ponownie
+uruchamia \kod{docker compose up -d}. Migracje nie są cofane, dlatego wrócić można tylko do
+wersji zgodnej z~bieżącym schematem bazy.
