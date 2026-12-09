@@ -72,6 +72,7 @@ the reset procedure are described in the [backend README](backend/README.md#seed
 
 - [Backend README](backend/README.md): setup, configuration, demo data, API docs, tests
 - [Frontend README](web/README.md): setup, scripts, project structure, API client, tests
+- [DEPLOYMENT.md](DEPLOYMENT.md): deployment to a VM with Docker Compose, Caddy, Azure PostgreSQL and Key Vault
 - [backend/AGENTS.md](backend/AGENTS.md): backend architecture and coding rules
 - [web/AGENTS.md](web/AGENTS.md): frontend architecture and coding rules
 - API reference: Scalar at `/scalar` on the running API (Development); contract in
