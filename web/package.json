@@ -40,7 +40,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.13",
-    "angular-eslint": "22.6.0",
+    "angular-eslint": "22.8.0",
     "chrome-launcher": "^1.2.3",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
@@ -50,10 +50,15 @@
     "orval": "^8.48.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "typescript-eslint": "8.71.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "^5.0.0"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "overrides": {
+    "@jsverse/transloco-keys-manager": {
+      "glob": "^14.0.9"
+    }
   }
 }
