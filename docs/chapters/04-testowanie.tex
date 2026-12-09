@@ -68,7 +68,7 @@ Ryzyka RT-01 i~RT-02, które zestawia \cref{tab:ryzyka}, mają osobne testy. Pie
 pokazuje \cref{lst:test-wspolbieznosci}. Test loguje dziesięciu klientów i~wysyła jednocześnie
 dziesięć rezerwacji tego samego samochodu na ten sam termin.
 
-\begin{csharp}[float=tbp, caption={Test równoczesnych rezerwacji tego samego samochodu}, label={lst:test-wspolbieznosci}]
+\begin{csharp}[caption={Test równoczesnych rezerwacji tego samego samochodu}, label={lst:test-wspolbieznosci}]
 [Fact]
 public async Task Create_ManyCustomersBookTheSameCarAtOnce_ExactlyOneSucceeds()
 {
@@ -211,7 +211,7 @@ frontendu, więc cały system działa pod jedną domeną. Kontener \kod{db} z~Po
 portu dostępnego z~zewnątrz, a~\kod{migrate} to ten sam obraz co \kod{api}, uruchamiany przy
 wdrożeniu w~celu zastosowania migracji.
 
-\begin{konsola}[float=!htb, caption={Fragment pliku \kod{docker-compose.yml}}, label={lst:compose}]
+\begin{konsola}[caption={Fragment pliku \kod{docker-compose.yml}}, label={lst:compose}]
 services:
   caddy:
     image: caddy:2

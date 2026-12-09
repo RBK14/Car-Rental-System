@@ -37,7 +37,7 @@ zwrot) przez \texttt{IRentalStatus}. Żaden moduł nie czyta tabel innego moduł
 pilnują testy architektury w~ArchUnitNET. Test kończy się błędem, gdy moduł używa wewnętrznych klas
 innego modułu albo gdy domena Reservations zależy od infrastruktury lub ASP.NET Core.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/component_diagram.pdf}
   \caption{Diagram komponentów systemu}
@@ -64,7 +64,7 @@ ani tokenów użytkownika. Tabela \texttt{data\_protection\_keys} przechowuje kl
 Core szyfruje ciasteczko sesji. Dzięki temu sesje użytkowników nie wygasają po restarcie aplikacji.
 Jej strukturę, w~tym klucz główny typu \texttt{int}, narzuca biblioteka.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/erd_diagram.pdf}
   \caption{Fizyczny model danych (diagram ERD)}
@@ -99,7 +99,7 @@ stawka dobowa zależy od kategorii, a~nie od samochodu. Schemat doprowadzono kol
 drugiej i~trzeciej postaci normalnej. Najważniejsze decyzje zebrano w~\cref{tab:normalizacja}.
 
 % \begin{noindent}
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \small
   \caption{Decyzje podjęte podczas normalizacji}
@@ -196,7 +196,7 @@ Pracownik wydaje samochód, a~po jego zwrocie rezerwacja kończy się w~stanie \
 Pozostałe stany końcowe to \emph{Anulowana}, gdy klient lub pracownik zrezygnuje przed wydaniem,
 oraz \emph{Nieodebrana}, gdy klient nie zgłosi się w~ciągu godziny od początku wynajmu.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/reservation_state_diagram.pdf}
   \caption{Diagram stanów rezerwacji}
@@ -230,7 +230,7 @@ Najważniejsze procesy, czyli rezerwację, wydanie i~zwrot samochodu, przedstawi
 sekwencji. Ich przebieg biznesowy opisują przypadki użycia, dlatego poniżej omówiono tylko decyzje
 techniczne.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/sequence_diagram_reservation.pdf}
   \caption{Diagram sekwencji utworzenia rezerwacji}
@@ -245,7 +245,7 @@ ograniczenie wykluczające przy wstawianiu wiersza, więc dwie równoczesne reze
 terminu nie mogą przejść obie. Przegrana dostaje błąd \texttt{Reservations.Overlap}. Rezerwacja
 zapisuje stawkę dobową z~chwili utworzenia, dlatego późniejsza zmiana cennika nie zmienia jej ceny.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/sequence_diagram_issue.pdf}
   \caption{Diagram sekwencji wydania samochodu}
@@ -258,7 +258,7 @@ pracowników nie wyda równocześnie tego samego auta, a~wydanie zostanie odrzuc
 klient go nie zwróci (RB-26). Stan samochodu Reservations sprawdza przez port \texttt{ICarCatalog}.
 Przy wydaniu powstaje protokół z~przebiegiem i~poziomem paliwa lub baterii.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/sequence_diagram_return.pdf}
   \caption{Diagram sekwencji zwrotu samochodu}

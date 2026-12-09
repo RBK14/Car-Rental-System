@@ -68,7 +68,7 @@ ograniczonego zakresu pierwszej wersji. Słabości dotyczą uproszczeń: symulow
 i~ręcznej obsługi stanów. Największe zagrożenia to współbieżne rezerwacje, błędy uprawnień
 i~częściowo wykonane operacje.
 
-\begin{tabela}[tbp]{LL}{Analiza SWOT systemu}{swot}
+\begin{tabela}{LL}{Analiza SWOT systemu}{swot}
   \textbf{Mocne strony} & \textbf{Słabe strony} \\ \midrule
   \textbullet~Kompletny podstawowy cykl wynajmu \newline
   \textbullet~Jawne reguły zapobiegające podwójnym rezerwacjom \newline
@@ -145,7 +145,7 @@ Gość przegląda ofertę, szuka samochodu dostępnego w~wybranym terminie oraz 
 loguje. Klient tworzy i~opłaca rezerwację, a~następnie przegląda ją i~w~razie potrzeby anuluje
 przed wydaniem samochodu. Przypadki użycia obu ról przedstawia \cref{fig:uc-klient}.
 
-\begin{figure}[tb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.68\textwidth]{figures/uc_diagram_customer.pdf}
   \caption{Diagram przypadków użycia Gościa i~Klienta}
@@ -156,7 +156,7 @@ Pracownik prowadzi bieżącą obsługę wynajmu: wydaje i~przyjmuje samochody, n
 wyjątkowe, rozwiązuje kolizje terminów przez zamianę auta lub anulowanie rezerwacji i~utrzymuje
 aktualny stan floty. Jego przypadki użycia przedstawia \cref{fig:uc-pracownik}.
 
-\begin{figure}[tb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.68\textwidth]{figures/uc_diagram_staff.pdf}
   \caption{Diagram przypadków użycia Pracownika}
@@ -167,7 +167,7 @@ Administrator odpowiada za konfigurację: kategorie i~ich stawki dobowe, słowni
 w~formularzu samochodu oraz konta pracowników, ich role i~blokady. Jego przypadki użycia
 przedstawia \cref{fig:uc-administrator}.
 
-\begin{figure}[tb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{figures/uc_diagram_admin.pdf}
   \caption{Diagram przypadków użycia Administratora}
