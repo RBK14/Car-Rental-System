@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, Injector, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
@@ -19,6 +19,7 @@ import { FieldControl } from '@shared/ui/form-field/field-control';
 import { FormField } from '@shared/ui/form-field/form-field';
 import { ErrorMessages } from '@shared/util/errors/error-messages';
 import { applyServerErrors } from '@shared/util/forms/apply-server-errors';
+import { focusFirstInvalid } from '@shared/util/forms/focus-first-invalid';
 import { isApiError } from '@shared/util/http/api-error';
 import { safeReturnUrl } from '../data-access/return-url';
 
@@ -126,6 +127,8 @@ export class RegisterPage {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly messages = inject(ErrorMessages);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   protected readonly paths = AppPaths;
   protected readonly submitting = signal(false);
@@ -166,7 +169,11 @@ export class RegisterPage {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.submitting()) {
+    if (this.form.invalid) {
+      focusFirstInvalid(this.host, this.injector);
+      return;
+    }
+    if (this.submitting()) {
       return;
     }
     this.submitting.set(true);

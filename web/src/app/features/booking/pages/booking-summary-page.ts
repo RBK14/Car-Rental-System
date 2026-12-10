@@ -3,7 +3,9 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   LOCALE_ID,
   numberAttribute,
@@ -32,6 +34,7 @@ import {
   type RentalPeriod,
 } from '@shared/util/dates/rental-period';
 import { ErrorMessages } from '@shared/util/errors/error-messages';
+import { focusFirstInvalid } from '@shared/util/forms/focus-first-invalid';
 import { runAction } from '@shared/util/http/run-action';
 import { BookingStore } from '../data-access/booking-store';
 
@@ -81,6 +84,8 @@ export class BookingSummaryPage {
   private readonly router = inject(Router);
   private readonly messages = inject(ErrorMessages);
   private readonly locale = inject(LOCALE_ID);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   protected readonly user = inject(AuthStore).user;
   protected readonly paths = AppPaths;
 
@@ -128,7 +133,11 @@ export class BookingSummaryPage {
     const carId = this.carId();
     const period = this.period();
     this.termsError.set(!this.terms.value);
-    if (!this.terms.value || carId === undefined || !period || this.submitting()) {
+    if (!this.terms.value) {
+      focusFirstInvalid(this.host, this.injector);
+      return;
+    }
+    if (carId === undefined || !period || this.submitting()) {
       return;
     }
     this.submitting.set(true);
