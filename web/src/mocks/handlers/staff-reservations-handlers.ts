@@ -316,6 +316,10 @@ export const staffReservationsHandlers = [
       if (hasRentalInProgress(r.carId, mockDb().reservations, r.id)) {
         return problem(409, 'Reservations.CarStillRented');
       }
+      // RT-05: the issue mileage cannot go below the car's recorded mileage.
+      if (body.mileage! < mockDb().cars.find((c) => c.id === r.carId)!.mileage) {
+        return problem(409, 'Reservations.InvalidIssueMileage');
+      }
       r.handovers.push({
         id: mockDb().nextId(),
         kind: 'Issue',
