@@ -146,7 +146,23 @@ pracownika. W~każdej ścieżce sprawdzano, czy odnośnik \enquote{Przejdź do t
 każdy element interaktywny jest osiągalny klawiszem Tab i~ma widoczny fokus, czy okna dialogowe
 zatrzymują fokus i~zwracają go po zamknięciu oraz czy komunikaty błędów są powiązane z~polami.
 
-\TODO{Potwierdzić wynik ręcznego testu klawiatury i~opisać ewentualne poprawki.}
+Wszystkie trzy ścieżki udało się przejść do końca bez użycia myszy. Odnośnik \enquote{Przejdź do
+treści} przenosi fokus na główną treść strony i~tam też trafia fokus po każdej zmianie widoku.
+Każdy element interaktywny ma widoczne obramowanie fokusu. Okno potwierdzenia nie pozwala wyjść
+z~niego klawiszem Tab, a~po zamknięciu klawiszem Escape oddaje fokus przyciskowi, który je
+otworzył. Menu użytkownika obsługuje strzałki i~klawisz Escape. Błędy walidacji pól są powiązane
+z~polami, a~błąd zwrócony przez serwer, np. przy logowaniu nieprawidłowym hasłem, czytnik ekranu
+odczytuje od razu, ponieważ komunikat ma rolę \kod{alert}.
+
+Test wykazał dwa problemy, które poprawiono. Po potwierdzeniu rezerwacji bez akceptacji regulaminu
+komunikat błędu pojawiał się przy polu wyboru, ale fokus zostawał na przycisku, więc użytkownik
+czytnika ekranu nie wiedział, dlaczego rezerwacja nie powstała. Ten sam problem dotyczył formularza
+rejestracji. Po poprawce odrzucone wysłanie formularza przenosi fokus na pierwsze błędne pole,
+a~czytnik odczytuje powiązany z~nim komunikat. Drugi problem dotyczył logowania: po zalogowaniu
+aplikacja zmienia układ strony na panel albo część publiczną, a~nowy układ nie przenosił fokusu na
+główną treść, więc fokus trafiał na początek dokumentu. Teraz fokus pozostaje w~miejscu wybranym
+przez przeglądarkę tylko przy pierwszym wczytaniu aplikacji. Obie poprawki mają testy frontendu,
+które bez nich nie przechodzą.
 
 % -----------------------------------------------------------------------------
 \section{Ciągła integracja}
