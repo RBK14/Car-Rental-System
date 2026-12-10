@@ -17,9 +17,12 @@ export const MAIN_CONTENT_ID = 'main-content';
 export class MainContent {
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    let first = true;
-    inject(Router)
-      .events.pipe(
+    const router = inject(Router);
+    // Only the first load of the app keeps the browser's focus. A layout created later (e.g. the panel after logging
+    // in) is created during a navigation, and its <main> must take the focus when that navigation ends.
+    let first = !router.navigated;
+    router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )

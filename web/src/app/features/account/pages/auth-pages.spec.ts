@@ -43,6 +43,15 @@ describe('LoginPage', () => {
     await waitFor(() => expect(router.url).toBe(returnUrl));
   });
 
+  it('moves the focus to the main content of the next layout after signing in', async () => {
+    const { router } = await openApp('/logowanie');
+
+    await fill('jan.kowalski@example.com', 'Haslo123!');
+
+    await waitFor(() => expect(router.url).toBe('/'));
+    await waitFor(() => expect(document.getElementById('main-content')).toHaveFocus());
+  });
+
   it('ignores a return address of another site', async () => {
     const { router } = await openApp(
       `/logowanie?returnUrl=${encodeURIComponent('//evil.example')}`,
