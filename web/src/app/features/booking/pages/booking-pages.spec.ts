@@ -27,6 +27,11 @@ describe('BookingSummaryPage', () => {
     expect(
       screen.getByText('Zaakceptuj regulamin, żeby zarezerwować samochód.'),
     ).toBeInTheDocument();
+    // The keyboard and screen reader user lands on the checkbox, which reads the error.
+    await waitFor(() => expect(screen.getByRole('checkbox')).toHaveFocus());
+    expect(screen.getByRole('checkbox')).toHaveAccessibleDescription(
+      'Zaakceptuj regulamin, żeby zarezerwować samochód.',
+    );
     expect(mockDb().reservations).toHaveLength(before);
 
     await userEvent.click(screen.getByRole('checkbox'));

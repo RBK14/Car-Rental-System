@@ -84,6 +84,15 @@ describe('RegisterPage', () => {
     expect(auth.register).not.toHaveBeenCalled();
   });
 
+  it('moves the focus to the first invalid field when the form is rejected', async () => {
+    await openApp('/rejestracja');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Załóż konto' }));
+
+    await waitFor(() => expect(screen.getByLabelText('Imię')).toHaveFocus());
+    expect(screen.getByLabelText('Imię')).toHaveAccessibleDescription('To pole jest wymagane.');
+  });
+
   it('shows a taken e-mail at the field', async () => {
     const { auth } = await openApp('/rejestracja');
     auth.register.mockRejectedValueOnce(
