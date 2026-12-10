@@ -2062,7 +2062,7 @@
             }
           },
           "409": {
-            "description": "Conflict. Error codes: Reservations.CannotIssue, Reservations.CarStillRented, Reservations.CarUnavailable, Reservations.ConcurrentModification.",
+            "description": "Conflict. Error codes: Reservations.CannotIssue, Reservations.CarStillRented, Reservations.CarUnavailable, Reservations.InvalidIssueMileage, Reservations.ConcurrentModification.",
             "content": {
               "application/problem+json": {
                 "schema": {

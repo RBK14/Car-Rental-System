@@ -107,6 +107,10 @@ internal static partial class Errors
             "Reservations.CarStillRented",
             "The car has an active rental that blocks it.");
 
+        public static readonly Error InvalidIssueMileage = Error.Conflict(
+            "Reservations.InvalidIssueMileage",
+            "Issue mileage must be greater than or equal to the car's recorded mileage.");
+
         public static readonly Error InvalidReturnMileage = Error.Conflict(
             "Reservations.InvalidReturnMileage",
             "Return mileage must be greater than or equal to the issue mileage.");
