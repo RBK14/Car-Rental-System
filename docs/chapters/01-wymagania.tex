@@ -4,7 +4,7 @@
 Rozdział opisuje, dla kogo powstaje system, jakie problemy rozwiązuje i~jakie wymagania z~tego
 wynikają. Skupia się na decyzjach, które kształtują projekt systemu. Najpierw przedstawiono klienta
 i~jego problem, a~następnie analizę systemu metodą celów, problemów i~krytycznych czynników sukcesu
-uzupełnioną analizą SWOT. Dalej opisano zakres, aktorów i~przypadki użycia, wymagania funkcjonalne
+uzupełnioną analizą SWOT. Dalej opisano zakres systemu, role użytkowników, wymagania funkcjonalne
 i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej i~kosztu
 wytworzenia.
 
@@ -132,131 +132,16 @@ telematyka, automatyczna weryfikacja prawa jazdy, rozbudowane raportowanie, likw
 powiadomienia, wiele lokalizacji, usługi dodatkowe oraz aplikacja mobilna.
 
 % -----------------------------------------------------------------------------
-\FloatBarrier
-\section{Aktorzy i przypadki użycia}
-\label{sec:przypadki-uzycia}
+\section{Wymagania funkcjonalne i niefunkcjonalne}
+\label{sec:wymagania}
 
 System ma cztery role: Gość, czyli użytkownik niezalogowany, Klient, Pracownik wypożyczalni
 i~Administrator. Klient dziedziczy możliwości Gościa, a~Administrator ma wszystkie uprawnienia
 Pracownika. Rezerwacje tworzy wyłącznie Klient. Klienci zakładają konta sami, a~konta Pracowników
-i~Administratorów tworzy Administrator. Przypadki użycia każdej roli przedstawiają osobne diagramy.
+i~Administratorów tworzy Administrator.
 
-Gość przegląda ofertę, szuka samochodu dostępnego w~wybranym terminie oraz zakłada konto lub się
-loguje. Klient tworzy i~opłaca rezerwację, a~następnie przegląda ją i~w~razie potrzeby anuluje
-przed wydaniem samochodu. Przypadki użycia obu ról przedstawia \cref{fig:uc-klient}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.68\textwidth]{figures/uc_diagram_customer.pdf}
-  \caption{Diagram przypadków użycia Gościa i~Klienta}
-  \label{fig:uc-klient}
-\end{figure}
-
-Pracownik prowadzi bieżącą obsługę wynajmu: wydaje i~przyjmuje samochody, nadaje statusy
-wyjątkowe, rozwiązuje kolizje terminów przez zamianę auta lub anulowanie rezerwacji i~utrzymuje
-aktualny stan floty. Jego przypadki użycia przedstawia \cref{fig:uc-pracownik}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.68\textwidth]{figures/uc_diagram_staff.pdf}
-  \caption{Diagram przypadków użycia Pracownika}
-  \label{fig:uc-pracownik}
-\end{figure}
-
-Administrator odpowiada za konfigurację: kategorie i~ich stawki dobowe, słowniki używane
-w~formularzu samochodu oraz konta pracowników, ich role i~blokady. Jego przypadki użycia
-przedstawia \cref{fig:uc-administrator}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.7\textwidth]{figures/uc_diagram_admin.pdf}
-  \caption{Diagram przypadków użycia Administratora}
-  \label{fig:uc-administrator}
-\end{figure}
-
-Poniżej opisano w~pełni dwa przypadki użycia, które tworzą rdzeń procesu wynajmu. Diagramy
-sekwencji tych procesów zawiera \cref{sec:procesy}.
-
-\subsection{Utworzenie i~opłacenie rezerwacji}
-
-Opis obejmuje przypadki UC-06 i~UC-17. Aktorem jest Klient, który jest zalogowany i~wybrał
-samochód oraz termin wynajmu, w~którym zwrot następuje później niż odbiór.
-
-Scenariusz główny:
-\begin{enumerate}
-  \item Klient wybiera samochód z~listy wyników.
-  \item System pokazuje podsumowanie: stawkę dobową, liczbę rozpoczętych dób, cenę całkowitą
-        i~informację, że gwarantowana jest kategoria i~skrzynia biegów, a~nie konkretny egzemplarz.
-  \item Klient potwierdza swoje dane, akceptuje regulamin i~zatwierdza rezerwację.
-  \item System ponownie sprawdza, czy samochód jest dostępny, nadaje rezerwacji unikalny numer,
-        np. \texttt{R-2026-000123}, zapisuje ją z~utrwaloną stawką dobową i~nadaje status
-        \emph{Oczekuje na płatność}.
-  \item Klient przechodzi do testowej płatności i~klika \enquote{Zapłać}.
-  \item System blokuje rezerwację klienta na czas operacji, obciąża saldo przez symulowaną bramkę
-        płatności, zapisuje płatność i~w~tej samej transakcji zmienia status na
-        \emph{Potwierdzona}.
-\end{enumerate}
-
-Scenariusze alternatywne:
-\begin{itemize}
-  \item \emph{Samochód zajęty w~międzyczasie} -- inny klient zarezerwował ten termin między
-        wyświetleniem oferty a~zatwierdzeniem. Baza danych odrzuca nakładającą się rezerwację,
-        a~system prosi o~wybór innego samochodu.
-  \item \emph{Samochód przetrzymywany przez poprzedniego klienta} -- poprzedni wynajem przekroczył
-        termin zwrotu, więc system nie przyjmuje nowej rezerwacji tego auta.
-  \item \emph{Ponowne kliknięcie \enquote{Zapłać}} -- saldo wynosi już zero, więc system nie
-        zapisuje drugiej płatności ani nie zmienia statusu.
-  \item \emph{Anulowanie przed wydaniem} -- klient anuluje rezerwację w~statusie
-        \emph{Oczekuje na płatność} lub \emph{Potwierdzona}. System nadaje status
-        \emph{Anulowana} i~zwalnia termin, a~płatność testowa pozostaje w~historii.
-\end{itemize}
-
-Po zakończeniu scenariusza głównego rezerwacja ma status \emph{Potwierdzona}, utrwaloną cenę
-i~zapis jednej płatności, a~samochodu nie można zarezerwować w~tym terminie.
-
-\subsection{Wydanie i~zwrot samochodu}
-
-Opis obejmuje przypadki UC-10 i~UC-11. Aktorem jest zalogowany Pracownik lub Administrator,
-a~rezerwacja ma status \emph{Potwierdzona}.
-
-Scenariusz główny:
-\begin{enumerate}
-  \item Klient zgłasza się po samochód, a~pracownik wyszukuje jego rezerwację.
-  \item Pracownik wpisuje przebieg, procentowy poziom paliwa lub baterii i~opcjonalną notatkę,
-        a~następnie zatwierdza wydanie.
-  \item System sprawdza, że samochód nie jest wynajęty ani niedostępny, zapisuje protokół wydania
-        i~zmienia status na \emph{Samochód wydany}.
-  \item Po zakończeniu wynajmu klient oddaje samochód, a~pracownik otwiera aktywną rezerwację.
-  \item Pracownik wpisuje przebieg, poziom paliwa lub baterii i~opcjonalną notatkę o~stanie auta.
-  \item System sprawdza, że przebieg nie jest mniejszy niż przy wydaniu, zapisuje protokół zwrotu,
-        aktualizuje przebieg samochodu i~nadaje status \emph{Zakończona}.
-\end{enumerate}
-
-Scenariusze alternatywne:
-\begin{itemize}
-  \item \emph{Samochód wciąż wynajęty przez poprzedniego klienta} -- system blokuje wydanie,
-        a~rezerwacje kolidujące z~przetrzymanym autem pokazuje na liście konfliktów. Pracownik
-        wybiera z~podpowiedzi wolny samochód tej samej kategorii i~z~tą samą skrzynią biegów, a~cena
-        się nie zmienia. Jeśli takiego auta nie ma, może anulować rezerwację.
-  \item \emph{Klient nie odebrał samochodu} -- najwcześniej godzinę po planowanym rozpoczęciu
-        pracownik nadaje status \emph{Nieodebrana}, co zwalnia termin.
-  \item \emph{Samochód wymaga serwisu po zwrocie} -- pracownik zaznacza to przy zwrocie,
-        a~system oznacza auto jako \emph{Niedostępne} z~powodem \enquote{serwis}. Samochód znika
-        z~oferty do czasu ponownego udostępnienia.
-  \item \emph{Spóźniony zwrot} -- po planowanym końcu wynajmu pracownik nadaje status
-        \emph{Opóźniony zwrot}. Może wydłużyć termin, opcjonalnie z~karą i~jej powodem, albo
-        przyjąć samochód i~zakończyć wynajem, także przy niezerowym saldzie.
-\end{itemize}
-
-Po zakończeniu scenariusza głównego rezerwacja ma protokoły wydania i~zwrotu oraz status
-\emph{Zakończona}, a~samochód wraca do puli dostępnych aut, chyba że oznaczono go jako
-niedostępny.
-
-% -----------------------------------------------------------------------------
-\section{Wymagania funkcjonalne i niefunkcjonalne}
-\label{sec:wymagania}
-
-\Cref{tab:wymagania-funkcjonalne} zestawia wymagania funkcjonalne systemu.
+\Cref{tab:wymagania-funkcjonalne} zestawia wymagania funkcjonalne systemu wraz z~rolami, których
+one dotyczą.
 
 \begin{tabeladluga}{lL>{\raggedright\arraybackslash}p{3.4cm}}{Wymagania funkcjonalne}{wymagania-funkcjonalne}
     {\textbf{ID} & \textbf{Opis} & \textbf{Aktor}}
