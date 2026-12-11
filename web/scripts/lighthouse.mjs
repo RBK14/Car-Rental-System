@@ -1,6 +1,8 @@
 // Runs Lighthouse against the production build (scripts/serve-dist.mjs, /api proxied to the backend), on mobile and
-// desktop, as a guest and as the demo accounts of the backend seeder (customer, staff, admin), and writes HTML and
-// JSON reports to lighthouse-reports/<role>/.
+// desktop, as a guest and as the demo accounts of the backend seeder (customer, staff, admin). Each form is one
+// Lighthouse user flow with a step per page: lighthouse-reports/summary.<form>.html is Lighthouse's flow report, which
+// opens on a summary of every page and holds each page's full report; the same reports are also written per page, as
+// HTML and JSON, to lighthouse-reports/<role>/.
 // Needs a fresh "npm run build" and the backend running in Development with demo data (see ../backend/README.md).
 // Demo accounts use Seed:DemoPassword from the backend's appsettings.Development.json. The administrator's password
 // is a user secret of the AppHost, so the admin pages run only when CRS_ADMIN_PASSWORD is set.
@@ -12,8 +14,9 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import * as chromeLauncher from 'chrome-launcher';
-import lighthouse from 'lighthouse';
+import { generateReport, startFlow } from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
+import puppeteer from 'puppeteer-core';
 import { startServer } from './serve-dist.mjs';
 
 const PORT = 4300;
@@ -207,7 +210,8 @@ try {
   // A fresh profile, like an incognito window: no extensions, no stored data, cookie notice visible.
   chrome = await chromeLauncher.launch({ chromeFlags: ['--headless=new'] });
 
-  const rows = [];
+  // Sign in once per role; the session serves both forms.
+  const sessions = [];
   for (const role of roles) {
     let cookie;
     let cookies = [];
@@ -215,59 +219,80 @@ try {
       const password = role.password();
       if (!password) {
         console.log(
-          `${role.name}: no password (see the comment at the top of this script), skipped\n`,
+          `${role.name}: no password (see the comment at the top of this script), skipped`,
         );
         continue;
       }
       cookies = await signIn(role.email, password);
       cookie = cookies.map(({ name, value }) => `${name}=${value}`).join('; ');
     }
-    await setSession(chrome, cookies);
-
     const pages = args.pages ? args.pages.split(',') : await role.pages(cookie);
     mkdirSync(join(reportsDir, role.name), { recursive: true });
+    sessions.push({ role: role.name, cookies, pages });
+  }
+  console.log();
 
-    for (const form of forms) {
-      for (const page of pages) {
-        const url = BASE_URL + page;
-        process.stdout.write(`${role.name.padEnd(9)} ${form.name.padEnd(8)} ${page} ... `);
-        const result = await lighthouse(
-          url,
-          { port: chrome.port, output: ['html', 'json'], logLevel: 'error' },
-          form.config,
-        );
-        if (!result) throw new Error(`Lighthouse returned no result for ${url}`);
+  const browser = await puppeteer.connect({
+    browserURL: `http://127.0.0.1:${chrome.port}`,
+    defaultViewport: null,
+  });
+  const rows = [];
+  for (const form of forms) {
+    const page = await browser.newPage();
+    const flow = await startFlow(page, {
+      name: `Car Rental System (${form.name})`,
+      config: form.config,
+      flags: { logLevel: 'error' },
+    });
+    for (const { role, cookies, pages } of sessions) {
+      await setSession(chrome, cookies);
+      for (const path of pages) {
+        process.stdout.write(`${role.padEnd(9)} ${form.name.padEnd(8)} ${path} ... `);
+        // A flow keeps storage between navigations unless told otherwise; each page is measured as a cold load.
+        await flow.navigate(BASE_URL + path, {
+          name: `${role}: ${path}`,
+          disableStorageReset: false,
+        });
+        console.log('done');
+      }
+    }
+    await page.close();
 
-        const [html, json] = result.report;
-        const file = join(reportsDir, role.name, `${slug(page)}.${form.name}`);
-        writeFileSync(`${file}.html`, html);
-        writeFileSync(`${file}.json`, json);
+    process.stdout.write(`${form.name}: auditing ... `);
+    const flowResult = await flow.createFlowResult();
+    writeFileSync(
+      join(reportsDir, `summary.${form.name}.html`),
+      generateReport(flowResult, 'html'),
+    );
+    console.log('done\n');
 
-        const score = (id) => Math.round((result.lhr.categories[id]?.score ?? 0) * 100);
+    let step = 0;
+    for (const { role, pages } of sessions) {
+      for (const path of pages) {
+        const { lhr } = flowResult.steps[step++];
+        const file = join(reportsDir, role, `${slug(path)}.${form.name}`);
+        writeFileSync(`${file}.html`, generateReport(lhr, 'html'));
+        writeFileSync(`${file}.json`, JSON.stringify(lhr, null, 2));
+
+        const score = (id) => Math.round((lhr.categories[id]?.score ?? 0) * 100);
         // A guard that sends the page elsewhere (e.g. to the sign-in) means the audit measured the wrong screen.
-        const finalPath = new URL(result.lhr.finalDisplayedUrl).pathname;
-        const redirected = finalPath !== new URL(url).pathname;
-        const row = {
-          role: role.name,
-          page,
+        const finalPath = new URL(lhr.finalDisplayedUrl).pathname;
+        const redirected = finalPath !== new URL(BASE_URL + path).pathname;
+        rows.push({
+          role,
+          page: path,
           form: form.name,
           performance: score('performance'),
           accessibility: score('accessibility'),
           'best-practices': score('best-practices'),
           seo: score('seo'),
           ...(redirected ? { redirectedTo: finalPath } : {}),
-        };
-        rows.push(row);
-        const runtimeError = result.lhr.runtimeError?.message;
-        console.log(
-          runtimeError
-            ? `error: ${runtimeError}`
-            : `perf ${row.performance}${redirected ? `, redirected to ${finalPath}` : ''}`,
-        );
+          ...(lhr.runtimeError ? { error: lhr.runtimeError.message } : {}),
+        });
       }
     }
-    console.log();
   }
+  await browser.disconnect();
 
   console.table(rows);
   writeFileSync(join(reportsDir, 'summary.json'), JSON.stringify(rows, null, 2));
