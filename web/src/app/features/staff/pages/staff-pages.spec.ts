@@ -141,6 +141,32 @@ describe('HandoverPage', () => {
     expect(statusOf(id)).toBe('Confirmed');
   });
 
+  it("refuses an issue mileage below the car's recorded mileage", async () => {
+    const db = mockDb();
+    const inRental = new Set(
+      db.reservations
+        .filter((item) => item.status === 'CarIssued' || item.status === 'LateReturn')
+        .map((item) => item.carId),
+    );
+    const reservation = db.reservations.find(
+      (item) => item.status === 'Confirmed' && !inRental.has(item.carId),
+    )!;
+    db.cars.find((car) => car.id === reservation.carId)!.mileage = 29_000;
+    await openAsStaff(`/panel/rezerwacje/${reservation.id}/wydanie`);
+    const mileage = await screen.findByLabelText('Przebieg (km)');
+
+    await userEvent.clear(mileage);
+    await userEvent.type(mileage, '100');
+    await userEvent.click(screen.getByRole('button', { name: 'Wydaj samochód' }));
+
+    expect(
+      await screen.findByText(
+        'Przebieg przy wydaniu nie może być mniejszy niż ostatni zapisany przebieg samochodu.',
+      ),
+    ).toBeInTheDocument();
+    expect(statusOf(reservation.id)).toBe('Confirmed');
+  });
+
   it('refuses a lower mileage and takes the car back with "wymaga serwisu"', async () => {
     const id = reservationId('WA 109AA', 'CarIssued');
     const { router } = await openAsStaff(`/panel/rezerwacje/${id}/zwrot`);

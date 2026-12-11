@@ -91,6 +91,40 @@ public sealed class HandoverEndpointsTests(CarRentalApiFactory factory)
     }
 
     [Fact]
+    public async Task Issue_BelowRecordedCarMileage_Returns409InvalidIssueMileage()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        await ReservationTestData.SetCarMileageAsync(factory, car.Id, 29_000);
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(), startAt, endAt, ReservationStatus.Confirmed);
+
+        using var staff = await SignInStaffAsync();
+        var response = await staff.PostAsJsonAsync(IssueUri(reservationId), new { mileage = 100, energyLevel = 50 });
+
+        await ReservationTestData.AssertProblemCodeAsync(response, HttpStatusCode.Conflict, "Reservations.InvalidIssueMileage");
+        await using var scope = factory.Services.CreateAsyncScope();
+        var reservation = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Reservations.AsNoTracking()
+            .SingleAsync(existing => existing.Id == reservationId);
+        Assert.Equal(ReservationStatus.Confirmed, reservation.Status);
+    }
+
+    [Fact]
+    public async Task Issue_AtRecordedCarMileage_Succeeds()
+    {
+        var car = await ReservationTestData.InsertAvailableCarAsync(factory);
+        await ReservationTestData.SetCarMileageAsync(factory, car.Id, 29_000);
+        var (startAt, endAt) = ReservationTestData.NewTerm();
+        var reservationId = await ReservationTestData.InsertReservationAsync(
+            factory, car.Id, car.CategoryId, car.Transmission.ToString(), startAt, endAt, ReservationStatus.Confirmed);
+
+        using var staff = await SignInStaffAsync();
+        var response = await staff.PostAsJsonAsync(IssueUri(reservationId), new { mileage = 29_000, energyLevel = 50 });
+
+        response.EnsureSuccessStatusCode();
+    }
+
+    [Fact]
     public async Task Return_UpdatesMileageAndCompletesWithOutstandingBalance()
     {
         var car = await ReservationTestData.InsertAvailableCarAsync(factory);

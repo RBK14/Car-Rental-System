@@ -17,7 +17,7 @@ namespace CarRental.Api.Modules.Reservations.Handover;
 
 /// <summary>
 /// Issues the car for a confirmed reservation (RB-09). Blocked while the car has an active rental (RB-26)
-/// or is unavailable/retired (UC-10 A2).
+/// or is unavailable/retired (UC-10 A2). The issue mileage cannot be lower than the car's recorded mileage (RT-05).
 /// </summary>
 internal static class IssueCar
 {
@@ -35,6 +35,7 @@ internal static class IssueCar
                 Errors.Reservations.CannotIssue,
                 Errors.Reservations.CarStillRented,
                 Errors.Reservations.CarUnavailable,
+                Errors.Reservations.InvalidIssueMileage,
                 Errors.Reservations.ConcurrentModification);
 
     private static async Task<IResult> HandleAsync(
@@ -94,6 +95,11 @@ internal static class IssueCar
                 if (car.Status is CarStatus.Unavailable or CarStatus.Retired)
                 {
                     return Errors.Reservations.CarUnavailable;
+                }
+
+                if (request.Mileage!.Value < car.Mileage)
+                {
+                    return Errors.Reservations.InvalidIssueMileage;
                 }
 
                 var result = reservation.Issue(

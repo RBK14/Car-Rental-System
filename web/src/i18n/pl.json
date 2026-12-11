@@ -1187,6 +1187,7 @@
       "InvalidDateRange": "Data końcowa musi być późniejsza niż początkowa.",
       "InvalidEndAt": "Data zwrotu musi być późniejsza niż data odbioru.",
       "InvalidEnergyLevel": "Poziom paliwa lub baterii musi wynosić od 0 do 100%.",
+      "InvalidIssueMileage": "Przebieg przy wydaniu nie może być mniejszy niż ostatni zapisany przebieg samochodu.",
       "InvalidLimit": "Nieprawidłowa liczba pozycji na liście.",
       "InvalidMileage": "Przebieg nie może być ujemny.",
       "InvalidPenaltyAmount": "Kwota kary musi być większa od zera.",

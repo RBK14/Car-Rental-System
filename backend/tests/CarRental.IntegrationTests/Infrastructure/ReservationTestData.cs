@@ -103,6 +103,16 @@ internal static class ReservationTestData
         return new SeededCar(carId, categoryId.Value, transmission, rate);
     }
 
+    public static async Task SetCarMileageAsync(CarRentalApiFactory factory, long carId, int mileage)
+    {
+        await using var connection = new NpgsqlConnection(factory.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("UPDATE fleet.cars SET mileage = @mileage WHERE id = @id", connection);
+        command.Parameters.AddWithValue("mileage", mileage);
+        command.Parameters.AddWithValue("id", carId);
+        await command.ExecuteNonQueryAsync();
+    }
+
     public static async Task SetCarStatusAsync(CarRentalApiFactory factory, long carId, CarStatus status)
     {
         await using var scope = factory.Services.CreateAsyncScope();
