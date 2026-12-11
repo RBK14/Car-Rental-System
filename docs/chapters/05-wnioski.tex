@@ -1,4 +1,21 @@
 \chapter{Wnioski}
 \label{chap:wnioski}
 
-\TODO{Treść rozdziału.}
+Zrealizowany system spełnia główny cel projektu. Klient samodzielnie znajduje wolny samochód,
+poznaje cenę i~rezerwuje go, a~pracownik w~jednym miejscu obsługuje rezerwacje, wydania, zwroty
+i~flotę. Rozwiązuje to problemy opisane w~\cref{sec:opis-problemu}: rozproszenie danych i~ręczną
+aktualizację dostępności samochodów.
+
+Najważniejszą decyzją projektową okazało się powierzenie reguł spójności bazie danych.
+Ograniczenie wykluczające, złożone klucze obce i~współbieżność optymistyczna sprawiają, że
+podwójnej rezerwacji nie da się zapisać nawet przy błędzie w~kodzie aplikacji. Testy integracyjne
+z~prawdziwą bazą PostgreSQL potwierdziły to także dla równoczesnych żądań.
+
+Automatyzacja okazała się równie ważna jak sam kod. Kontrakt OpenAPI, generowany klient API
+i~proces ciągłej integracji wykrywają niezgodności między frontendem a~backendem, zanim zmiana
+trafi do gałęzi głównej. Dzięki temu w~każdej chwili można ją wdrożyć.
+
+Pierwsza wersja świadomie ogranicza zakres: płatność jest symulowana, a~firma działa z~jednego
+oddziału. Naturalnym kierunkiem rozwoju jest integracja z~operatorem płatności, obsługa wielu
+oddziałów oraz fakturowanie i~raporty. Modułowa architektura pozwala dodać te funkcje bez
+przebudowy istniejących części systemu.
