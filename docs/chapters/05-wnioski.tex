@@ -1,19 +1,39 @@
 \chapter{Wnioski}
 \label{chap:wnioski}
 
-Zrealizowany system spełnia główny cel projektu. Klient samodzielnie znajduje wolny samochód,
-poznaje cenę i~rezerwuje go, a~pracownik w~jednym miejscu obsługuje rezerwacje, wydania, zwroty
-i~flotę. Rozwiązuje to problemy opisane w~\cref{sec:opis-problemu}: rozproszenie danych i~ręczną
-aktualizację dostępności samochodów.
+Zrealizowany system spełnia główny cel projektu i~rozwiązuje problemy, które opisuje
+\cref{sec:opis-problemu}: rozproszenie danych i~ręczną aktualizację dostępności samochodów.
+Poniżej podsumowano, czym jest z~perspektywy trzech grup, które mają z~nim do czynienia:
+użytkowników, programistów i~osób odpowiedzialnych za wdrożenie.
 
+Dla użytkownika system jest jedną aplikacją internetową dla trzech ról
+(\cref{sec:przypadki-uzycia}). Klient samodzielnie znajduje samochód wolny w~wybranym terminie,
+poznaje cenę, rezerwuje go i~opłaca, a~potem śledzi swoje rezerwacje. Pracownik w~jednym panelu
+obsługuje rezerwacje, wydania, zwroty, zamianę samochodu i~flotę, a~administrator dodatkowo
+konfiguruje kategorie ze stawkami, słowniki i~konta. Cenę i~dostępność zawsze wylicza serwer, więc
+klient i~pracownik widzą te same dane. Interfejs jest dostępny: wszystkie ekrany uzyskały wynik
+100 w~audytach dostępności Lighthouse w~trybie telefonu i~komputera, a~kluczowe ścieżki da się
+przejść samą klawiaturą (\cref{sec:testy-dostepnosci}). Najważniejsze ekrany przedstawia
+dodatek~\ref{app:ekrany}.
+
+Dla programisty system jest modułowym monolitem z~czterema modułami, które komunikują się przez
+porty, a~kod każdego modułu podzielono według funkcji (\cref{sec:architektura,sec:organizacja-kodu}).
 Najważniejszą decyzją projektową okazało się powierzenie reguł spójności bazie danych.
 Ograniczenie wykluczające, złożone klucze obce i~współbieżność optymistyczna sprawiają, że
-podwójnej rezerwacji nie da się zapisać nawet przy błędzie w~kodzie aplikacji. Testy integracyjne
-z~prawdziwą bazą PostgreSQL potwierdziły to także dla równoczesnych żądań.
+podwójnej rezerwacji nie da się zapisać nawet przy błędzie w~kodzie aplikacji
+(\cref{sec:integralnosc}). Frontend i~backend łączy kontrakt OpenAPI, z~którego powstaje klient
+API, a~testy jednostkowe, integracyjne z~prawdziwą bazą PostgreSQL i~testy frontendu uruchamiane
+w~procesie ciągłej integracji zatrzymują zmianę, która coś psuje, zanim trafi do gałęzi głównej
+(\cref{sec:strategia-testow,sec:ci}). Dzięki temu nową funkcję można dodać bez obawy, że
+niezauważenie zepsuje istniejące.
 
-Automatyzacja okazała się równie ważna jak sam kod. Kontrakt OpenAPI, generowany klient API
-i~proces ciągłej integracji wykrywają niezgodności między frontendem a~backendem, zanim zmiana
-trafi do gałęzi głównej. Dzięki temu w~każdej chwili można ją wdrożyć.
+Dla wdrożeniowca system to kilka kontenerów Docker Compose na jednym serwerze VPS, dostępnych
+z~internetu tylko przez serwer Caddy, pod jedną domeną z~HTTPS (\cref{sec:wdrozenie}). Hasła są
+poza repozytorium, a~API łączy się z~bazą przez rolę, która nie może zmienić schematu. Migracje
+uruchamia osobny kontener przed startem nowej wersji API, więc ich błąd zatrzymuje wdrożenie,
+a~dotychczasowa wersja działa dalej. Wdrożenie i~jego wycofanie sprowadzają się do zmiany numeru
+wersji obrazu i~ponownego uruchomienia kontenerów. Wycofać można tylko do wersji zgodnej
+z~bieżącym schematem bazy, ponieważ migracje nie są cofane.
 
 Pierwsza wersja świadomie ogranicza zakres: płatność jest symulowana, a~firma działa z~jednego
 oddziału. Naturalnym kierunkiem rozwoju jest integracja z~operatorem płatności, obsługa wielu

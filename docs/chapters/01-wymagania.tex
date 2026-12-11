@@ -309,7 +309,7 @@ integralności transakcyjnej i~odporności na ponowienie żądania. Ich realizac
   WN-06 & System zbiera tylko dane osobowe potrzebne do obsługi wynajmu: imię, nazwisko, adres
           e-mail i~telefon. Udostępnia je wyłącznie uprawnionym rolom i~pozwala klientowi je
           poprawić. \\
-  WN-08 & Interfejs spełnia WCAG~2.1 na poziomie AA: kontrast tekstu wynosi co najmniej 4,5:1,
+  WN-08 & Interfejs spełnia WCAG~2.1~\cite{wcag21} na poziomie AA: kontrast tekstu wynosi co najmniej 4,5:1,
           całość obsługuje się klawiaturą, a~treść jest czytelna i~użyteczna bez arkuszy stylów.
           Realizację opisuje \cref{sec:dostepnosc}, a~weryfikację \cref{chap:testowanie}. \\
 \end{tabeladluga}
@@ -363,8 +363,9 @@ i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, kt
 \section{Wykonalność techniczna i koszt}
 \label{sec:wykonalnosc}
 
-Frontend to aplikacja jednostronicowa w~Angularze, backend to API w~ASP.NET Core, a~dane
-przechowuje PostgreSQL. API i~baza działają w~kontenerach Docker na jednym serwerze VPS, za
+Frontend to aplikacja jednostronicowa w~Angularze~\cite{angular-docs}, backend to API w~ASP.NET
+Core~\cite{dotnet-docs,aspnetcore-docs}, a~dane przechowuje PostgreSQL~\cite{postgresql-docs}. API
+i~baza działają w~kontenerach Docker na jednym serwerze VPS, za
 serwerem Caddy, który udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Zakres
 odpowiada typowej aplikacji transakcyjnej klient--serwer i~nie wymaga technologii
 eksperymentalnych, dlatego wykonalność techniczną oceniono jako wysoką. Pełny stos z~wersjami

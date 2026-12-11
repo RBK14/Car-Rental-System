@@ -14,7 +14,7 @@ zamykają zasady bezpieczeństwa oraz kontrakt API z~obsługą błędów.
 
 System ma architekturę trójwarstwową. Warstwę prezentacji tworzy aplikacja jednostronicowa (SPA)
 w~Angularze, logikę biznesową realizuje API w~ASP.NET Core, a~dane przechowuje baza PostgreSQL.
-Serwer Caddy udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Przeglądarka wysyła więc
+Serwer Caddy~\cite{caddy-docs} udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Przeglądarka wysyła więc
 wszystkie żądania do jednego źródła, a~API nie potrzebuje konfiguracji CORS.
 
 Backend zbudowano jako modularny monolit: jedna aplikacja i~jedna baza danych podzielone na cztery
@@ -28,7 +28,7 @@ moduły:
   \item \textbf{Identity} -- konta użytkowników, logowanie i~role.
 \end{itemize}
 
-Do komunikacji między modułami (\cref{fig:komponenty}) wykorzystano wzrorzec portów i~adapterów.
+Do komunikacji między modułami (\cref{fig:komponenty}) wykorzystano wzorzec portów i~adapterów~\cite{cockburn-hexagonal}.
 Porty to interfejsy publiczne udostępniane przez moduł, a~adaptery to implementacje tych
 interfejsów. Przykładowo Catalog pyta Reservations o~wolne samochody przez
 \texttt{ICarAvailability}, Reservations zapisuje przebieg auta po zwrocie przez \texttt{ICarUsage}
@@ -44,7 +44,7 @@ innego modułu albo gdy domena Reservations zależy od infrastruktury lub ASP.NE
   \label{fig:komponenty}
 \end{figure}
 
-Rozbudowany model domeny ma tylko moduł Reservations, bo w~nim działają najważniejsze reguły
+Rozbudowany model domeny~\cite{evans-ddd} ma tylko moduł Reservations, bo w~nim działają najważniejsze reguły
 biznesowe. Encja \texttt{Reservation} pilnuje dozwolonych zmian statusu, płatności i~salda,
 a~\texttt{PricePolicy} liczy liczbę rozpoczętych dób i~cenę wynajmu. Domena nie zależy od ASP.NET
 Core ani od infrastruktury, więc testy jednostkowe nie potrzebują bazy danych. Pozostałe moduły
@@ -96,7 +96,7 @@ późniejszego terminu zwrotu.
 Schemat bazy powstał przez normalizację. Punktem wyjścia były dane nienormalizowane, zebrane osobno
 dla samochodu, użytkownika i~rezerwacji. Zależności funkcyjne wyprowadzono z~reguł biznesowych, np.
 stawka dobowa zależy od kategorii, a~nie od samochodu. Schemat doprowadzono kolejno do pierwszej,
-drugiej i~trzeciej postaci normalnej. Najważniejsze decyzje zebrano w~\cref{tab:normalizacja}.
+drugiej i~trzeciej postaci normalnej~\cite{elmasri-navathe}. Najważniejsze decyzje zebrano w~\cref{tab:normalizacja}.
 
 % \begin{noindent}
 \begin{table}[H]
@@ -155,7 +155,7 @@ Najważniejsze reguły spójności egzekwuje baza danych, a~nie tylko kod aplika
 je wcześniej, aby zwrócić czytelny komunikat, ale ostatecznie pilnuje ich baza. Dzięki temu reguły
 obowiązują także przy równoczesnych żądaniach i~ewentualnych błędach w~kodzie.
 
-Podstawą jest ograniczenie wykluczające (\texttt{EXCLUDE}) na tabeli \texttt{reservations}. Baza
+Podstawą jest ograniczenie wykluczające (\texttt{EXCLUDE}) na tabeli \texttt{reservations}~\cite{postgresql-btree-gist}. Baza
 odrzuca nową rezerwację lub zmianę terminu, jeśli przedział \texttt{period} tego samego samochodu
 nakłada się na przedział innej aktywnej rezerwacji. Przedziały są prawostronnie otwarte, więc zwrot
 o~10:00 i~odbiór o~10:00 nie kolidują. Rezerwacje anulowane, zakończone i~nieodebrane nie blokują
@@ -174,7 +174,7 @@ Pozostałe reguły pilnują zwykłe ograniczenia:
 
 Równoczesną edycję tego samego rekordu obsługuje współbieżność optymistyczna. Jako token wersji
 służy systemowa kolumna \texttt{xmin} PostgreSQL, którą baza zmienia przy każdej aktualizacji
-wiersza. Entity Framework Core dodaje ją do warunku \texttt{UPDATE}. Jeśli rekord zmienił się od
+wiersza. Entity Framework Core~\cite{efcore-docs} dodaje ją do warunku \texttt{UPDATE}. Jeśli rekord zmienił się od
 odczytu, zapis nie obejmie żadnego wiersza i~zakończy się błędem. Dzięki temu np. dwóch pracowników
 nie zmieni jednocześnie tej samej rezerwacji. Tam, gdzie reguła obejmuje kilka wierszy, aplikacja
 stosuje blokadę pesymistyczną. Wydanie samochodu blokuje (\texttt{SELECT \ldots{} FOR UPDATE})
@@ -305,17 +305,17 @@ domenie bez subdomen użytkowników uznano za akceptowalne.
 \section{API i obsługa błędów}
 \label{sec:api}
 
-Backend udostępnia API typu REST opisane dokumentem OpenAPI. Dokument powstaje automatycznie
-podczas budowania backendu, a~narzędzie Orval generuje z~niego typy i~klienta HTTP dla aplikacji
+Backend udostępnia API typu REST opisane dokumentem OpenAPI~\cite{openapi-spec}. Dokument powstaje automatycznie
+podczas budowania backendu, a~narzędzie Orval~\cite{orval-docs} generuje z~niego typy i~klienta HTTP dla aplikacji
 Angular. Frontend nie definiuje więc ręcznie modeli odpowiedzi. Po zmianie kontraktu API i~ponownym
 wygenerowaniu klienta kompilator wskazuje miejsca, które trzeba poprawić. Wszystkie listy mają
 wspólny kontrakt stronicowania \texttt{PagedResult}: elementy bieżącej strony, numer i~rozmiar
 strony oraz łączną liczbę wyników.
 
-Błędy biznesowe nie są zgłaszane wyjątkami. Operacje zwracają wynik typu \texttt{ErrorOr}, czyli
+Błędy biznesowe nie są zgłaszane wyjątkami. Operacje zwracają wynik typu \texttt{ErrorOr}~\cite{erroror}, czyli
 wartość albo listę błędów. Każdy błąd ma stały kod, np. \texttt{Reservations.Overlap}, i~typ,
 z~którego wynika kod HTTP (400, 401, 403, 404 lub 409). API zamienia błędy na odpowiedź
-w~standardowym formacie ProblemDetails (RFC~9457) z~dodatkowym polem \texttt{code}. Błędy walidacji
+w~standardowym formacie ProblemDetails (RFC~9457~\cite{rfc9457}) z~dodatkowym polem \texttt{code}. Błędy walidacji
 mają wspólny kod \texttt{Validation.Failed} i~są pogrupowane według pól formularza. Kody błędów,
 które może zwrócić każdy endpoint, opisuje dokument OpenAPI.
 

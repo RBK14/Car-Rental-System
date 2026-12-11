@@ -14,7 +14,7 @@ zawiera dodatek~\ref{app:ekrany}.
 Repozytorium kodu ma dwa główne katalogi: \sciezka{backend} z~rozwiązaniem .NET i~\sciezka{web}
 z~aplikacją Angular. Backend składa się z~trzech projektów źródłowych i~dwóch testowych. Projekt
 \kod{CarRental.Api} zawiera całe API. Projekt \kod{CarRental.AppHost} uruchamia lokalnie API, bazę
-PostgreSQL i~narzędzie pgAdmin w~środowisku .NET Aspire, a~\kod{CarRental.ServiceDefaults} dodaje
+PostgreSQL i~narzędzie pgAdmin w~środowisku .NET Aspire~\cite{aspire-docs}, a~\kod{CarRental.ServiceDefaults} dodaje
 wspólną konfigurację, m.in. punkty kontroli stanu. Testy jednostkowe i~integracyjne mają osobne
 projekty.
 
@@ -176,7 +176,7 @@ wymaga odpowiedniej polityki autoryzacji dla każdego endpointu. Utworzenie reze
 klienta, więc pracownik ani administrator nie mogą go wywołać.
 
 Przed obsługą działa filtr walidacji dodawany metodą \kod{WithValidation}. Uruchamia on walidator
-FluentValidation dla treści żądania i~przy błędach od razu zwraca odpowiedź 400. Walidator
+FluentValidation~\cite{fluentvalidation-docs} dla treści żądania i~przy błędach od razu zwraca odpowiedź 400. Walidator
 utworzenia rezerwacji wymaga samochodu, terminu z~końcem późniejszym niż początek i~akceptacji
 regulaminu. Ten sam filtr dopisuje kody błędów walidatora do dokumentu OpenAPI, więc dokumentacja
 nie może rozminąć się z~regułami. Skróconą obsługę pokazuje \cref{lst:utworzenie-rezerwacji}.
@@ -277,7 +277,7 @@ obsługuje ekran, który wie, co oznaczają w~danym miejscu. Błędy walidacji s
 pola formularza.
 
 Wszystkie teksty interfejsu znajdują się w~jednym pliku tłumaczeń obsługiwanym przez bibliotekę
-Transloco, także etykiety dostępności, tytuły stron i~komunikaty błędów. Komunikat błędu API to
+Transloco~\cite{transloco-docs}, także etykiety dostępności, tytuły stron i~komunikaty błędów. Komunikat błędu API to
 tekst przypisany do jego kodu. Nieznany kod daje ogólny komunikat, więc użytkownik nie widzi
 komunikatów technicznych. Daty i~godziny są zawsze prezentowane w~strefie czasowej Warszawy,
 niezależnie od ustawień przeglądarki.

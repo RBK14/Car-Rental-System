@@ -19,7 +19,7 @@ zachowanie decyduje o~poprawności.
 
 \subsection{Testy jednostkowe}
 
-Testy jednostkowe backendu korzystają z~biblioteki xUnit. Ich najważniejszą częścią są testy
+Testy jednostkowe backendu korzystają z~biblioteki xUnit~\cite{xunit-docs}. Ich najważniejszą częścią są testy
 maszyny stanów rezerwacji. Tabela przejść w~teście zawiera dla każdego statusu i~każdej operacji
 oczekiwany nowy status albo kod błędu. Test sprawdza wszystkie kombinacje, a~osobny test pilnuje,
 aby tabela obejmowała każdy status i~każdą operację. Nowy status lub operacja bez opisu w~tabeli
@@ -31,7 +31,7 @@ blokady samochodu przetrzymywanego po terminie. Każdy walidator żądania ma w�
 przypadków poprawnych i~błędnych, a~elementy wspólne, takie jak stronicowanie, sortowanie,
 kalendarz biznesowy i~tłumaczenie błędów na odpowiedzi HTTP, mają testy w~projekcie jednostkowym.
 
-Część testów sprawdza architekturę zamiast zachowania. Biblioteka ArchUnitNET analizuje
+Część testów sprawdza architekturę zamiast zachowania. Biblioteka ArchUnitNET~\cite{archunitnet} analizuje
 skompilowany kod i~sprawdza zależności między przestrzeniami nazw. Moduł może korzystać tylko
 z~portów i~typów publicznych innego modułu, a~nie z~jego katalogów funkcji. \kod{SharedKernel} nie
 zależy od modułów ani od \kod{Infrastructure}, a~domena rezerwacji nie zależy od infrastruktury ani
@@ -42,7 +42,7 @@ budowanie tak samo jak błąd w~logice.
 
 Testy integracyjne uruchamiają całe API w~pamięci przez \kod{WebApplicationFactory} i~wysyłają do
 niego prawdziwe żądania HTTP. Bazą danych jest PostgreSQL~18 w~kontenerze tworzonym przez
-bibliotekę Testcontainers, więc działają te same ograniczenia, kolumny generowane i~migracje co na
+bibliotekę Testcontainers~\cite{testcontainers-dotnet}, więc działają te same ograniczenia, kolumny generowane i~migracje co na
 serwerze. Wszystkie klasy testowe współdzielą jedną instancję API i~jeden kontener. Przy starcie
 API stosuje migracje i~wstawia dane startowe tak samo jak w~środowisku deweloperskim, a~każdy test
 tworzy własne dane, więc testy nie zależą od siebie nawzajem. Testy zależne od czasu podmieniają
@@ -97,11 +97,11 @@ klienta i~pracownika. Po każdym takim teście historia rezerwacji musi tworzyć
 
 \subsection{Testy frontendu}
 
-Testy frontendu działają w~bibliotece Vitest uruchamianej przez Angular CLI, w~symulowanym
-środowisku przeglądarki. Komponenty i~strony testuje się biblioteką Angular Testing Library:
+Testy frontendu działają w~bibliotece Vitest~\cite{vitest-docs} uruchamianej przez Angular CLI, w~symulowanym
+środowisku przeglądarki. Komponenty i~strony testuje się biblioteką Angular Testing Library~\cite{angular-testing-library}:
 test wyszukuje elementy tak, jak widzi je użytkownik, czyli po roli i~dostępnej nazwie, np.
 przycisk \enquote{Anuluj rezerwację}. Test przechodzi więc tylko wtedy, gdy element ma poprawną
-semantykę i~etykietę. Odpowiedzi API symuluje biblioteka MSW na poziomie żądań sieciowych, dzięki
+semantykę i~etykietę. Odpowiedzi API symuluje biblioteka MSW~\cite{msw-docs} na poziomie żądań sieciowych, dzięki
 czemu w~teście działa prawdziwy wygenerowany klient i~przechwytywacze HTTP. Testy obejmują
 komponenty interfejsu, guardy, przechwytywacze błędów, magazyny danych i~funkcje pomocnicze.
 
@@ -110,9 +110,9 @@ komponenty interfejsu, guardy, przechwytywacze błędów, magazyny danych i~funk
 \label{sec:testy-dostepnosci}
 
 Zgodność z~wymaganiem WN-08 sprawdzano na trzech poziomach. Pierwszym są reguły dostępności
-ESLint, które sprawdzają szablony komponentów przy każdej zmianie. Drugim są testy frontendu,
+ESLint~\cite{eslint-docs,angular-eslint}, które sprawdzają szablony komponentów przy każdej zmianie. Drugim są testy frontendu,
 które opisuje \cref{sec:strategia-testow}, a~trzecim audyty działającej aplikacji narzędziem
-Lighthouse i~ręczne przejście kluczowych ścieżek samą klawiaturą.
+Lighthouse~\cite{lighthouse-docs} i~ręczne przejście kluczowych ścieżek samą klawiaturą.
 
 Audyty wykonuje skrypt, który uruchamia Lighthouse dla zbudowanej wersji produkcyjnej frontendu
 połączonej z~backendem z~danymi demonstracyjnymi. Skrypt loguje się kolejno jako gość, klient,
@@ -131,7 +131,17 @@ Wyniki audytów przeprowadzonych narzędziem Lighthouse~13 zestawia \cref{tab:li
 \end{tabela}
 
 Wszystkie 26 ekranów uzyskało wynik 100 zarówno w~trybie telefonu, jak i~komputera, czyli
-w~52 audytach. Lighthouse sprawdza jednak tylko te wymagania WCAG, które da się ocenić
+w~52 audytach. Fragment zbiorczego raportu wygenerowanego przez Lighthouse dla trybu komputera
+przedstawia \cref{fig:lighthouse}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/lighthouse_report.png}
+  \caption{Fragment zbiorczego raportu Lighthouse}
+  \label{fig:lighthouse}
+\end{figure}
+
+Lighthouse sprawdza jednak tylko te wymagania WCAG, które da się ocenić
 automatycznie. Nie oceni, czy kolejność fokusu jest logiczna, czy fokus nie zostaje uwięziony
 i~czy po zmianie widoku trafia we właściwe miejsce.
 
@@ -168,7 +178,7 @@ które bez nich nie przechodzą.
 \section{Ciągła integracja}
 \label{sec:ci}
 
-Testy opisane w~\cref{sec:strategia-testow} uruchamia automatycznie usługa GitHub Actions. Proces
+Testy opisane w~\cref{sec:strategia-testow} uruchamia automatycznie usługa GitHub Actions~\cite{github-actions}. Proces
 ciągłej integracji startuje przy każdym PR (ang. \emph{pull request}) do gałęzi \kod{main} i~przy każdym
 wypchnięciu zmian do tej gałęzi, a~w~razie potrzeby można go też uruchomić ręcznie. Składa się
 z~dwóch niezależnych zadań, \kod{backend} i~\kod{web}, które działają równolegle na maszynach
@@ -219,9 +229,9 @@ wszystkie testy, a~z~niej powstaje wersja wdrażana na serwer.
 \section{Instrukcja wdrożenia}
 \label{sec:wdrozenie}
 
-System działa na jednym serwerze VPS, a~jego składniki uruchamia Docker Compose jako
+System działa na jednym serwerze VPS, a~jego składniki uruchamia Docker Compose~\cite{docker-compose} jako
 kontenery we wspólnej sieci wewnętrznej (\cref{lst:compose}). Jedynym kontenerem dostępnym
-z~internetu jest \kod{caddy}. Obsługuje on HTTPS z~certyfikatem Let's Encrypt, przekazuje
+z~internetu jest \kod{caddy}. Obsługuje on HTTPS z~certyfikatem Let's Encrypt~\cite{letsencrypt-docs}, przekazuje
 żądania \sciezka{/api/*} i~\sciezka{/media/*} do API, a~pozostałe obsługuje jako pliki
 frontendu, więc cały system działa pod jedną domeną. Kontener \kod{db} z~PostgreSQL~18 nie ma
 portu dostępnego z~zewnątrz, a~\kod{migrate} to ten sam obraz co \kod{api}, uruchamiany przy
