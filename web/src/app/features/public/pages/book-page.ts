@@ -41,7 +41,7 @@ const SEATS = [2, 4, 5, 7, 9] as const;
 
 /**
  * Cars free in a period (Figma "02 Lista dostępnych samochodów"). The period, filters, order and page are in the URL
- * (web/AGENTS.md), so the results survive a reload and can be shared; the page only renders them.
+ * so the results survive a reload and can be shared; the page only renders them.
  */
 @Component({
   selector: 'app-book-page',

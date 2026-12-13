@@ -22,7 +22,7 @@ function pageOf(value: unknown): number {
 /**
  * The cars the rental has, without a period ("Samochody"): a tile per car with its daily rate and a panel with the
  * details on hover or focus. Checking which cars are free in a period is the job of "Zarezerwuj". The page is in the
- * URL (web/AGENTS.md).
+ * URL.
  */
 @Component({
   selector: 'app-fleet-page',

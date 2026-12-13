@@ -39,7 +39,7 @@ const output = {
   // Header parameters (e.g. Idempotency-Key) become arguments of the generated methods.
   headers: true,
   clean: true,
-  // Reads go through signal-based resources (web/AGENTS.md, "Stan i dane"): generate httpResource functions next to
+  // Reads go through signal-based resources: generate httpResource functions next to
   // the HttpClient services used for mutations.
   override: { angular: { retrievalClient: 'both' } },
 } as const;

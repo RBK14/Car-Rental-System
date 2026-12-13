@@ -14,7 +14,7 @@ export interface ActionResult {
 /**
  * Runs a mutation and turns an API failure into what a screen shows: field errors go onto the form
  * (`applyServerErrors`), the rest becomes the text of its code. Errors that are not API errors are rethrown for the
- * global error handler (web/AGENTS.md: do not swallow errors).
+ * global error handler (do not swallow errors).
  */
 export async function runAction(
   action: () => Promise<unknown>,

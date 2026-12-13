@@ -1,7 +1,7 @@
 import { formatDate } from '@angular/common';
 import { inject, LOCALE_ID, Pipe, type PipeTransform } from '@angular/core';
 
-/** Time zone of the rental (one location in Wrocław); every date and time is shown in it (web/AGENTS.md). */
+/** Time zone of the rental (one location in Wrocław); every date and time is shown in it. */
 export const BUSINESS_TIME_ZONE = 'Europe/Warsaw';
 
 /**

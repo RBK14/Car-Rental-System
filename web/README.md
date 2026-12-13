@@ -89,8 +89,3 @@ npm run format:check
 npm test
 npm run build
 ```
-
-## Further reading
-
-- [AGENTS.md](AGENTS.md): architecture and coding rules for the frontend
-- [.plan/](.plan/README.md): work plan and roadmap

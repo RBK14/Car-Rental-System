@@ -42,8 +42,6 @@ tests/
   uses `AppDbContext` directly; there are no repositories, MediatR or CQRS handlers.
 - **Payments** go through the `IPaymentGateway` port; the only adapter is `SimulatedPaymentGateway`.
 
-The full set of rules and design decisions is in [AGENTS.md](AGENTS.md).
-
 ## Getting started
 
 Requirements: [.NET SDK 10](https://dotnet.microsoft.com/download) and
