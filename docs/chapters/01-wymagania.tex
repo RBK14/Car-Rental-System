@@ -5,7 +5,7 @@ Rozdział opisuje, dla kogo powstaje system, jakie problemy rozwiązuje i~jakie 
 wynikają. Skupia się na decyzjach, które kształtują projekt systemu. Najpierw przedstawiono klienta
 i~jego problem, a~następnie analizę systemu metodą celów, problemów i~krytycznych czynników sukcesu
 uzupełnioną analizą SWOT. Dalej opisano zakres systemu, role użytkowników, wymagania funkcjonalne
-i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej, omówienie
+i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej i~organizacyjnej, omówienie
 licencji oraz kosztorys wytworzenia i~utrzymania.
 
 % -----------------------------------------------------------------------------
@@ -319,7 +319,7 @@ i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, kt
 \end{tabeladluga}
 
 % -----------------------------------------------------------------------------
-\section{Wykonalność techniczna}
+\section{Wykonalność techniczna i~organizacyjna}
 \label{sec:wykonalnosc}
 
 Frontend to aplikacja jednostronicowa w~Angularze~\cite{angular-docs}, backend to API w~ASP.NET
@@ -337,6 +337,15 @@ nawet przy błędzie w~kodzie aplikacji. Operacje zmieniające stan rezerwacji, 
 wydanie i~zwrot, blokują jej wiersz w~transakcji. Szczegóły opisuje \cref{sec:integralnosc},
 a~ryzyka techniczne i~sposoby ich ograniczenia zestawia \cref{tab:ryzyka}.
 
+System wykonuje zespół trzech osób w~ciągu około 8~tygodni, przy nakładzie 60--80~godzin na
+osobę (\cref{sec:kosztorys}). Analiza wymagań i~projekt bazy danych zajmują pierwsze 1--2~tygodnie,
+backend, frontend i~uwierzytelnianie powstają równolegle przez kolejne 4--5~tygodni, a~ostatnie
+1--2~tygodnie przeznaczono na integrację, testy, wdrożenie i~dokumentację. Taki harmonogram jest
+realny pod warunkiem, że zakres pierwszej wersji pozostanie ograniczony, a~interfejs użytkownika
+będzie korzystał z~gotowych bibliotek. Największym ryzykiem organizacyjnym jest równoległa praca
+nad frontendem i~backendem, dlatego klienta API we frontendzie generuje się ze specyfikacji
+OpenAPI (RT-06).
+
 \begin{tabela}{lLL}{Główne ryzyka techniczne}{ryzyka}
   \textbf{ID} & \textbf{Ryzyko} & \textbf{Ograniczenie} \\ \midrule
   RT-01 & Dwie rezerwacje tego samego samochodu w~tym samym czasie
@@ -349,6 +358,8 @@ a~ryzyka techniczne i~sposoby ich ograniczenia zestawia \cref{tab:ryzyka}.
         & Ukończenie stabilnej pierwszej wersji przed rozszerzeniami \\
   RT-05 & Błędnie wpisany przebieg, paliwo lub status samochodu
         & Walidacja, historia zmian i~czytelne formularze \\
+  RT-06 & Niezgodność frontendu z~API przy równoległej pracy zespołu
+        & Klient API generowany ze specyfikacji OpenAPI \\
 \end{tabela}
 
 % -----------------------------------------------------------------------------
