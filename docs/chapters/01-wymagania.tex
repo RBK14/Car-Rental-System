@@ -63,41 +63,115 @@ podstawowego zadania, nawet jeśli działa poprawnie w~pozostałych obszarach.
     & Poprawna autoryzacja, ochrona danych osobowych \\
 \end{tabela}
 
-Wyniki analizy SWOT przedstawia \cref{tab:swot}. Mocne strony wynikają z~kompletnego, ale
-ograniczonego zakresu pierwszej wersji. Słabości dotyczą uproszczeń: symulowanej płatności
-i~ręcznej obsługi stanów. Największe zagrożenia to współbieżne rezerwacje, błędy uprawnień
-i~częściowo wykonane operacje.
-
-\begin{tabela}{LL}{Analiza SWOT systemu}{swot}
-  \textbf{Mocne strony} & \textbf{Słabe strony} \\ \midrule
-  \textbullet~Kompletny podstawowy cykl wynajmu \newline
-  \textbullet~Jawne reguły zapobiegające podwójnym rezerwacjom \newline
-  \textbullet~Rozdzielenie ról i~odpowiedzialności \newline
-  \textbullet~Cena utrwalana w~rezerwacji
-    & \textbullet~Symulowana płatność zamiast rzeczywistej \newline
-      \textbullet~Ręczne nadawanie stanów operacyjnych \newline
-      \textbullet~Stan pojazdu zależny od danych wpisanych przez pracownika \newline
-      \textbullet~Brak automatycznego wygasania nieopłaconych rezerwacji \\ \midrule
-  \textbf{Szanse} & \textbf{Zagrożenia} \\ \midrule
-  \textbullet~Integracja z~operatorem płatności \newline
-  \textbullet~Powiadomienia e-mail i~SMS \newline
-  \textbullet~Telematyka pojazdów \newline
-  \textbullet~Wiele lokalizacji i~analityka floty
-    & \textbullet~Błędy współbieżności przy rezerwacji \newline
-      \textbullet~Naruszenie ochrony danych osobowych \newline
-      \textbullet~Błędna konfiguracja uprawnień \newline
-      \textbullet~Rozrost zakresu przed ukończeniem pierwszej wersji \\
-\end{tabela}
-
-Obie analizy prowadzą do tego samego wniosku: największym ryzykiem nie jest brak funkcji, lecz
-utrata spójności procesu i~danych. Dlatego najważniejsze reguły muszą być wymuszane przez model
-danych, transakcje i~autoryzację po stronie serwera, a~nie tylko opisane.
-
 Granica systemu przebiega między aplikacją a~jej użytkownikami. Poza systemem pozostają: operator
 płatności internetowych, księgowość i~fakturowanie, ubezpieczenia, telematyka pojazdów,
 automatyczna weryfikacja prawa jazdy oraz powiadomienia e-mail i~SMS. System nie odpowiada też za
 fizyczne przekazanie kluczyków ani za likwidację szkód. Dane o~przebiegu i~stanie auta wprowadza
 pracownik, więc system nie może ich samodzielnie potwierdzić.
+
+\subsection{Analiza SWOT}
+\label{sec:swot}
+
+Analiza SWOT ocenia projektowany system z~dwóch stron. Czynniki wewnętrzne to cechy samego
+systemu: zakres, model danych, procesy i~ich uproszczenia. Czynniki zewnętrzne to możliwości
+rozwoju oraz zagrożenia technologiczne, prawne i~organizacyjne. Analizę przeprowadzono w~czterech
+krokach: wybór czynników, nadanie im wag, ocena powiązań między grupami czynników metodą SWOT/TOWS
+i~wybór strategii.
+
+W~każdej grupie wybrano pięć najważniejszych czynników (\cref{tab:swot-czynniki}). Wagi w~grupie
+sumują się do 1,00. Najwyższe otrzymały czynniki, od których zależy poprawność procesu wynajmu:
+ochrona przed podwójną rezerwacją, kompletny cykl wynajmu, ręczna obsługa stanów, blokowanie
+terminów przez nieopłacone rezerwacje oraz współbieżne rezerwacje.
+
+\begin{tabeladluga}{lLr}{Czynniki analizy SWOT i~ich wagi}{swot-czynniki}{\textbf{ID} & \textbf{Czynnik} & \textbf{Waga}}
+  \multicolumn{3}{l}{\textbf{Mocne strony}} \\
+  S1 & Kompletny cykl wynajmu: od wyszukania samochodu przez rezerwację i~płatność po wydanie
+       i~zwrot & 0,25 \\
+  S2 & Ochrona przed podwójną rezerwacją wymuszana przez ograniczenie w~bazie danych & 0,30 \\
+  S3 & Rozdzielone role i~uprawnienia sprawdzane po stronie serwera & 0,20 \\
+  S4 & Cena utrwalana w~rezerwacji, niezależna od późniejszych zmian cennika & 0,10 \\
+  S5 & Dane klientów, floty i~rezerwacji w~jednej bazie zamiast rozproszonych rejestrów & 0,15 \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{Słabe strony}} \\
+  W1 & Symulowana płatność bez operatora i~rzeczywistego przepływu pieniędzy & 0,15 \\
+  W2 & Stany \emph{Nieodebrana} i~\emph{Opóźniony zwrot} nadawane ręcznie przez pracownika & 0,25 \\
+  W3 & Przebieg, paliwo i~stan samochodu wpisywane ręcznie, bez możliwości weryfikacji & 0,20 \\
+  W4 & Brak obsługi szkód i~awarii samochodu w~trakcie wynajmu & 0,15 \\
+  W5 & Nieopłacona rezerwacja nie wygasa i~blokuje termin aż do anulowania & 0,25 \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{Szanse}} \\
+  O1 & Integracja z~operatorem płatności internetowych & 0,25 \\
+  O2 & Powiadomienia e-mail i~SMS o~rezerwacji, odbiorze i~zwrocie & 0,25 \\
+  O3 & Telematyka: automatyczny odczyt przebiegu oraz poziomu paliwa lub baterii & 0,15 \\
+  O4 & Elektroniczne protokoły wydania i~zwrotu ze zdjęciami i~podpisem klienta & 0,15 \\
+  O5 & Analityka wykorzystania floty i~obsługa wielu lokalizacji & 0,20 \\
+  \midrule
+  \multicolumn{3}{l}{\textbf{Zagrożenia}} \\
+  T1 & Równoczesne próby rezerwacji tego samego samochodu & 0,25 \\
+  T2 & Naruszenie ochrony danych osobowych klientów & 0,20 \\
+  T3 & Błędna konfiguracja uprawnień & 0,20 \\
+  T4 & Awaria w~trakcie operacji pozostawiająca dane w~stanie częściowym & 0,15 \\
+  T5 & Rozrost zakresu przed ukończeniem pierwszej wersji & 0,20 \\
+\end{tabeladluga}
+
+Powiązania między czynnikami oceniono w~ośmiu macierzach. Cztery macierze SWOT sprawdzają, jak
+mocne i~słabe strony wpływają na szanse i~zagrożenia, a~cztery macierze TOWS -- jak szanse
+i~zagrożenia wpływają na mocne i~słabe strony. Macierze wraz z~obliczeniami zawiera
+\textbf{dodatek~\ref{app:swot}}, a~ich wyniki zestawia \cref{tab:swot-wyniki}. Ważona liczba
+interakcji to suma ocen powiązań pomnożonych przez wagi czynników.
+
+\begin{tabela}{lLrrrrrr}{Wyniki analizy SWOT/TOWS}{swot-wyniki}
+  & & \multicolumn{2}{c}{\textbf{SWOT}} & \multicolumn{2}{c}{\textbf{TOWS}}
+    & \multicolumn{2}{c}{\textbf{Razem}} \\
+  \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+  \textbf{Grupy} & \textbf{Strategia} & \textbf{Liczba} & \textbf{Ważona} & \textbf{Liczba}
+    & \textbf{Ważona} & \textbf{Liczba} & \textbf{Ważona} \\ \midrule
+  S/O & Agresywna     & 40 & 8,25 & 32 & 6,30 & 72 & \textbf{14,55} \\
+  S/T & Konserwatywna & 24 & 5,10 & 30 & 6,05 & 54 & 11,15 \\
+  W/O & Konkurencyjna & 34 & 6,85 & 36 & 7,25 & 70 & 14,10 \\
+  W/T & Defensywna    & 22 & 4,45 & 28 & 5,55 & 50 & 10,00 \\
+\end{tabela}
+
+Najwyższą ważoną liczbę interakcji ma połączenie mocnych stron i~szans, dlatego dla systemu
+wybrano \textbf{strategię agresywną}: rozwój oparty na wykorzystaniu mocnych stron do realizacji
+szans. Najsilniej z~szansami wiążą się kompletny cykl wynajmu (S1), do którego można dołączyć
+płatności, powiadomienia i~protokoły bez zmiany samego procesu, oraz wspólna baza danych (S5),
+na której da się zbudować analitykę floty.
+
+Wynik połączenia słabych stron i~szans jest niewiele niższy. Pokazuje to, że te same szanse
+w~dużej mierze usuwają słabości pierwszej wersji. Operator płatności (O1) zastępuje płatność
+symulowaną i~pozwala wprowadzić termin opłacenia rezerwacji (W1, W5), a~telematyka
+i~elektroniczne protokoły ograniczają ręczne wpisywanie danych (W3, W4). Wysoka waga rozrostu
+zakresu (T5) oznacza jednak, że rozszerzenia należy wprowadzać dopiero po ustabilizowaniu pierwszej
+wersji, zaczynając od tych, które jednocześnie wykorzystują mocną stronę i~usuwają słabość.
+
+\Cref{tab:tows} przekłada wyniki na konkretne strategie. Strategie ST i~WT zrealizowano już
+w~pierwszej wersji systemu, a~strategie SO i~WO wyznaczają kierunki jego rozwoju.
+
+\begin{tabela}{lLl}{Strategie wynikające z~analizy SWOT/TOWS}{tows}
+  \textbf{ID} & \textbf{Działanie} & \textbf{Czynniki} \\ \midrule
+  SO-1 & Podłączenie operatora płatności do istniejącego przepływu rezerwacji; utrwalona cena
+         jest gotową kwotą do zapłaty & S1, S4, O1 \\
+  SO-2 & Raporty wykorzystania floty i~przychodów na podstawie rezerwacji i~ich historii
+         & S5, O5 \\ \midrule
+  ST-1 & Konflikt terminów rozstrzyga ograniczenie wykluczające w~bazie danych, a~nie tylko kod
+         aplikacji (\cref{sec:integralnosc}) & S2, T1 \\
+  ST-2 & Role i~własność danych sprawdzane przez serwer przy każdym żądaniu
+         (\cref{sec:bezpieczenstwo}) & S3, T2, T3 \\ \midrule
+  WO-1 & Termin opłacenia rezerwacji wprowadzony razem z~operatorem płatności; po jego upływie
+         rezerwacja wygasa i~zwalnia samochód & W1, W5, O1 \\
+  WO-2 & Telematyka i~elektroniczne protokoły zamiast ręcznego wpisywania przebiegu, paliwa
+         i~opisu stanu samochodu & W3, W4, O3, O4 \\ \midrule
+  WT-1 & Jedna maszyna stanów rezerwacji z~historią przejść; płatność, wydanie i~zwrot w~jednej
+         transakcji (\cref{sec:cykl-zycia,sec:procesy}) & W2, T4 \\
+  WT-2 & Rozszerzenia dopiero po ustabilizowaniu pierwszej wersji (ryzyko RT-04,
+         \cref{tab:ryzyka}) & W1, W4, T5 \\
+\end{tabela}
+
+Analiza celów i~czynników sukcesu oraz analiza SWOT prowadzą do tego samego wniosku: największym
+ryzykiem nie jest brak funkcji, lecz utrata spójności procesu i~danych. Dlatego najważniejsze
+reguły muszą być wymuszane przez model danych, transakcje i~autoryzację po stronie serwera, a~nie
+tylko opisane. Dopiero na tak zabezpieczonym rdzeniu warto realizować strategię agresywną.
 
 % -----------------------------------------------------------------------------
 \section{Zakres systemu}
