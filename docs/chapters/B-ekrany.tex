@@ -1,10 +1,24 @@
-\chapter{Ekrany aplikacji}
+\chapter{Instrukcja użytkowania aplikacji}
 \label{app:ekrany}
 
-Dodatek przedstawia najważniejsze ekrany aplikacji. Odwołuje się do niego \cref{chap:implementacja}.
-Zrzuty wykonano na danych demonstracyjnych.
+Dodatek przedstawia najważniejsze ekrany aplikacji, do których odwołuje się
+\cref{chap:implementacja}, wraz z~krótką instrukcją użytkowania dla klienta, pracownika
+i~administratora. Zrzuty wykonano na danych demonstracyjnych.
 
 \section{Klient}
+
+Górne menu części klienckiej zawiera pozycje \enquote{Zarezerwuj}, \enquote{Samochody}
+i~\enquote{Moje rezerwacje}. Samochody można przeglądać bez logowania, ale do złożenia
+rezerwacji trzeba się zalogować albo założyć konto.
+
+\subsection{Wyszukiwanie samochodów}
+
+Klient podaje datę i~godzinę odbioru oraz zwrotu i~klika \enquote{Zmień termin}
+(\cref{fig:ekran-wyszukiwanie}). Lista pokazuje tylko samochody wolne w~całym terminie,
+ze stawką za dobę i~ceną za wszystkie rozpoczęte doby. Panel \enquote{Filtry} zawęża wyniki
+według kategorii, marki, ceny, skrzyni, liczby miejsc, napędu i~paliwa, a~listę można
+sortować. Przycisk \enquote{Szczegóły} otwiera stronę samochodu, skąd klient przechodzi
+do danych kierowcy i~podsumowania.
 
 \begin{figure}[H]
   \centering
@@ -13,6 +27,21 @@ Zrzuty wykonano na danych demonstracyjnych.
   \label{fig:ekran-wyszukiwanie}
 \end{figure}
 
+\subsection{Podsumowanie rezerwacji}
+
+Rezerwacja przebiega w~czterech krokach, które pokazuje pasek postępu: \emph{Pojazd},
+\emph{Dane}, \emph{Podsumowanie} i~\emph{Płatność}. Ekran (\cref{fig:ekran-podsumowanie})
+to krok trzeci. Po lewej stronie widać
+dane kierowcy pobrane z~konta: imię i~nazwisko, e-mail i~telefon. Odnośnik \enquote{Popraw}
+wraca do kroku z~danymi. Panel \enquote{Twoja rezerwacja} po prawej pokazuje wybrany
+samochód z~dopiskiem \enquote{lub podobny}, kategorię, termin odbioru i~zwrotu, miejsce
+odbioru, stawkę za dobę, liczbę dób i~kwotę do zapłaty. Komunikat pod kwotą przypomina,
+że wypożyczalnia gwarantuje kategorię i~rodzaj skrzyni biegów, a~nie konkretny egzemplarz.
+
+Przed potwierdzeniem klient musi zaznaczyć akceptację regulaminu. Przycisk
+\enquote{Potwierdź rezerwację} tworzy rezerwację w~stanie \emph{Oczekuje na płatność}
+i~blokuje termin. Następnie aplikacja przechodzi do płatności.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/ekrany/02-podsumowanie.png}
@@ -20,12 +49,41 @@ Zrzuty wykonano na danych demonstracyjnych.
   \label{fig:ekran-podsumowanie}
 \end{figure}
 
+\subsection{Płatność}
+
+Ekran (\cref{fig:ekran-platnosc}) to ostatni krok rezerwacji. Pokazuje numer rezerwacji,
+termin i~kwotę do zapłaty. Ramka \enquote{Płatność testowa} informuje, że to środowisko
+demonstracyjne i~żadne środki nie zostaną pobrane.
+
+Przycisk \enquote{Zapłać} wywołuje symulację płatności. Po jej powodzeniu klient widzi
+potwierdzenie, a~rezerwacja zmienia stan na \emph{Potwierdzona}. Jeśli klient opuści ten
+ekran bez płacenia, wróci do płatności z~listy \enquote{Moje rezerwacje}.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/ekrany/03-platnosc.png}
   \caption{Płatność testowa za rezerwację}
   \label{fig:ekran-platnosc}
 \end{figure}
+
+\subsection{Moje rezerwacje}
+
+Ekran (\cref{fig:ekran-moje-rezerwacje}) otwiera się z~pozycji \enquote{Moje rezerwacje}
+w~górnym menu. Zakładki dzielą rezerwacje na \emph{Aktywne}, \emph{Historię}
+i~\emph{Anulowane}. Liczba przy zakładce mówi, ile rezerwacji w~niej jest. Każda pozycja
+zawiera numer rezerwacji, jej stan, samochód, termin, miejsce odbioru, cenę, liczbę dób
+oraz informację, ile zostało do zapłaty.
+
+Dostępne czynności zależą od stanu rezerwacji:
+\begin{itemize}
+  \item \enquote{Zapłać} -- przy rezerwacji oczekującej na płatność lub z~nieopłaconym
+        saldem. Przenosi do ekranu płatności (\cref{fig:ekran-platnosc}).
+  \item \enquote{Anuluj} -- anuluje rezerwację i~zwalnia termin. Jest dostępne tylko
+        przed wydaniem samochodu.
+  \item \enquote{Szczegóły} -- otwiera szczegóły rezerwacji: stan, przypisany samochód,
+        termin i~saldo, na przykład dopłatę lub karę po wydłużeniu terminu.
+\end{itemize}
+Przycisk \enquote{Zarezerwuj samochód} wraca do wyszukiwania (\cref{fig:ekran-wyszukiwanie}).
 
 \begin{figure}[H]
   \centering
@@ -36,12 +94,52 @@ Zrzuty wykonano na danych demonstracyjnych.
 
 \section{Pracownik}
 
+Panel pracownika ma boczne menu podzielone na trzy grupy. \emph{Operacje} obejmują
+\enquote{Dashboard}, \enquote{Rezerwacje}, \enquote{Wydania} i~\enquote{Zwroty}. Liczby przy
+wydaniach i~zwrotach mówią, ile spraw czeka na obsłużenie. \emph{Flota} obejmuje
+\enquote{Samochody} i~\enquote{Zarządzanie flotą}, a~\emph{Klienci} -- listę klientów.
+Na dole menu widać zalogowanego pracownika i~przycisk wylogowania.
+
+\subsection{Dashboard}
+
+Ekran (\cref{fig:ekran-pulpit}) otwiera się po zalogowaniu pracownika. Kafelki u~góry
+pokazują liczbę dzisiejszych odbiorów i~zwrotów, aktywnych wynajmów oraz dostępnych aut
+w~stosunku do całej floty, z~podziałem na auta zarezerwowane, wynajęte, opóźnione
+i~niedostępne.
+
+Niżej znajdują się listy \enquote{Dzisiejsze odbiory}, \enquote{Dzisiejsze zwroty}
+i~\enquote{Aktywne wynajmy}. Przycisk \enquote{Wydaj} przy odbiorze otwiera protokół wydania
+(\cref{fig:ekran-wydanie}). Przycisk \enquote{Przyjmij zwrot} otwiera protokół zwrotu
+(\cref{fig:ekran-zwrot}). Odnośnik \enquote{Zobacz wszystkie} przenosi do pełnej listy
+wydań lub zwrotów.
+
+Panel \enquote{Wymaga uwagi} zbiera sprawy do rozwiązania: opóźnione zwroty, rezerwacje
+z~zaległym saldem i~konflikty. Konflikt powstaje na przykład wtedy, gdy auto przypisane do
+nadchodzącej rezerwacji wciąż jest w~wynajmie u~innego klienta albo jest niedostępne.
+Kliknięcie numeru rezerwacji lub przycisku \enquote{Rozwiąż} otwiera szczegóły rezerwacji,
+w~których można między innymi zamienić auto (\cref{fig:ekran-zamiana}). Przycisk
+\enquote{Odśwież} pobiera aktualne dane.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/ekrany/05-panel-pracownika.png}
   \caption{Pulpit pracownika z~dzisiejszymi odbiorami i~zwrotami}
   \label{fig:ekran-pulpit}
 \end{figure}
+
+\subsection{Wydanie samochodu}
+
+Ekran (\cref{fig:ekran-wydanie}) otwiera się przyciskiem \enquote{Wydaj} na dashboardzie,
+z~listy wydań albo przyciskiem \enquote{Wydaj samochód} w~szczegółach rezerwacji. Ścieżka
+nawigacyjna u~góry prowadzi z~powrotem do listy rezerwacji i~do szczegółów tej rezerwacji.
+Panel po prawej przypomina klienta, samochód z~numerem rejestracyjnym oraz termin odbioru
+i~zwrotu.
+
+W~protokole pracownik wpisuje przebieg (pod polem widać ostatni zapisany przebieg)
+i~ustawia suwakiem poziom paliwa. W~autach elektrycznych suwak dotyczy poziomu baterii.
+Pole \enquote{Uwagi} służy do opisania stanu auta i~ewentualnych uszkodzeń. Przycisk
+\enquote{Wydaj samochód} zapisuje protokół i~rozpoczyna wynajem. Przycisk \enquote{Anuluj}
+wraca bez zapisywania.
 
 \begin{figure}[H]
   \centering
@@ -50,12 +148,39 @@ Zrzuty wykonano na danych demonstracyjnych.
   \label{fig:ekran-wydanie}
 \end{figure}
 
+\subsection{Zwrot samochodu}
+
+Ekran (\cref{fig:ekran-zwrot}) otwiera się przyciskiem \enquote{Przyjmij zwrot} na
+dashboardzie, z~listy zwrotów albo ze szczegółów rezerwacji. Ma ten sam układ co protokół
+wydania: przebieg, poziom paliwa lub baterii i~uwagi o~stanie auta. Jeśli rezerwacja ma
+nieopłacone saldo, nad formularzem pojawia się ostrzeżenie z~kwotą. Zwrot można mimo to
+przyjąć, a~rezerwacja zakończy się z~widoczną zaległością.
+
+Pole \enquote{Samochód wymaga serwisu} oznacza auto po zwrocie jako niedostępne z~powodem
+\enquote{serwis}. Takie auto nie pojawia się w~wyszukiwaniu, dopóki pracownik nie przywróci
+go do floty. Przycisk \enquote{Przyjmij zwrot} zapisuje protokół i~kończy wynajem.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/ekrany/07-zwrot.png}
   \caption{Protokół zwrotu samochodu z~nieopłaconym saldem}
   \label{fig:ekran-zwrot}
 \end{figure}
+
+\subsection{Szczegóły rezerwacji i~zamiana auta}
+
+Ekran szczegółów rezerwacji otwiera się z~listy rezerwacji albo z~dashboardu. Pokazuje
+termin, dane klienta, przypisany samochód, notatkę wewnętrzną, rozliczenie (stawkę,
+liczbę dób, wpłaty i~saldo do zapłaty) oraz historię zmian stanu. Przyciski u~góry zależą
+od stanu rezerwacji. Dla rezerwacji potwierdzonej są to: \enquote{Wydaj samochód},
+\enquote{Zamień auto}, \enquote{Oznacz jako nieodebraną} i~\enquote{Anuluj rezerwację}.
+Przy opóźnionym zwrocie pracownik może też wydłużyć termin, z~opcjonalną karą.
+
+Przycisk \enquote{Zamień auto} otwiera okno widoczne na \cref{fig:ekran-zamiana}. Okno
+pokazuje wyłącznie auta wolne w~terminie rezerwacji, z~tej samej kategorii i~z~tym samym
+rodzajem skrzyni biegów. Cena rezerwacji się nie zmienia. Pracownik zaznacza wybrany
+samochód i~zatwierdza zmianę przyciskiem \enquote{Zamień auto}. Zamiana jest możliwa tylko
+przed wydaniem samochodu.
 
 \begin{figure}[H]
   \centering
@@ -66,12 +191,48 @@ Zrzuty wykonano na danych demonstracyjnych.
 
 \section{Administrator}
 
+Administrator korzysta z~tego samego panelu co pracownik i~ma dostęp do wszystkich jego
+ekranów. W~menu bocznym ma dodatkowo grupę \emph{Administracja} z~pozycjami
+\enquote{Kategorie i~stawki} (klasy pojazdów i~ich stawki dobowe), \enquote{Słowniki}
+oraz \enquote{Użytkownicy i~role}.
+
+\subsection{Flota samochodów}
+
+Ekran (\cref{fig:ekran-flota}) otwiera się z~pozycji \enquote{Samochody} w~menu.
+Kafelki u~góry pokazują liczbę wszystkich aut oraz aut dostępnych, wynajętych (w~tym
+opóźnionych) i~niedostępnych (w~tym w~serwisie).
+
+Pod kafelkami można wyszukać auto po numerze rejestracyjnym, marce lub modelu oraz
+filtrować listę według stanu, kategorii, marki, skrzyni i~paliwa. Odnośnik
+\enquote{Wyczyść filtry} przywraca pełną listę. W~tabeli widać dane techniczne i~aktualny
+stan każdego auta. Kolumny ze strzałkami można sortować. Ikona ołówka otwiera edycję
+samochodu, a~przycisk \enquote{Dodaj samochód} -- formularz nowego auta. Formularz
+pozwala też oznaczyć auto jako niedostępne, na przykład z~powodem \enquote{serwis}.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/ekrany/09-flota.png}
   \caption{Lista samochodów floty}
   \label{fig:ekran-flota}
 \end{figure}
+
+\subsection{Użytkownicy i~role}
+
+Ekran (\cref{fig:ekran-uzytkownicy}) otwiera się z~pozycji \enquote{Użytkownicy i~role}
+w~grupie \emph{Administracja}. Zakładki dzielą konta na wszystkie, pracowników,
+administratorów i~klientów. Pole wyszukiwania szuka po imieniu, nazwisku lub adresie
+e-mail. Tabela pokazuje dla każdego konta telefon, rolę i~stan.
+
+Przyciski \enquote{Zablokuj} i~\enquote{Odblokuj} wyłączają i~przywracają możliwość
+logowania na konto. Przy pracowniku dostępny jest odnośnik \enquote{Nadaj rolę
+administratora}. Własnego konta administrator nie może zmieniać, co oznacza napis
+\enquote{Twoje konto}.
+
+Klienci zakładają konta sami. Konta pracowników i~administratorów tworzy administrator
+w~panelu \enquote{Nowe konto pracownika} po prawej stronie. Podaje w~nim imię, nazwisko,
+adres e-mail, opcjonalnie telefon, rolę i~hasło początkowe. Hasło musi mieć co najmniej
+8~znaków, w~tym wielką i~małą literę, cyfrę oraz znak specjalny. Konto powstaje po
+kliknięciu \enquote{Utwórz konto}.
 
 \begin{figure}[H]
   \centering
