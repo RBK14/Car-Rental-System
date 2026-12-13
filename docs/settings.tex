@@ -306,7 +306,10 @@
   \endtable
 }
 
-% Tabela łamana między stronami (xltabular); nagłówek powtarza się na każdej stronie.
+% Tabela łamana między stronami (xltabular). Na kolejnych stronach powtarza się podpis
+% z dopiskiem „(cd.)” (bez wpisu w spisie tabel) i nagłówek kolumn. Stopki (\endfoot)
+% nie używamy: w xltabular linia w stopce ma złą szerokość. Wiersz zakończony \\*
+% nie zostanie oddzielony od następnego (np. nagłówek grupy od pierwszego wiersza).
 %   \begin{tabeladluga}{lL}{Podpis}{etykieta}{\textbf{A} & \textbf{B}}
 %     1 & 2 \\
 %   \end{tabeladluga}
@@ -314,7 +317,7 @@
 \newenvironment{tabeladluga}[4]{%
   \xltabular{\linewidth}{#1}
   \caption{#2}\label{tab:#3}\\ \toprule #4 \\ \midrule \endfirsthead
-  \toprule #4 \\ \midrule \endhead
+  \caption[]{#2 (cd.)}\\ \toprule #4 \\ \midrule \endhead
 }{%
   \bottomrule\endxltabular
 }

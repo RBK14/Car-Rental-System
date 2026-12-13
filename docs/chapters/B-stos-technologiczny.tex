@@ -6,14 +6,14 @@ i~\cref{chap:architektura}. \Cref{tab:stos} podaje dla każdej pozycji wersję u
 i~jej zastosowanie, a~licencje tych technologii omawia \cref{sec:licencje}. Wersje pochodzą z~plików projektów backendu i~z~\sciezka{package.json}
 frontendu. Biblioteki pomocnicze, np. narzędzia do formatowania kodu, pominięto.
 
-\begin{tabeladluga}{>{\raggedright\arraybackslash}p{4.2cm}lL}{Stos technologiczny systemu}{stos}{Technologia & Wersja & Zastosowanie}
-  \multicolumn{3}{l}{\textbf{Frontend}} \\
+\begin{tabeladluga}{>{\raggedright\arraybackslash}p{4.2cm}lL}{Stos technologiczny systemu}{stos}{\textbf{Technologia} & \textbf{Wersja} & \textbf{Zastosowanie}}
+  \multicolumn{3}{l}{\textbf{Frontend}} \\*
   Angular & 22 & framework aplikacji jednostronicowej; stan widoków oparty na sygnałach \\
   Angular CDK & 22 & dostępne komponenty bazowe, m.in. okna dialogowe i~zarządzanie fokusem \\
   TypeScript & 6.0 & język frontendu \\
   Transloco & 8 & teksty interfejsu w~plikach tłumaczeń \\
   Orval & 8 & generowanie typów i~klienta HTTP z~dokumentu OpenAPI \\ \midrule
-  \multicolumn{3}{l}{\textbf{Backend}} \\
+  \multicolumn{3}{l}{\textbf{Backend}} \\*
   .NET, ASP.NET Core & 10 & platforma i~framework API \\
   Entity Framework Core & 10 & mapowanie obiektowo-relacyjne i~migracje schematu \\
   Npgsql & 10 & sterownik PostgreSQL dla Entity Framework Core \\
@@ -23,19 +23,19 @@ frontendu. Biblioteki pomocnicze, np. narzędzia do formatowania kodu, pominięt
   ASP.NET Core OpenAPI & 10 & generowanie dokumentu \sciezka{openapi.json} \\
   Scalar & 2.21 & interaktywna dokumentacja API w~środowisku deweloperskim \\
   OpenTelemetry & 1.15 & logi, metryki i~ślady wykonania \\ \midrule
-  \multicolumn{3}{l}{\textbf{Baza danych}} \\
-  PostgreSQL & 18 & relacyjna baza danych; rozszerzenie \kod{btree\_gist} dla ograniczenia
+  \multicolumn{3}{l}{\textbf{Baza danych}} \\*
+  PostgreSQL & 18 & relacyjna BD; \kod{btree\_gist} dla ograniczenia
   wykluczającego nakładające się rezerwacje \\ \midrule
-  \multicolumn{3}{l}{\textbf{Testy}} \\
+  \multicolumn{3}{l}{\textbf{Testy}} \\*
   xUnit & 2.9 & testy jednostkowe i~integracyjne backendu \\
-  Testcontainers & 4.16 & PostgreSQL w~kontenerze na potrzeby testów integracyjnych \\
+  Testcontainers & 4.16 & kontenery na potrzeby testów integracyjnych \\
   ArchUnitNET & 0.12 & testy zależności między modułami i~warstwami \\
   Vitest & 5 & testy frontendu \\
   Angular Testing Library & 19 & testowanie komponentów tak, jak widzi je użytkownik \\
   MSW & 3 & symulowanie odpowiedzi API w~testach frontendu \\
   ESLint, angular-eslint & 10, 22 & analiza statyczna, w~tym reguły dostępności \\
   Lighthouse & 13 & audyty dostępności \\ \midrule
-  \multicolumn{3}{l}{\textbf{Środowisko i~wdrożenie}} \\
+  \multicolumn{3}{l}{\textbf{Środowisko i~wdrożenie}} \\*
   .NET Aspire & 13.6 & uruchamianie API i~bazy w~środowisku deweloperskim \\
   Docker, Docker Compose & -- & kontenery API i~bazy danych na serwerze \\
   Caddy & 2 & serwer pośredniczący, pliki frontendu i~automatyczny certyfikat HTTPS

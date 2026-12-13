@@ -84,7 +84,7 @@ ochrona przed podwójną rezerwacją, kompletny cykl wynajmu, ręczna obsługa s
 terminów przez nieopłacone rezerwacje oraz współbieżne rezerwacje.
 
 \begin{tabeladluga}{lLr}{Czynniki analizy SWOT i~ich wagi}{swot-czynniki}{\textbf{ID} & \textbf{Czynnik} & \textbf{Waga}}
-  \multicolumn{3}{l}{\textbf{Mocne strony}} \\
+  \multicolumn{3}{l}{\textbf{Mocne strony}} \\*
   S1 & Kompletny cykl wynajmu: od wyszukania samochodu przez rezerwację i~płatność po wydanie
        i~zwrot & 0,25 \\
   S2 & Ochrona przed podwójną rezerwacją wymuszana przez ograniczenie w~bazie danych & 0,30 \\
@@ -92,21 +92,21 @@ terminów przez nieopłacone rezerwacje oraz współbieżne rezerwacje.
   S4 & Cena utrwalana w~rezerwacji, niezależna od późniejszych zmian cennika & 0,10 \\
   S5 & Dane klientów, floty i~rezerwacji w~jednej bazie zamiast rozproszonych rejestrów & 0,15 \\
   \midrule
-  \multicolumn{3}{l}{\textbf{Słabe strony}} \\
+  \multicolumn{3}{l}{\textbf{Słabe strony}} \\*
   W1 & Symulowana płatność bez operatora i~rzeczywistego przepływu pieniędzy & 0,15 \\
   W2 & Stany \emph{Nieodebrana} i~\emph{Opóźniony zwrot} nadawane ręcznie przez pracownika & 0,25 \\
   W3 & Przebieg, paliwo i~stan samochodu wpisywane ręcznie, bez możliwości weryfikacji & 0,20 \\
   W4 & Brak obsługi szkód i~awarii samochodu w~trakcie wynajmu & 0,15 \\
   W5 & Nieopłacona rezerwacja nie wygasa i~blokuje termin aż do anulowania & 0,25 \\
   \midrule
-  \multicolumn{3}{l}{\textbf{Szanse}} \\
+  \multicolumn{3}{l}{\textbf{Szanse}} \\*
   O1 & Integracja z~operatorem płatności internetowych & 0,25 \\
   O2 & Powiadomienia e-mail i~SMS o~rezerwacji, odbiorze i~zwrocie & 0,25 \\
   O3 & Telematyka: automatyczny odczyt przebiegu oraz poziomu paliwa lub baterii & 0,15 \\
   O4 & Elektroniczne protokoły wydania i~zwrotu ze zdjęciami i~podpisem klienta & 0,15 \\
   O5 & Analityka wykorzystania floty i~obsługa wielu lokalizacji & 0,20 \\
   \midrule
-  \multicolumn{3}{l}{\textbf{Zagrożenia}} \\
+  \multicolumn{3}{l}{\textbf{Zagrożenia}} \\*
   T1 & Równoczesne próby rezerwacji tego samego samochodu & 0,25 \\
   T2 & Naruszenie ochrony danych osobowych klientów & 0,20 \\
   T3 & Błędna konfiguracja uprawnień & 0,20 \\
@@ -285,9 +285,9 @@ i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, kt
     {\textbf{Obszar} & \textbf{Reguła} & \textbf{ID}}
   Dostępność
     & Jeden samochód nie może mieć nakładających się aktywnych rezerwacji, także oczekujących na
-      płatność. & RB-01, RB-04 \\
+      płatność. & RB-01, RB-04 \\*
     & Rezerwacja gwarantuje kategorię i~skrzynię biegów wybranego samochodu, a~nie konkretny
-      egzemplarz. & RB-28 \\
+      egzemplarz. & RB-28 \\*
     & Samochodu oznaczonego jako niedostępny lub wycofany nie można zarezerwować ani wydać.
       & RB-03 \\ \midrule
   Cena
@@ -296,22 +296,22 @@ i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, kt
   Cykl życia
     & Główny przebieg prowadzi przez stany \emph{Oczekuje na płatność}, \emph{Potwierdzona},
       \emph{Samochód wydany} i~\emph{Zakończona}. Backend dopuszcza tylko zdefiniowane
-      przejścia. & RB-09, RB-10, RB-14 \\
+      przejścia. & RB-09, RB-10, RB-14 \\*
     & Anulować można tylko przed wydaniem samochodu, a~anulowanie nie zwraca płatności.
-      & RB-08, RB-23 \\
+      & RB-08, RB-23 \\*
     & Status \emph{Nieodebrana} można nadać najwcześniej godzinę po planowanym rozpoczęciu
       wynajmu, a~\emph{Opóźniony zwrot} dopiero po planowanym końcu. & RB-16 \\ \midrule
   Opóźniony zwrot
-    & Samochodu z~aktywnym wynajmem nie można wydać kolejnemu klientowi. & RB-26 \\
+    & Samochodu z~aktywnym wynajmem nie można wydać kolejnemu klientowi. & RB-26 \\*
     & Wynajem po terminie zwrotu blokuje nowe rezerwacje auta. Kolidujące rezerwacje trafiają
       na listę konfliktów, a~system podpowiada wolne auta tej samej kategorii i~skrzyni biegów.
-      & RB-27 \\
+      & RB-27 \\*
     & Termin można tylko wydłużyć i~tylko w~stanie \emph{Opóźniony zwrot}, opcjonalnie z~karą
       wpisaną ręcznie wraz z~powodem. Rezerwacja wraca wtedy do stanu \emph{Samochód wydany}.
       & RB-17, RB-31 \\ \midrule
   Rozliczenie
     & Saldo to cena plus kara minus suma płatności, a~rezerwacja może mieć wiele płatności.
-      & RB-29 \\
+      & RB-29 \\*
     & Wynajem można zakończyć także przy niezerowym saldzie, a~system pokazuje zaległość.
       & RB-30 \\ \midrule
   Uprawnienia
