@@ -9,7 +9,7 @@ import {
   type SearchCriteria,
 } from '../models/catalog';
 
-/** Names of the query params of the search, in Polish like the paths (web/AGENTS.md). */
+/** Names of the query params of the search, in Polish like the paths. */
 export const SearchParams = {
   pickup: 'od',
   return: 'do',

@@ -178,7 +178,7 @@ export class RegisterPage {
     }
     this.submitting.set(true);
     this.error.set(null);
-    // Only what the backend needs (web/AGENTS.md): not the repeated password nor the terms checkbox.
+    // Only what the backend needs: not the repeated password nor the terms checkbox.
     const { firstName, lastName, email, phoneNumber, password } = this.form.getRawValue();
     try {
       await this.auth.register({ firstName, lastName, email, phoneNumber, password });

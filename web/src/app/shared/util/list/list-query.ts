@@ -23,7 +23,7 @@ export interface ListQueryConfig<F> {
   readonly pageSize?: number;
 }
 
-/** State of a list (web/AGENTS.md: filters, sorting and paging live in the query params). */
+/** State of a list (filters, sorting and paging live in the query params). */
 export interface ListQuery<F> {
   readonly page: number;
   readonly pageSize: number;

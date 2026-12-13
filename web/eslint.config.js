@@ -5,7 +5,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const prettier = require('eslint-config-prettier/flat');
 
-// Layer boundaries (web/AGENTS.md, "Architektura"). Cross-area imports go through the path aliases, so the rules
+// Layer boundaries. Cross-area imports go through the path aliases, so the rules
 // match the aliases and, as a fallback, relative paths that climb into another area. ESLint does not merge rule
 // options between config objects, so every area lists the full set of restrictions that applies to it.
 const noMocks = {

@@ -3,7 +3,7 @@ import { isApiError } from './api-error';
 
 /**
  * Read-only view of a resource whose value is mapped from a DTO to a frontend model, so pages get models and the
- * states of the request (loading, error, empty) without touching the DTOs (web/AGENTS.md: DTOs stay in data-access).
+ * states of the request (loading, error, empty) without touching the DTOs (DTOs stay in data-access).
  */
 export interface DataResource<T> {
   /** The mapped value; `undefined` while nothing is loaded (also during a reload after an error). */
