@@ -5,8 +5,8 @@ Rozdział opisuje, dla kogo powstaje system, jakie problemy rozwiązuje i~jakie 
 wynikają. Skupia się na decyzjach, które kształtują projekt systemu. Najpierw przedstawiono klienta
 i~jego problem, a~następnie analizę systemu metodą celów, problemów i~krytycznych czynników sukcesu
 uzupełnioną analizą SWOT. Dalej opisano zakres systemu, role użytkowników, wymagania funkcjonalne
-i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej i~kosztu
-wytworzenia.
+i~niefunkcjonalne oraz reguły biznesowe. Rozdział zamyka ocena wykonalności technicznej, omówienie
+licencji oraz kosztorys wytworzenia i~utrzymania.
 
 % -----------------------------------------------------------------------------
 \section{Opis problemu i klienta}
@@ -245,7 +245,7 @@ i~logikę systemu. Pełny cykl życia rezerwacji przedstawia diagram stanów, kt
 \end{tabeladluga}
 
 % -----------------------------------------------------------------------------
-\section{Wykonalność techniczna i koszt}
+\section{Wykonalność techniczna}
 \label{sec:wykonalnosc}
 
 Frontend to aplikacja jednostronicowa w~Angularze~\cite{angular-docs}, backend to API w~ASP.NET
@@ -254,7 +254,7 @@ i~baza działają w~kontenerach Docker na jednym serwerze VPS, za
 serwerem Caddy, który udostępnia frontend i~API pod jedną domeną i~obsługuje HTTPS. Zakres
 odpowiada typowej aplikacji transakcyjnej klient--serwer i~nie wymaga technologii
 eksperymentalnych, dlatego wykonalność techniczną oceniono jako wysoką. Pełny stos z~wersjami
-zawiera dodatek~\ref{app:stos}.
+zawiera \textbf{dodatek~\ref{app:stos}}.
 
 Najważniejszym wyzwaniem technicznym są współbieżne rezerwacje: dwóch klientów może jednocześnie
 zarezerwować ten sam samochód. Samo sprawdzenie dostępności przed zapisem tego nie wyklucza.
@@ -277,9 +277,159 @@ a~ryzyka techniczne i~sposoby ich ograniczenia zestawia \cref{tab:ryzyka}.
         & Walidacja, historia zmian i~czytelne formularze \\
 \end{tabela}
 
-Nakład pracy trzyosobowego zespołu oszacowano na 180--240~roboczogodzin, czyli 60--80~godzin na
-osobę przez około 8~tygodni. Przy stawce kalkulacyjnej 60~PLN za godzinę koszt pracy wynosi
-10\,800--14\,400~PLN. Hosting w~OVHcloud, czyli serwer VPS i~domena \texttt{.pl}, kosztuje
-261,37~PLN brutto w~pierwszym roku i~313,40~PLN brutto w~kolejnych latach. Budżet referencyjny
-dla 210~godzin pracy z~pierwszym rokiem hostingu wynosi 12\,861,37~PLN. Są to koszty
-kalkulacyjne, które nie obejmują długoterminowego utrzymania ani przyszłych rozszerzeń.
+% -----------------------------------------------------------------------------
+\section{Licencje i kosztorys}
+\label{sec:licencje-koszty}
+
+Podrozdział omawia licencje oprogramowania i~usług użytych do wytworzenia oraz uruchomienia
+systemu, a~następnie zestawia koszt wytworzenia, pierwszego roku działania i~rocznego utrzymania.
+Licencje ujęto w~kosztorysie także wtedy, gdy nie wiążą się z~opłatą.
+
+\subsection{Licencje}
+\label{sec:licencje}
+
+Wszystkie biblioteki i~narzędzia ze stosu technologicznego (dodatek \ref{app:stos}) są udostępniane na
+licencjach otwartych, które zestawia \cref{tab:licencje-stos}. Są to licencje permisywne: pozwalają
+na bezpłatne użycie komercyjne, modyfikowanie i~rozpowszechnianie oprogramowania w~produkcie
+o~zamkniętym kodzie. Nie zawierają warunku \emph{copyleft}, więc nie zobowiązują do udostępnienia
+kodu systemu. Jedynym obowiązkiem jest zachowanie informacji o~prawach autorskich i~treści
+licencji w~rozpowszechnianych kopiach, a~w~przypadku licencji Apache~2.0 także pliku
+\kod{NOTICE} i~oznaczenia wprowadzonych zmian~\cite{licencja-mit,licencja-apache,licencja-postgresql}.
+
+\begin{tabela}{lLr}{Licencje bibliotek i~narzędzi stosu technologicznego}{licencje-stos}
+  \textbf{Licencja} & \textbf{Składniki} & \textbf{Koszt (PLN)} \\ \midrule
+  MIT & Angular, Angular CDK, Transloco, Orval, .NET, ASP.NET Core, Entity Framework Core, ASP.NET
+  Core Identity, ErrorOr, Scalar, Testcontainers, Vitest, Angular Testing Library, MSW, ESLint,
+  angular-eslint, .NET Aspire & 0,00 \\
+  Apache~2.0 & TypeScript, FluentValidation, OpenTelemetry, xUnit, ArchUnitNET, Lighthouse,
+  Docker Engine, Docker Compose, Caddy & 0,00 \\
+  PostgreSQL & PostgreSQL, Npgsql & 0,00 \\ \midrule
+  \textbf{Razem} & & \textbf{0,00} \\
+\end{tabela}
+
+Poza bibliotekami zespół korzysta z~narzędzi i~usług, których warunki zestawia
+\cref{tab:licencje-narzedzia}. Bezpłatność części z~nich zależy od wielkości organizacji. Zespół
+trzyosobowy mieści się w~progach dla Visual Studio Code z~rozszerzeniem C\# Dev
+Kit~\cite{vscode-licencja,csdevkit} i~dla Docker Desktop~\cite{docker-pricing}. Jedyną płatną
+pozycją jest GitHub. Kod systemu wytwarzanego dla firmy jest jej własnością i~musi być
+przechowywany w~prywatnym repozytorium. Przyjęto plan GitHub Team~\cite{github-pricing}, który
+w~porównaniu z~planem bezpłatnym daje firmie następujące korzyści:
+\begin{itemize}
+  \item każda zmiana w~kodzie jest sprawdzana przez drugą osobę z~zespołu, zanim trafi do wersji
+    przeznaczonej do wdrożenia,
+  \item zmiana zostaje przyjęta dopiero wtedy, gdy przejdą wszystkie testy automatyczne, co
+    zmniejsza ryzyko awarii po aktualizacji,
+  \item główna wersja kodu jest zabezpieczona przed przypadkowym usunięciem lub nadpisaniem,
+  \item testy automatyczne mają większy miesięczny limit czasu działania (3\,000 zamiast
+    2\,000~minut).
+\end{itemize}
+W~czasie realizacji projektu zespół korzystał z~planu dostępnego w~ramach programu GitHub
+Education, więc faktycznie nie poniósł tego kosztu, ale kosztorys pokazuje koszt, który poniosłaby
+firma.
+
+\begin{tabela}{lLr}{Licencje i~warunki korzystania z~narzędzi oraz usług}{licencje-narzedzia}
+  \textbf{Narzędzie lub usługa} & \textbf{Warunki} & \textbf{Koszt} \\ \midrule
+  Visual Studio Code & edytor bezpłatny, także do użytku komercyjnego & 0,00~PLN \\
+  C\# Dev Kit & rozszerzenie VS Code na warunkach licencji Visual Studio Community; bezpłatne dla
+  organizacji do 5~użytkowników & 0,00~PLN \\
+  Docker Desktop & uruchamia lokalnie kontenery dla .NET Aspire; bezpłatny dla firm poniżej
+  250~pracowników i~10~mln~USD rocznego przychodu, powyżej progu plan Pro za 9~USD miesięcznie
+  na użytkownika & 0,00~PLN \\
+  Ubuntu na VPS & obraz systemu w~cenie serwera VPS & 0,00~PLN \\
+  Let's Encrypt & certyfikat TLS wystawiany automatycznie przez Caddy~\cite{letsencrypt-docs}
+  & 0,00~PLN \\
+  GitHub Team & prywatne repozytorium z~obowiązkowym przeglądem zmian i~testami przed ich
+  przyjęciem; opłata miesięczna za każdego użytkownika & 4~USD \\
+\end{tabela}
+
+\subsection{Kosztorys}
+\label{sec:kosztorys}
+
+Koszt wytworzenia wyznaczono z~szacunku nakładu pracy przy jednolitej stawce kalkulacyjnej
+60~PLN za roboczogodzinę (\cref{tab:koszt-wytworzenia}). Nakład trzyosobowego zespołu wynosi
+180--240~roboczogodzin, czyli 60--80~godzin na osobę przez około 8~tygodni. Jako wariant
+referencyjny przyjęto 210~godzin, czyli 12\,600~PLN.
+
+\begin{tabela}{Lrrr}{Koszt wytworzenia według etapów prac}{koszt-wytworzenia}
+  \textbf{Etap prac} & \textbf{Min. (h)} & \textbf{Maks. (h)} & \textbf{Koszt (PLN)} \\ \midrule
+  Analiza, model domeny i~dokumentacja & 15 & 20 & 900--1\,200 \\
+  Baza danych: model, migracje i~dane testowe & 20 & 25 & 1\,200--1\,500 \\
+  Backend: rezerwacje, statusy, płatność testowa, API & 50 & 65 & 3\,000--3\,900 \\
+  Frontend: część klienta, pracownika i~administratora & 45 & 60 & 2\,700--3\,600 \\
+  Logowanie, role i~zabezpieczenia & 12 & 16 & 720--960 \\
+  Testy podstawowych scenariuszy i~poprawki & 16 & 20 & 960--1\,200 \\
+  Konfiguracja VPS, wdrożenie i~instrukcja & 10 & 14 & 600--840 \\
+  Rezerwa na integrację modułów & 12 & 20 & 720--1\,200 \\ \midrule
+  \textbf{Razem} & \textbf{180} & \textbf{240} & \textbf{10\,800--14\,400} \\
+\end{tabela}
+
+Koszt pierwszego roku działania systemu zestawia \cref{tab:koszt-pierwszy-rok}. Serwer VPS,
+domena \texttt{.pl} i~strefa DNS pochodzą od jednego dostawcy, OVHcloud~\cite{ovh-vps,ovh-domena},
+dlatego rozlicza się je w~ramach jednej umowy i~zarządza nimi z~jednego panelu. W~kosztorysie
+podano je jednak osobno, bo różnią się sposobem rozliczania. Serwer VPS-1 (2~vCore, 4~GB RAM,
+40~GB NVMe, dzienna kopia zapasowa) jest opłacany co miesiąc, a~domena co rok. Cena rejestracji
+domeny w~pierwszym roku jest niższa niż cena odnowienia. Ceny pochodzą z~cennika OVHcloud z~dnia
+16.11.2026. Dla serwera VPS cennik podaje cenę minimalną, która może zależeć od lokalizacji i~okresu
+umowy. Kwoty brutto zawierają 23\% VAT, a~roczny koszt serwera liczono jako 12~opłat
+miesięcznych. Opłatę za GitHub przeliczono po średnim kursie NBP z~11.12.2026
+(1~USD = 4,1325~PLN)~\cite{nbp-kurs} i~doliczono do niej VAT z~tytułu importu usług.
+
+\begin{tabela}{lLrr}{Koszt infrastruktury, licencji i~usług w~pierwszym roku}{koszt-pierwszy-rok}
+  \textbf{Składnik} & \textbf{Założenie} & \textbf{Netto (PLN)} & \textbf{Brutto (PLN)} \\ \midrule
+  Serwer VPS-1 & OVHcloud; 12 $\times$ 16,32~PLN netto & 195,84 & 240,84 \\
+  Domena \texttt{.pl} z~DNS & OVHcloud; rejestracja na pierwszy rok & 16,69 & 20,53 \\
+  GitHub Team & 3~użytkowników $\times$ 4~USD $\times$ 12~mies. = 144~USD & 595,08 & 731,95 \\
+  Licencje bibliotek & \cref{tab:licencje-stos} & 0,00 & 0,00 \\
+  Pozostałe narzędzia i~usługi & \cref{tab:licencje-narzedzia} & 0,00 & 0,00 \\ \midrule
+  \textbf{Razem} & & \textbf{807,61} & \textbf{993,32} \\
+\end{tabela}
+
+Łączny koszt projektu, czyli koszt wytworzenia z~pierwszym rokiem działania, podaje
+\cref{tab:koszt-calkowity}. W~wariancie referencyjnym wynosi on 13\,593,32~PLN.
+
+\begin{tabela}{Lrrrr}{Całkowity koszt projektu z~pierwszym rokiem działania (PLN)}{koszt-calkowity}
+  \textbf{Wariant} & \textbf{Praca} & \textbf{Licencje} & \textbf{Infrastruktura i~usługi}
+  & \textbf{Razem} \\ \midrule
+  Minimalny (180~h) & 10\,800,00 & 0,00 & 993,32 & 11\,793,32 \\
+  Referencyjny (210~h) & 12\,600,00 & 0,00 & 993,32 & 13\,593,32 \\
+  Maksymalny (240~h) & 14\,400,00 & 0,00 & 993,32 & 15\,393,32 \\
+\end{tabela}
+
+Po wdrożeniu system wymaga utrzymania, czyli stałych prac, które nie zależą od nowych wymagań.
+Zestawia je \cref{tab:prace-utrzymaniowe}. Prace utrzymaniowe wyceniono według tej samej stawki co
+wytworzenie.
+
+\begin{tabela}{>{\raggedright\arraybackslash}p{6.2cm}Lrr}{Roczne prace utrzymaniowe}{prace-utrzymaniowe}
+  \textbf{Czynność} & \textbf{Częstotliwość} & \textbf{Godziny} & \textbf{Koszt (PLN)} \\ \midrule
+  Aktualizacje zależności i~poprawki bezpieczeństwa & 1--2~h miesięcznie & 12--24 & 720--1\,440 \\
+  Aktualizacje systemu serwera, miejsce na dysku & 0,5~h miesięcznie & 6 & 360 \\
+  Test odtworzenia bazy z~kopii zapasowej & 2~h co kwartał & 8 & 480 \\
+  Przegląd logów i~metryk, reakcja na awarie & 0,5--1~h miesięcznie & 6--12 & 360--720 \\
+  Drobne poprawki zgłoszonych błędów & 0,5--1,5~h miesięcznie & 6--18 & 360--1\,080 \\
+  Aktualizacja Angulara do nowej wersji głównej & 2~razy w~roku & 4--8 & 240--480 \\ \midrule
+  \textbf{Razem} & & \textbf{42--76} & \textbf{2\,520--4\,560} \\
+\end{tabela}
+
+Oprócz pracy utrzymanie obejmuje roczne koszty stałe: serwer, odnowienie domeny i~plan GitHub
+Team (\cref{tab:koszty-stale}). W~planie GitHub Team przyjęto jedno stanowisko, bo po przekazaniu
+systemu utrzymuje go jedna osoba.
+
+\begin{tabela}{lLrr}{Roczne koszty stałe utrzymania}{koszty-stale}
+  \textbf{Składnik} & \textbf{Założenie} & \textbf{Netto (PLN)} & \textbf{Brutto (PLN)} \\ \midrule
+  Serwer VPS-1 & OVHcloud; 12 $\times$ 16,32~PLN netto & 195,84 & 240,84 \\
+  Domena \texttt{.pl} z~DNS & OVHcloud; odnowienie & 58,99 & 72,56 \\
+  GitHub Team & 1~użytkownik $\times$ 4~USD $\times$ 12~mies. = 48~USD & 198,36 & 243,98 \\
+  Licencje, narzędzia i~usługi & \cref{tab:licencje-stos,tab:licencje-narzedzia} & 0,00 & 0,00 \\ \midrule
+  \textbf{Razem} & & \textbf{453,19} & \textbf{557,38} \\
+\end{tabela}
+
+Łączny roczny koszt utrzymania jest sumą prac utrzymaniowych (2\,520--4\,560~PLN) i~kosztów stałych
+(557,38~PLN brutto) i~wynosi 3\,077,38--5\,117,38~PLN.
+
+Wsparcie wybranych wersji platform kończy się dla .NET~10 (LTS) 14~listopada
+2028~r.~\cite{dotnet-support}, dla Angulara~22 w~czerwcu 2028~r.~\cite{angular-releases},
+a~dla PostgreSQL~18 14~listopada 2030~r.~\cite{postgresql-versioning}. Nowe wersje główne Angulara
+są wliczone w~prace utrzymaniowe. Przejście na kolejną wersję LTS platformy .NET przed
+listopadem 2028~r. należy zaplanować jako osobne zadanie. Rozwoju systemu nie wyceniono, bo
+zależy od przyszłych wymagań. Każdą zmianę wycenia się osobno według tej samej stawki. Wszystkie
+podane kwoty są kosztami kalkulacyjnymi.
