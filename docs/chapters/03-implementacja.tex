@@ -1,10 +1,8 @@
 \chapter{Implementacja systemu}
 \label{chap:implementacja}
 
-Rozdział pokazuje, jak projekt, opisany w~poprzednim rozdziale, przełożono na kod. Skupia się na
-tym, czego nie widać z~perspektywy projektu: organizacji kodu, odwzorowaniu modelu danych,
-implementacji cyklu życia rezerwacji, przebiegu obsługi żądania, aplikacji klienckiej i~dostępności
-interfejsu. Testy, ciągłą integrację i~wdrożenie opisuje \cref{chap:testowanie}, a~zrzuty ekranów
+Rozdział pokazuje, jak projekt opisany w~poprzednim rozdziale przełożono na kod, skupiając się na
+tym, czego nie widać z~perspektywy projektu. Testy, ciągłą integrację i~wdrożenie opisuje \cref{chap:testowanie}, a~zrzuty ekranów
 zawiera dodatek~\ref{app:ekrany}.
 
 % -----------------------------------------------------------------------------
@@ -89,8 +87,7 @@ Klasa \kod{DatabaseErrorMap} tłumaczy wyjątki bazy danych, które mają znacze
 operacja buduje własną mapę i~wskazuje w~niej, które ograniczenia rozpoznaje. Na przykład
 przy utworzeniu rezerwacji naruszenie ograniczenia wykluczającego staje się błędem
 \kod{Reservations.Overlap}, a~naruszenie złożonego klucza obcego błędem
-\kod{Reservations.CarUnavailable}. Mapę można też oprzeć na kodzie SQLSTATE, np. 23P01, oraz na
-konflikcie wersji. Wyjątek, którego mapa nie zna, trafia do globalnej obsługi i~kończy się
+\kod{Reservations.CarUnavailable}. Wyjątek, którego mapa nie zna, trafia do globalnej obsługi i~kończy się
 odpowiedzią 500.
 
 Dane startowe wstawia klasa \kod{DatabaseSeeder}: role, pierwsze konto administratora, kategorie
@@ -110,9 +107,8 @@ właściwości mają prywatne settery, więc stan rezerwacji zmienia się tylko 
 \kod{Pay}, \kod{Cancel}, \kod{Issue}, \kod{Return}, \kod{MarkLate}, \kod{MarkNoShow},
 \kod{ReplaceCar} i~\kod{ExtendTerm}. Każda metoda najpierw sprawdza, czy przejście jest dozwolone
 w~bieżącym stanie. Niedozwolone przejście nie zgłasza wyjątku, tylko zwraca błąd typu
-\kod{ErrorOr} o~stałym kodzie, np. \kod{Reservations.CannotIssue}. Dzięki temu błąd biznesowy
-przechodzi przez kod jak zwykła wartość i~trafia do odpowiedzi HTTP bez bloków
-\kod{try}--\kod{catch}.
+\kod{ErrorOr} o~stałym kodzie, np. \kod{Reservations.CannotIssue}. Błąd przechodzi więc przez kod jak
+zwykła wartość, bez bloków \kod{try}--\kod{catch}.
 
 Zbiory stanów, na których opierają się reguły, zebrano w~jednym miejscu, w~klasie
 \kod{ReservationStatuses}. Zbiór stanów aktywnych jest ten sam, który filtruje ograniczenie
@@ -214,14 +210,10 @@ wykluczyłoby wyścigu dwóch żądań. Rozstrzyga o~nim ograniczenie wykluczaj�
 a~metoda \kod{TrySaveChangesAsync} z~mapą \kod{CreateErrors} zamienia jego naruszenie na błąd
 \kod{Reservations.Overlap}.
 
-Każdy błąd na tej ścieżce kończy się metodą \kod{ToProblem}. Zamienia ona błąd na odpowiedź
-w~formacie ProblemDetails z~polem \kod{code}, a~typ błędu wyznacza kod HTTP. Błędy walidacji trafiają
-do odpowiedzi pogrupowane według pól. Sukces zwraca kod 201 z~adresem nowej rezerwacji.
-
-Dokument \sciezka{openapi.json} powstaje przy każdym budowaniu backendu i~jest przechowywany
-w~repozytorium. W~trakcie generowania API uruchamia się bez bazy danych, dlatego pomija migracje
-i~seeder. Każdy endpoint deklaruje kody błędów, które może zwrócić, a~dokument zawiera je
-w~opisie odpowiedzi. Na podstawie tego dokumentu frontend generuje klienta API.
+Każdy błąd na tej ścieżce metoda \kod{ToProblem} zamienia na odpowiedź ProblemDetails
+(\cref{sec:api}), a~sukces zwraca kod 201 z~adresem nowej rezerwacji. Dokument
+\sciezka{openapi.json} jest przechowywany w~repozytorium. Przy jego generowaniu API uruchamia się
+bez bazy danych, dlatego pomija migracje i~seeder.
 
 % -----------------------------------------------------------------------------
 \section{Aplikacja kliencka}
@@ -277,9 +269,7 @@ obsługuje ekran, który wie, co oznaczają w~danym miejscu. Błędy walidacji s
 pola formularza.
 
 Wszystkie teksty interfejsu znajdują się w~jednym pliku tłumaczeń obsługiwanym przez bibliotekę
-Transloco~\cite{transloco-docs}, także etykiety dostępności, tytuły stron i~komunikaty błędów. Komunikat błędu API to
-tekst przypisany do jego kodu. Nieznany kod daje ogólny komunikat, więc użytkownik nie widzi
-komunikatów technicznych. Daty i~godziny są zawsze prezentowane w~strefie czasowej Warszawy,
+Transloco~\cite{transloco-docs}, także etykiety dostępności, tytuły stron i~komunikaty błędów. Daty i~godziny są zawsze prezentowane w~strefie czasowej Warszawy,
 niezależnie od ustawień przeglądarki.
 
 Ekrany składają się z~własnego zestawu komponentów w~\sciezka{shared/ui}. Zestaw obejmuje m.in.

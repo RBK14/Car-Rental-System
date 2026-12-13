@@ -426,7 +426,7 @@ domenie bez subdomen użytkowników uznano za akceptowalne.
 
 Backend udostępnia API typu REST opisane dokumentem OpenAPI~\cite{openapi-spec}. Dokument powstaje automatycznie
 podczas budowania backendu, a~narzędzie Orval~\cite{orval-docs} generuje z~niego typy i~klienta HTTP dla aplikacji
-Angular. Frontend nie definiuje więc ręcznie modeli odpowiedzi. Po zmianie kontraktu API i~ponownym
+Angular. Po zmianie kontraktu API i~ponownym
 wygenerowaniu klienta kompilator wskazuje miejsca, które trzeba poprawić. Wszystkie listy mają
 wspólny kontrakt stronicowania \texttt{PagedResult}: elementy bieżącej strony, numer i~rozmiar
 strony oraz łączną liczbę wyników.
@@ -435,8 +435,7 @@ Błędy biznesowe nie są zgłaszane wyjątkami. Operacje zwracają wynik typu \
 wartość albo listę błędów. Każdy błąd ma stały kod, np. \texttt{Reservations.Overlap}, i~typ,
 z~którego wynika kod HTTP (400, 401, 403, 404 lub 409). API zamienia błędy na odpowiedź
 w~standardowym formacie ProblemDetails (RFC~9457~\cite{rfc9457}) z~dodatkowym polem \texttt{code}. Błędy walidacji
-mają wspólny kod \texttt{Validation.Failed} i~są pogrupowane według pól formularza. Kody błędów,
-które może zwrócić każdy endpoint, opisuje dokument OpenAPI.
+mają wspólny kod \texttt{Validation.Failed} i~są pogrupowane według pól formularza.
 
 Komunikaty dla użytkownika tworzy frontend na podstawie kodu błędu. Plik tłumaczeń zawiera tekst
 dla każdego kodu, więc odzwierciedla katalog błędów backendu. Nieznany kod daje ogólny komunikat,
